@@ -95,7 +95,7 @@ try {
     ).split("/")[1];
     const scene = round > rounds - drawn ? folder : null;
     if (!scene) assert.equal(folder, "emoji");
-    const count = { beach: 152, airport: 172, emoji: 378 }[folder];
+    const count = { beach: 152, airport: 172, park: 156, emoji: 378 }[folder];
     if (count) assert.equal(await host.locator(".piece").count(), count);
     if (scene) {
       assert.ok(folders.includes(scene));
@@ -116,11 +116,12 @@ try {
               el.style.left,
               el.style.top,
               el.classList.contains("mirrored"),
+              el.style.rotate,
             ]),
           );
       const snapshot = await layout();
       assert.ok(snapshot.some((p) => p[3]) && snapshot.some((p) => !p[3]));
-      if (scene === "beach") {
+      if (scene === "beach" || scene === "park") {
         await second.reload();
         await second.waitForSelector("#pad .clue");
         assert.deepEqual(await layout(), snapshot);
@@ -136,6 +137,11 @@ try {
       for (const page of [phone, second]) {
         await page.waitForSelector("#pad .clue");
         await page.locator("#pad .clue").evaluate((img) => img.decode());
+        assert.equal(
+          await page.locator("#pad .clue").evaluate((el) => el.style.rotate),
+          await answer.evaluate((el) => el.style.rotate),
+          "The car on the controller follows the same slope as the TV",
+        );
         assert.equal(
           await page
             .locator("#pad .clue")

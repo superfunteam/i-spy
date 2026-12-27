@@ -1,5 +1,8 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { arrange } from "./scene-layout.js";
+import { coasters } from "./park/coasters.js";
+import park from "./park/scene.json" with { type: "json" };
+import parkMasks from "./park/masks.json" with { type: "json" };
 import beach from "./beach/scene.json" with { type: "json" };
 import beachMasks from "./beach/masks.json" with { type: "json" };
 import airport from "./airport/scene.json" with { type: "json" };
@@ -13,6 +16,7 @@ import {
   waldoThemes,
 } from "./themes.js";
 const scenes = {
+  Park: { ...park, masks: parkMasks },
   Beach: { ...beach, masks: beachMasks },
   Airport: { ...airport, masks: airportMasks },
 };
@@ -40,9 +44,12 @@ const clamp = (n) => Math.max(0, Math.min(1, n));
 
 // Use the visible silhouette, including extended arms and props. Allow a little
 // slack for thumb aiming, and always accept the center of a hollow silhouette.
-export function sceneHit(theme, { id, x, y, w, h, flip }, player) {
-  const dx = (player.x - x) * 2200 * (flip ? -1 : 1),
-    dy = (player.y - y) * 1000;
+export function sceneHit(theme, { id, x, y, w, h, flip, angle = 0 }, player) {
+  const u = (player.x - x) * 2200,
+    v = (player.y - y) * 1000;
+  const rad = (angle * Math.PI) / 180;
+  const dx = (u * Math.cos(rad) + v * Math.sin(rad)) * (flip ? -1 : 1);
+  const dy = v * Math.cos(rad) - u * Math.sin(rad);
   if (Math.hypot(dx, dy) <= 19) return true;
   const rows = scenes[theme].masks[id];
   for (let row = 0; row < 16; row++) {
@@ -57,21 +64,36 @@ export function sceneHit(theme, { id, x, y, w, h, flip }, player) {
   return false;
 }
 
-export function boardFor(config, round, used = [], pictures = waldoThemes) {
+export function boardFor(
+  config,
+  round,
+  used = [],
+  pictures = waldoThemes,
+  coaster,
+) {
   const theme = roundTheme(config, round, pictures);
   if (scenes[theme]) {
     const { atlasWidth, atlasHeight } = scenes[theme];
-    const { items, mirror, obscured } = arrange(theme, scenes[theme]);
+    const { items, mirror, obscured, ride } = arrange(
+      theme,
+      scenes[theme],
+      Math.random,
+      coaster,
+    );
+    const eligible = items.filter(({ id, w, h }) => {
+      if (used.includes(id) || obscured.has(id)) return false;
+      if (config.density === "Chill") return w * h >= (ride ? 5800 : 12000);
+      if (config.density === "Chaos") return w * h <= 7200;
+      return true;
+    });
+    // Put the coaster in the spotlight about one hunt in three.
+    const riders = ride && eligible.filter((p) => p.id.startsWith("A"));
     const answer = pick(
-      items.filter(({ id, w, h }) => {
-        if (used.includes(id) || obscured.has(id)) return false;
-        if (config.density === "Chill") return w * h >= 12000;
-        if (config.density === "Chaos") return w * h <= 7200;
-        return true;
-      }),
+      riders?.length && randomInt(4) === 0 ? riders : eligible,
     );
     return {
       theme,
+      ride,
       items,
       mirror,
       atlasWidth,
@@ -125,6 +147,7 @@ export class Room {
     this.round = 0;
     this.deadline = 0;
     this.used = [];
+    this.rides = [];
     this.recovering = false;
   }
   add(name, local = false, avatar) {
@@ -177,6 +200,7 @@ export class Room {
       hostOnline: !!this.host.socket,
       target: this.board?.target,
       flip: this.board?.answer.flip,
+      angle: this.board?.ride ? this.board.answer.angle : undefined,
       theme: this.board?.theme,
       winner: this.winner,
       players: this.players.map(
@@ -257,7 +281,23 @@ export class Room {
     this.send();
   }
   next() {
-    this.board = boardFor(this.config, ++this.round, this.used, this.pictures);
+    // Keep the coaster draw across rematches. Exhaust all three before
+    // refilling and avoid a repeat on the boundary between draws.
+    this.round++;
+    let ride;
+    if (roundTheme(this.config, this.round, this.pictures) === "Park") {
+      if (!this.rides.length) this.rides = [...coasters];
+      ride = pick(this.rides.filter((id) => id !== this.lastRide));
+      this.rides.splice(this.rides.indexOf(ride), 1);
+      this.lastRide = ride;
+    }
+    this.board = boardFor(
+      this.config,
+      this.round,
+      this.used,
+      this.pictures,
+      ride,
+    );
     this.used.push(this.board.target);
     this.phase = "ready";
     this.winner = null;

@@ -3,8 +3,8 @@
 import sharp from "sharp";
 import { readFileSync, writeFileSync } from "node:fs";
 const name = process.argv[2];
-if (!["airport", "beach"].includes(name))
-  throw Error("Usage: node scripts/map-scene.js airport|beach");
+if (!["airport", "beach", "park"].includes(name))
+  throw Error("Usage: node scripts/map-scene.js airport|beach|park");
 const dir = "src/" + name + "/";
 const root = "public/" + name + "/",
   atlasWidth = 3072;

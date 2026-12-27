@@ -33,7 +33,7 @@ const logo =
 const illustration = () => illustrations[state.theme];
 const target = () =>
   illustration()
-    ? `<img class="target clue${state.flip ? " mirrored" : ""}" draggable="false" alt="${illustration().prompt}" src="/${illustration().folder}/${state.target}.webp">`
+    ? `<img style="${state.angle ? `rotate:${state.angle}deg;scale:.88` : ""}" class="target clue${state.flip ? " mirrored" : ""}" draggable="false" alt="${illustration().prompt}" src="/${illustration().folder}/${state.target}.webp">`
     : `<img class="target" alt="Find this emoji" src="/emoji/${state.target}.webp">`;
 const countdown = () =>
   `<div class="countdown"><h2>Round ${state.round}${illustration()?.title ? " · " + illustration().title : ""}</h2>${target()}<h1>${illustration()?.prompt || "Find this emoji!"}</h1><strong id="count"></strong></div>`;
@@ -256,8 +256,8 @@ const cachedArt = new Map();
 function lobby() {
   const drawn = waldoCount(config);
   for (const theme of drawn ? waldoThemes : []) {
-    const { folder, plate } = illustrations[theme];
-    for (const asset of [plate, "cast"]) {
+    const { folder, plate, plates } = illustrations[theme];
+    for (const asset of [...(plates || [plate]), "cast"]) {
       const src = "/" + folder + "/" + asset + ".webp";
       if (cachedArt.has(src)) continue;
       const img = new Image();
@@ -337,7 +337,7 @@ function hostGame() {
     ";--rows:" +
     rows +
     (art
-      ? `;--plate:url('/${art.folder}/${art.plate}.webp');--cast:url('/${art.folder}/cast.webp')`
+      ? `;--plate:url('/${art.folder}/${state.board.ride || art.plate}.webp');--cast:url('/${art.folder}/cast.webp')`
       : "");
   const reveal = state.phase === "reveal";
   const winner = state.winner;

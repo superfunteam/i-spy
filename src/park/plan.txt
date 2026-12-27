@@ -1,0 +1,197 @@
+# My Spies • Popcorn Panic
+# 2200 x 1000, each letter is one separately cropped art sheet.
+# Sky 0–430 • A trains follow the rails, with the stolen popcorn car A9 aboard.
+# Crimson Comet loops above the center, Gold Rush dives through timber,
+# Sea Serpent turns riders upside down twice. G gulls and lost prizes fly between trains.
+# Back midway 430–650 • B1 ticket counter and D queue, B2–12 food and games.
+# Parade 650–820 • C1–6 popcorn chase and C7–24 mascot parade.
+# Plaza 430–1000 • E players, F snackers and H dropped prizes clustered around stalls.
+# Each row has dynamic coordinates, maximum width and height, then art direction.
+[riders 6 4]
+- - 76 84 | Red car screaming boy in yellow cap
+- - 76 84 | Teal car granny clutching handbag
+- - 76 84 | Yellow car laughing man with afro
+- - 76 84 | Pink car surprised white rabbit mascot
+- - 76 84 | Green car redheaded woman hands up
+- - 76 84 | Blue car big fluffy sheepdog
+- - 76 84 | Blue car man in pilot goggles
+- - 76 84 | Red car girl in pigtails
+- - 76 84 | Orange car enormous striped tub of exploding popcorn
+- - 76 84 | Yellow car raccoon holding popcorn
+- - 76 84 | Purple car man taking selfie
+- - 76 84 | Green car princess with crown
+- - 76 84 | Yellow car startled bald man
+- - 76 84 | Teal car smiling chef
+- - 76 84 | Pink car huge teddy bear
+- - 76 84 | Orange car kid wearing big headphones
+- - 76 84 | Blue car laughing woman in sunglasses
+- - 76 84 | Red car parrot pirate
+- - 76 84 | Green car woman in head wrap
+- - 76 84 | Purple car gorilla mascot
+- - 76 84 | Red car boy eating a hot dog
+- - 76 84 | Pink car man in sombrero
+- - 76 84 | Yellow car stack of plush ducks
+- - 76 84 | Blue car clown with green hair
+[midway 4 3]
+- - 170 156 | Little striped ticket kiosk with yellow star
+- - 170 156 | Carnival balloon dart stall
+- - 170 156 | Striped tent ring toss with bottles
+- - 170 156 | Duck fishing game booth
+- - 170 156 | Red vintage popcorn cart
+- - 170 156 | Hot dog stand under giant bun
+- - 170 156 | Striped ice cream kiosk
+- - 170 156 | Pink candy floss cart
+- - 170 156 | Test your strength hammer tower
+- - 170 156 | Plush prize booth packed with bears
+- - 170 156 | Lemonade stand with lemon sign
+- - 170 156 | Tin can pyramid carnival game
+[chase 6 4]
+- - 90 100 | Running striped popcorn tub mascot spilling popcorn
+- - 90 100 | Frantic man in striped vendor apron chasing with scoop
+- - 90 100 | Seagull running with popcorn box in beak
+- - 90 100 | Dog running with popcorn bag over head
+- - 90 100 | Girl chasing with butterfly net
+- - 90 100 | Running chef with frying pan
+- - 90 100 | Hot dog mascot waving
+- - 90 100 | Lion mascot with drum
+- - 90 100 | Pink rabbit mascot jumping
+- - 90 100 | Blue shark mascot in sneakers
+- - 90 100 | Lemon mascot in sunglasses
+- - 90 100 | Unicorn mascot dancing
+- - 90 100 | Giant walking pretzel character
+- - 90 100 | Orange tiger mascot waving
+- - 90 100 | Green dinosaur mascot
+- - 90 100 | Bear mascot in top hat
+- - 90 100 | Big duck mascot dancing
+- - 90 100 | Corn cob mascot
+- - 90 100 | Clown juggling balls
+- - 90 100 | Tall purple magician holding rabbit
+- - 90 100 | Muscular carnival strongman lifting weight
+- - 90 100 | Acrobat on a unicycle
+- - 90 100 | Clown squeezing accordion
+- - 90 100 | Red jacket ringmaster bowing
+[queue 6 4]
+- - 71 92 | Man waiting holding tickets
+- - 71 92 | Woman with pink parasol
+- - 71 92 | Boy with toy airplane
+- - 71 92 | Girl in green cap with backpack
+- - 71 92 | Father carrying toddler on shoulders
+- - 71 92 | Elderly woman holding map
+- - 71 92 | Girl in yellow rainboots
+- - 71 92 | Teen in denim holding phone
+- - 71 92 | Man in straw hat checking watch
+- - 71 92 | Woman in stripes with handbag
+- - 71 92 | Boy with red balloon
+- - 71 92 | Man leaning on cane
+- - 71 92 | Long haired lady eating pretzel
+- - 71 92 | Short tourist in floral shirt
+- - 71 92 | Man pushing stroller
+- - 71 92 | Tall boy in team jersey
+- - 71 92 | Girl with large plush octopus
+- - 71 92 | Grandpa eating corn
+- - 71 92 | Woman in wheelchair with sunglasses
+- - 71 92 | Boy holding a stack of tickets
+- - 71 92 | Little girl in fairy wings
+- - 71 92 | Woman walking dachshund
+- - 71 92 | Teen with rabbit ears headband
+- - 71 92 | Mother holding small baby
+[games 6 4]
+- - 87 97 | Boy tossing red ring
+- - 87 97 | Man aiming dart
+- - 87 97 | Girl carrying prize panda
+- - 87 97 | Lady holding mallet
+- - 87 97 | Athletic man throwing baseball
+- - 87 97 | Kid carrying plush frog
+- - 87 97 | Curly girl with hula hoop
+- - 87 97 | Boy jumping with toy sword
+- - 87 97 | Woman taking selfie with long stick
+- - 87 97 | Fat man holding tiny goldfish bag
+- - 87 97 | Grandmother with giant prize giraffe
+- - 87 97 | Bald man holding pink teddy
+- - 87 97 | Girl carrying water pistol
+- - 87 97 | Dad bending to pick up ticket
+- - 87 97 | Lady in overalls with huge penguin plush
+- - 87 97 | Teen carrying skateboard
+- - 87 97 | Boy in pirate costume
+- - 87 97 | Witch on stilts
+- - 87 97 | Woman playing trumpet
+- - 87 97 | Man playing snare drum
+- - 87 97 | Clown with balloon sword
+- - 87 97 | Lady balancing spinning plates
+- - 87 97 | Fairground attendant waving green flag
+- - 87 97 | Ticket taker wearing striped cap
+[snacks 6 4]
+- - 87 97 | Lady in blue with tall ice cream
+- - 87 97 | Man with mustard all over shirt
+- - 87 97 | Girl carrying cotton candy
+- - 87 97 | Boy eating corn dog
+- - 87 97 | Bearded man carrying tray of drinks
+- - 87 97 | Teen with slice of pizza
+- - 87 97 | Woman selling balloon animals
+- - 87 97 | Girl in dungarees eating watermelon
+- - 87 97 | Old man with lemonade
+- - 87 97 | Boy with huge lollipop
+- - 87 97 | Woman with candy apple
+- - 87 97 | Cook flipping pancake
+- - 87 97 | Girl chasing a rolling orange
+- - 87 97 | Woman carrying nachos
+- - 87 97 | Tourist with binoculars
+- - 87 97 | Grandpa sharing sandwich with parrot
+- - 87 97 | Man eating chocolate donut
+- - 87 97 | Girl eating fries
+- - 87 97 | Sleepy child hugging bunny toy
+- - 87 97 | Park worker sweeping
+- - 87 97 | Man in purple suit carrying bouquet
+- - 87 97 | Woman in floppy hat taking photo
+- - 87 97 | Girl doing cartwheel
+- - 87 97 | Man holding up an open map
+[sky 6 4]
+- - 68 62 | Flying gull carrying striped popcorn bag
+- - 68 62 | Flying gull eating a kernel
+- - 68 62 | Airborne red baseball cap
+- - 68 62 | Floating pink cotton candy
+- - 68 62 | Bunch of helium balloons
+- - 68 62 | Windblown yellow straw hat
+- - 68 62 | Little drone with camera
+- - 68 62 | Flying blue macaw
+- - 68 62 | Paper plane with red stripes
+- - 68 62 | Flying gull with a pretzel
+- - 68 62 | Red kite with ribbon tail
+- - 68 62 | Flying escaped helium dog balloon
+- - 68 62 | Flying popcorn bucket with loose kernels
+- - 68 62 | Flying gull with a hot dog
+- - 68 62 | Green toy glider
+- - 68 62 | Flying prize rubber chicken
+- - 68 62 | Cluster of floating star balloons
+- - 68 62 | Airborne blue sneaker
+- - 68 62 | Floating fish balloon
+- - 68 62 | Flying pigeon with ticket
+- - 68 62 | Inflatable rocket balloon
+- - 68 62 | Floating rainbow pinwheel
+- - 68 62 | Flying squirrel wearing goggles
+- - 68 62 | Flying flock of three sparrows
+[lost 6 4]
+- - 57 55 | Spilled red striped popcorn tub
+- - 57 55 | Tiny corgi with balloon
+- - 57 55 | Pigeon pecking popcorn
+- - 57 55 | Curious squirrel hugging popcorn
+- - 57 55 | Stuffed red dragon
+- - 57 55 | Pair of roller skates
+- - 57 55 | Stack of soda cups
+- - 57 55 | Tangled carnival tickets
+- - 57 55 | Yellow backpack
+- - 57 55 | Pink purse
+- - 57 55 | Giant candy cane
+- - 57 55 | Stuffed panda
+- - 57 55 | Top hat with bunny peeking out
+- - 57 55 | Little red wagon with toys
+- - 57 55 | Small dog in tutu
+- - 57 55 | Striped beach ball
+- - 57 55 | Pile of giant dice
+- - 57 55 | Toy windmill
+- - 57 55 | Sitting tabby cat
+- - 57 55 | Stray cowboy boot
+- - 57 55 | Spilled bag of jelly beans
+- - 57 55 | Oversized green novelty glasses
+- - 57 55 | Toy train engine
+- - 57 55 | Lost blue umbrella

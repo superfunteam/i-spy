@@ -110,6 +110,24 @@ function terminalGround(items) {
     .join("")}</svg>`;
 }
 
+function parkGround(items) {
+  const booth = items.find((p) => p.id === "B1");
+  const shadows = items
+    .filter((p) => !["A", "G"].includes(p.id[0]))
+    .map(
+      (p) =>
+        `<ellipse cx="${p.x * 2200 + 4}" cy="${p.y * 1000 + p.h * 0.465}" rx="${p.w * 0.46}" ry="${p.h * 0.08}"/>`,
+    )
+    .join("");
+  const ropes = Array.from(
+    { length: 4 },
+    (_, i) => `<g transform="translate(${i * 150} 0)">
+ ${i === 3 ? "" : '<path d="M0 -31 Q75 0 150 -31" stroke="#962135" stroke-width="6" fill="none"/><path d="M0 -32 Q75 -1 150 -32" stroke="#ff5d53" stroke-width="3" fill="none"/>'}
+ <ellipse rx="11" ry="4"/><path d="M-3 0v-32h6V0" /><circle cy="-34" r="6"/></g>`,
+  ).join("");
+  return `<svg class="ground" viewBox="0 0 2200 1000" preserveAspectRatio="none" aria-hidden="true"><g fill="#a44a24" opacity=".23">${shadows}</g><g transform="translate(${booth.x * 2200} ${booth.y * 1000 + booth.h / 2 - 10}) scale(${booth.flip ? -1 : 1} 1) translate(92)" fill="#ffba24" stroke="#4b2932" stroke-width="2">${ropes}</g></svg>`;
+}
+
 // One texture request for the TV. Phones only fetch the current cutout.
 export function scenePieces({
   theme,
@@ -119,11 +137,15 @@ export function scenePieces({
   atlasHeight: ah,
 }) {
   return (
-    (theme === "Airport" ? terminalGround(items) : beachGround(items)) +
+    (theme === "Park"
+      ? parkGround(items)
+      : theme === "Airport"
+        ? terminalGround(items)
+        : beachGround(items)) +
     items
       .map(
-        ({ id, x, y, w, h, ax, ay, flip }) =>
-          `<div data-art="${id}" class="piece ${flip ? "mirrored " : ""}${id === target ? "answer" : ""}" style="left:${x * 100}%;top:${y * 100}%;width:${w / 22}%;height:${h / 10}%;background-size:${(aw * 50) / w}% ${(ah * 50) / h}%;background-position:${(ax * 100) / (aw - w * 2)}% ${(ay * 100) / (ah - h * 2)}%"></div>`,
+        ({ id, x, y, w, h, ax, ay, flip, angle }) =>
+          `<div data-art="${id}" class="piece ${flip ? "mirrored " : ""}${id === target ? "answer" : ""}" style="${angle ? `rotate:${angle}deg;` : ""}left:${x * 100}%;top:${y * 100}%;width:${w / 22}%;height:${h / 10}%;background-size:${(aw * 50) / w}% ${(ah * 50) / h}%;background-position:${(ax * 100) / (aw - w * 2)}% ${(ay * 100) / (ah - h * 2)}%"></div>`,
       )
       .join("")
   );

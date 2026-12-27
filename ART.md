@@ -23,3 +23,7 @@ ROW THREE: at left a glossy bright green classic cartoon alien head with big shi
 Consistent scale filling 82 percent of each cell and similar lighting. Keep all nine fully visible with no overlap.
 
 The sprites are ordered left to right, top to bottom. Only the cherries, doughnut and rocket are used from the last sheet. See public/credits.txt for the music and in-game artwork.
+
+## Popcorn Panic
+
+ImageGen drew the eight transparent sheets and three empty park backgrounds. The [scene plan](src/park/plan.txt) lists every sprite in sheet order with its size and role. The park uses the Beach party sheet as a style reference. Cutouts are in public/park/A1.webp through H24.webp. The [plate painter](scripts/park-plates.js) adds original track geometry, beams, lights and pennants before exporting comet.webp, rush.webp and serpent.webp. The same curves guide passenger placement and orientation.

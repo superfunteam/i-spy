@@ -33,6 +33,13 @@ export const illustrations = {
     prompt: "Find this at the airport!",
     title: "Last Call for Ham",
   },
+  Park: {
+    folder: "park",
+    plates: ["comet", "rush", "serpent"],
+    icon: "C1",
+    title: "Popcorn Panic",
+    prompt: "Find this at the park!",
+  },
 };
 export const waldoThemes = Object.keys(illustrations);
 const emojiThemes = Object.keys(themes);

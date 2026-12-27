@@ -47,6 +47,12 @@ The cookout starts when D12 steals a sausage. Follow the loose leash past the vo
 
 The family in matching striped pajamas has lost its dinner at security. Track the empty suitcase, the emotional support pig and the skateboarding ham through the crowd. Each round places 172 pieces from a pool of 196. Security, boarding and the coffee kiosk move around the concourse.
 
+## Park · Popcorn Panic
+
+The popcorn mascot has bolted. The vendor gives chase, a gull snatches a bag and a whole tub takes a seat on the coaster. Find 156 pieces drawn from 180, including 14–16 passengers, 18 airborne prizes and animals, ten midway stalls and a six-person ticket line.
+
+Play three Waldo rounds or five Shuffle rounds to visit every scene. Stay in the same room to ride all three coasters across games. Crimson Comet has a central loop, Gold Rush plunges through wooden trestles and Sea Serpent has two inversions. Riders, their phone clues and their scoring outlines all follow the same track angle.
+
 ## How the scenes shuffle
 
 The server builds one layout per illustrated round. Story groups stay together, including the barbecue chase, the volleyball game and the runaway ham. Other slots draw without replacement. The layout mixes dense crowds with clearings and mirrors individual pieces and groups. The board stays still during play and survives a reconnect. Each phone gets the selected target and its orientation.
@@ -57,9 +63,11 @@ Chill chooses larger clues, Classic draws from the visible cast and Chaos favors
 
 Waldo and Shuffle use the keys in `illustrations` in [themes.js](src/themes.js). Register each playable picture there once its server scene, layout and client art are ready. The mode picker and round counts update automatically.
 
-The [airport plan](src/airport/plan.txt) and [beach plan](src/beach/plan.txt) list the cast. The first two columns are original storyboard coordinates or dashes for new art. The next two specify maximum dimensions in a 2200 × 1000 world. Change group locations and placement rules in [scene-layout.js](src/scene-layout.js). Letters follow the sheet order, with numbers starting at 1 within each group. Keep the order stable to preserve IDs. Replace individual transparent WebPs in the corresponding public folder or import a full sheet with `node scripts/split-scene.js airport chase /path/to/chase.png` or `node scripts/split-scene.js beach party /path/to/party.png`.
+The [park plan](src/park/plan.txt), [airport plan](src/airport/plan.txt) and [beach plan](src/beach/plan.txt) list the cast. The first two columns are original storyboard coordinates or dashes for new art. The next two specify maximum dimensions in a 2200 × 1000 world. Change group locations and placement rules in [scene-layout.js](src/scene-layout.js). Letters follow the sheet order, with numbers starting at 1 within each group. Keep the order stable to preserve IDs. Replace individual transparent WebPs in the corresponding public folder or import a full sheet with `node scripts/split-scene.js airport chase /path/to/chase.png` or `node scripts/split-scene.js beach party /path/to/party.png`.
 
-Run `node scripts/map-scene.js airport` or `node scripts/map-scene.js beach` to rebuild the TV texture, sprite bounds and full silhouette masks. Commit all three generated files with any art changes. Phones use the original individual cutouts.
+The park uses [shared rail geometry](src/park/coasters.js) for the track art and passenger positions. Run `node scripts/park-plates.js /path/to/originals` with comet.png, rush.png and serpent.png to repaint the three plates after a track edit.
+
+Run `node scripts/map-scene.js park`, `node scripts/map-scene.js airport` or `node scripts/map-scene.js beach` to rebuild the TV texture, sprite bounds and full silhouette masks. Commit all three generated files with any art changes. Phones use the original individual cutouts.
 
 ## Netlify deployment
 

@@ -1,6 +1,6 @@
 MY SPIES • Party game
 
-Beach and Airport scenes and casts, title logo and menu characters created with OpenAI ImageGen.
+Beach, Airport and Park scenes and casts, title logo and menu characters created with OpenAI ImageGen.
 Round music created with ElevenLabs Music v2. Lobby music created with OpenAI Sound.
 Sound effects and fanfares synthesized in the game with Web Audio.
 

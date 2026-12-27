@@ -1,3 +1,5 @@
+import { coasters } from "./park/coasters.js";
+import { stagePark, parkDestination } from "./park/layout.js";
 // Stage coordinates are in design pixels. Only the finished board is normalized
 // and sent over the wire. A reconnect never reruns the layout.
 const W = 2200,
@@ -50,18 +52,21 @@ function shuffle(list, random) {
   return list;
 }
 
-export function arrange(theme, scene, random = Math.random) {
+export function arrange(theme, scene, random = Math.random, ride) {
+  if (theme === "Park" && !ride)
+    ride = coasters[Math.floor(random() * coasters.length)];
   // Resample an unlucky layout before publishing it. A bounded retry keeps
   // round startup predictable even for a new, tightly packed set of artwork.
   let best;
   for (let attempt = 0; attempt < 5; attempt++) {
-    const board = layout(theme, scene, random);
+    const board = layout(theme, scene, random, ride);
     if (!best || board.visibility > best.visibility) best = board;
     if (best.visibility >= 0.92) break;
   }
   return best;
 }
-function layout(theme, scene, random) {
+function layout(theme, scene, random, ride) {
+  const park = theme === "Park";
   const beach = theme === "Beach";
   const between = (lo, hi) => lo + (hi - lo) * random();
   const coin = () => random() < 0.5;
@@ -70,10 +75,26 @@ function layout(theme, scene, random) {
   const items = [];
   const occupied = new Uint8Array(stride * (Math.ceil(H / step) + 2));
   const center = (x, y) => Math.round(y / step) * stride + Math.round(x / step);
-  const desk = (id) => !beach && counters.has(id);
-  const shape = (p, flip) => footprint(p, scene.masks[p.id], flip, desk(p.id));
-  function add(id, x, y, flip = coin()) {
-    const p = pool.get(id);
+  const desk = (id) => theme === "Airport" && counters.has(id);
+  function shape(p, flip) {
+    const base = footprint(p, scene.masks[p.id], flip, desk(p.id));
+    if (!p.angle) return base;
+    const rad = (p.angle * Math.PI) / 180,
+      c = Math.cos(rad),
+      s = Math.sin(rad);
+    // A rotated grid can round two samples onto the same cell.
+    return [
+      ...new Set(
+        base.map((offset) => {
+          const y = Math.round(offset / stride),
+            x = offset - y * stride;
+          return Math.round(y * c + x * s) * stride + Math.round(x * c - y * s);
+        }),
+      ),
+    ];
+  }
+  function add(id, x, y, flip = coin(), angle) {
+    const p = angle === undefined ? pool.get(id) : { ...pool.get(id), angle };
     pool.delete(id);
     const origin = center(x, y);
     for (const offset of shape(p, flip)) occupied[origin + offset] = 1;
@@ -89,7 +110,17 @@ function layout(theme, scene, random) {
   }
 
   let security, gate;
-  if (beach) {
+  if (park) {
+    stagePark({
+      ride,
+      pool,
+      add,
+      group,
+      between,
+      coin,
+      draw: (list) => shuffle(list, random),
+    });
+  } else if (beach) {
     const ocean = (id, x, y) => add(id, mirror ? W - x : x, y);
     ocean("A1", between(55, 85), between(63, 96));
     ocean("A2", between(150, 182), between(48, 90));
@@ -181,7 +212,7 @@ function layout(theme, scene, random) {
     add("H4", gate, between(348, 459));
   }
 
-  const top = beach ? 290 : 220;
+  const top = park ? 422 : beach ? 290 : 220;
   const clusters = Array.from({ length: 4 }, (_, i) => [
     between(90, 460) + i * 550,
     between(top + 80, 905),
@@ -191,8 +222,14 @@ function layout(theme, scene, random) {
     between(150, 950) + i * 1100,
     between(top + 120, 850),
   ]);
-  const special = beach ? ["G1", "G2", "C15", "G4"] : ["G20", "H5", "E6"];
-  const count = beach ? 152 : 172;
+  const special = park
+    ? [...pool.keys()].filter(
+        (id) => id.startsWith("B") || ["H1", "H3", "H4"].includes(id),
+      )
+    : beach
+      ? ["G1", "G2", "C15", "G4"]
+      : ["G20", "H5", "E6"];
+  const count = park ? 156 : beach ? 152 : 172;
   const selected = shuffle(
     [...pool.keys()].filter((id) => !special.includes(id)),
     random,
@@ -201,6 +238,7 @@ function layout(theme, scene, random) {
     .concat(special);
   const priority = (id) => {
     const p = pool.get(id);
+    if (park) return id[0] === "B" ? 100000 : p.w * p.h;
     if (beach && foreground.has(id)) return 100000;
     if ((beach ? ["G2", "G4", "G6"] : ["H5"]).includes(id)) return 70000;
     if (desk(id) || (beach && id === "C15")) return 60000;
@@ -212,7 +250,11 @@ function layout(theme, scene, random) {
   // scattered across the whole floor. Keep some patches intentionally quiet.
   function destination(id) {
     let partner;
-    if (
+    if (park) {
+      const dest = parkDestination(id, items, clusters, coin);
+      if (Array.isArray(dest)) return dest;
+      partner = dest;
+    } else if (
       (beach &&
         ["D18", "D19", "D20", "E13", "E14", "E15", "E16", "E17"].includes(
           id,
@@ -220,7 +262,7 @@ function layout(theme, scene, random) {
       (!beach && ["C14", "C15", "C16", "C17", "C19", "G8"].includes(id))
     )
       return clusters[0];
-    if (beach) {
+    else if (beach) {
       if (id === "G6" || id === "H12") return clusters[0];
       if (["C15", "C16", "H6", "H20"].includes(id)) partner = "G2";
       if (["D8", "H4", "F17", "F18"].includes(id)) partner = "G5";
@@ -319,5 +361,5 @@ function layout(theme, scene, random) {
     visibility = Math.min(visibility, fraction);
     if (fraction < 0.92) obscured.add(p.id);
   }
-  return { items, mirror, visibility, obscured };
+  return { items, mirror, visibility, obscured, ride };
 }
