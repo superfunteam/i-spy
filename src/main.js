@@ -1,0 +1,779 @@
+import "./style.css";
+import "./decor.js";
+import { io } from "socket.io-client";
+import QRCode from "qrcode";
+import confetti from "canvas-confetti";
+import { defaults, options, spies } from "./themes.js";
+import animated from "./animated.json";
+import { icon } from "./icons.js";
+import { audio, sound, syncMusic, unlock, roundMusic } from "./audio.js";
+
+const $ = (s) => document.querySelector(s);
+const app = $("#app"),
+  modal = $("#modal");
+const escape = (s) =>
+  String(s)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+const button = (id, label, glyph = "", cls = "") =>
+  `<button data-do="${id}" class="button ${cls}">${glyph ? icon(glyph) : ""}${label}</button>`;
+const circle = (id, label, glyph = id) =>
+  `<button type="button" data-do="${id}" class="circle" aria-label="${label}" title="${label}">${icon(glyph)}</button>`;
+const logo =
+  '<img class="logo" src="/art/logo.webp" draggable="false" alt="My Spies">';
+const emoji = (id, motion = false) =>
+  "/emoji/" + id + (motion && animated.includes(id) ? "-a" : "") + ".webp";
+const target = () =>
+  `<img class="target" alt="Find this emoji" src="${emoji(state.target)}">`;
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let config = {
+  ...defaults,
+  animate: !reduced,
+  ...JSON.parse(localStorage.gameOptions || "{}"),
+};
+let session = JSON.parse(sessionStorage.spy || "null"),
+  state = null,
+  host = false,
+  me,
+  canRun = false;
+let origin = location.origin,
+  offset = 0,
+  toastTimer,
+  entering = false,
+  missUntil = 0,
+  lastTick = 0;
+let aim = { x: 0.5, y: 0.5 },
+  sensitivity = Number(localStorage.speed || 1),
+  wakeLock;
+const socket = io({ transports: ["websocket"], autoConnect: false });
+const now = () => Date.now() + offset;
+const act = (action, value) => socket.emit("act", action, value);
+const muted = () => !audio.music && !audio.effects;
+function toast(text, ms = 2500) {
+  clearTimeout(toastTimer);
+  $("#toast").textContent = text;
+  toastTimer = setTimeout(() => ($("#toast").textContent = ""), ms);
+}
+function tools(settings = true) {
+  return `<div class="tools">${circle("audio", muted() ? "Unmute" : "Mute", muted() ? "mute" : "audio")}${settings ? circle("settings", "Game settings") : ""}${document.fullscreenEnabled ? circle("full", "Toggle fullscreen", document.fullscreenElement ? "exit" : "full") : ""}</div>`;
+}
+function screen(mode, html) {
+  document.body.className = mode + (config.animate ? "" : " still");
+  app.innerHTML = html;
+}
+function home() {
+  screen(
+    "home",
+    tools() +
+      `<section class="title pop">${logo}
+    <div class="actions">${button("host", "Host game", "tv")}${button("join", "Join game", "phone", "light")}</div>
+    <button data-do="help" class="link help">${icon("help")} How to play</button></section>`,
+  );
+}
+const portrait = (p) =>
+  `<img class="portrait" src="/spies/${p.avatar}.webp" alt="${spies[p.avatar]}">`;
+let chosen = Number(localStorage.avatar || 0);
+function picker(taken = []) {
+  if (taken.includes(chosen))
+    chosen = spies.findIndex((_, i) => !taken.includes(i));
+  return (
+    '<div class="picker" role="group" aria-label="Choose your spy">' +
+    spies
+      .map(
+        (name, i) =>
+          `<button type="button" data-do="pick" data-index="${i}" aria-label="${name}" title="${name}" aria-pressed="${chosen === i}" ${taken.includes(i) ? "disabled" : ""}>${portrait({ avatar: i })}${icon("check")}</button>`,
+      )
+      .join("") +
+    "</div>"
+  );
+}
+function watch() {
+  const code = $("#code")?.value;
+  if (!code || code.length !== 3) {
+    if ($(".picker")) $(".picker").outerHTML = picker();
+    return;
+  }
+  if (!socket.connected) socket.connect();
+  else socket.emit("watch", code);
+}
+socket.on("taken", (code, ids) => {
+  if ($("#code")?.value === code && $(".picker"))
+    $(".picker").outerHTML = picker(ids);
+});
+function join(code = "") {
+  screen(
+    "joining",
+    `<div class="left">${circle("home", "Back", "back")}</div><form class="paper join pop" id="join">
+    <h1>Join game</h1>
+    <div class="details"><label>Room code<input id="code" required inputmode="numeric" pattern="[0-9]{3}" autocomplete="off" placeholder="000" maxlength="3" value="${escape(code)}"></label>
+    <label>Code name<input id="name" required maxlength="14" autocomplete="nickname" placeholder="Your name" value="${escape(localStorage.player || "")}"></label></div>
+    <h2>Choose your spy</h2>${picker()}
+    <div role="alert" id="error"></div>${button("submit", "Join room", "play")}</form>`,
+  );
+  $("#code").oninput = (e) => {
+    e.target.value = e.target.value.replace(/\D/g, "");
+    watch();
+  };
+  watch();
+  $("#join").onsubmit = (e) => {
+    e.preventDefault();
+    localStorage.player = $("#name").value.trim();
+    if (!localStorage.player) {
+      $("#error").textContent = "Enter your code name.";
+      return;
+    }
+    localStorage.avatar = chosen;
+    connect("join", {
+      code: $("#code").value,
+      name: localStorage.player,
+      avatar: chosen,
+    });
+  };
+}
+function openModal(title, contents) {
+  modal.innerHTML =
+    circle("close", "Close") + "<h2>" + title + "</h2>" + contents;
+  if (!modal.open) modal.showModal();
+}
+function help() {
+  openModal(
+    "How to play",
+    `<div class="steps">
+    <p>${icon("tv")}<span>Host on the big screen. Friends scan the QR code or tap Join game, enter the room code and choose a spy.</span></p>
+    <p>${icon("target")}<span>Find the one matching emoji. Drag anywhere on your phone’s pad to aim your colored sight on the TV.</span></p>
+    <p>${icon("phone")}<span>Tap <b>Found it!</b> to claim it. A miss locks your button for 1.35 seconds.</span></p>
+    <p>${icon("trophy")}<span>First hit wins 100 points plus up to 100 for speed. Highest total wins!</span></p>
+    </div>${button("close", "Got it")}`,
+  );
+}
+function settings() {
+  const labels = {
+    rounds: "Rounds",
+    seconds: "Round time",
+    theme: "Emoji set",
+    density: "Difficulty",
+    animate: "Animated emoji",
+    music: "Music",
+    effects: "Sound effects",
+  };
+  const row = (key, values, selected) =>
+    `<div class="setting"><label for="${key}">${labels[key]}</label>${
+      typeof selected === "boolean"
+        ? `<button id="${key}" data-pref="${key}" role="switch" aria-checked="${selected}" class="toggle"></button>`
+        : `<select id="${key}" data-pref="${key}">${values.map((value) => `<option ${selected === value ? "selected" : ""} value="${value}">${value}${key === "seconds" ? " sec" : ""}</option>`).join("")}</select>`
+    }</div>`;
+  openModal(
+    "Game settings",
+    Object.keys(options)
+      .map((k) => row(k, options[k], config[k]))
+      .join("") +
+      Object.keys(audio)
+        .map((k) => row(k, null, audio[k]))
+        .join("") +
+      button("close", "Done") +
+      '<a class="credits" target="_blank" href="/credits.txt">Art &amp; music credits</a>',
+  );
+}
+function changePref(key, value) {
+  if (key in audio) {
+    audio[key] = value;
+    localStorage[key] = value ? "on" : "off";
+    syncMusic();
+    refreshAudio();
+  } else {
+    config[key] = value;
+    localStorage.gameOptions = JSON.stringify(config);
+    document.body.classList.toggle("still", !config.animate);
+    if (host) act("set", config);
+  }
+}
+function refreshAudio() {
+  const el = $("[data-do=audio]");
+  if (el)
+    el.outerHTML = circle(
+      "audio",
+      muted() ? "Unmute" : "Mute",
+      muted() ? "mute" : "audio",
+    );
+}
+function lobby() {
+  const online = state.players.filter((p) => p.online).length;
+  const slots = Array.from({ length: 8 }, (_, i) => {
+    const p = state.players[i];
+    if (!p) return `<div class="vacant">${icon("user")}<span>?</span></div>`;
+    return `<button title="Remove ${escape(p.name)}" data-do="remove" data-id="${p.id}" class="agent ${p.online ? "" : "away"}" style="--color:${p.color}">${portrait(p)}<span>${escape(p.name)}</span>${icon("close")}</button>`;
+  }).join("");
+  screen(
+    "lobby briefing",
+    `<div class="left">${circle("leave", "Close room", "back")}</div>${tools()}
+  <div class="radar" aria-hidden="true"></div>
+  <section class="brief">
+  ${logo}
+  <div class="room">
+    <div class="paper invite">
+     <h1>Scan to join</h1><canvas id="qr"></canvas>
+     <button class="link" data-do="copy">${icon("link")} ${escape(origin.split("//")[1])}</button>
+     <div class="tear"></div><p>Room code</p><strong>${state.code
+       .split("")
+       .map((n) => "<span>" + n + "</span>")
+       .join("")}</strong>
+    </div>
+    <div class="team">
+      <header><h2>Spy squad <small>${online}/8</small></h2>${!me && state.players.length < 8 ? '<button data-do="local" class="link">' + icon("tv") + " Join on TV</button>" : ""}</header>
+      <div class="agents">${slots}</div>
+      <button data-do="settings" class="summary">${icon("settings")} ${config.rounds} rounds · ${config.seconds}s · ${config.theme} · ${config.density}</button>
+      ${online ? button("start", "Start game", "play") : '<div class="standby"><i></i>Waiting for spies…</div>'}
+    </div>
+  </div></section>`,
+  );
+  QRCode.toCanvas($("#qr"), origin + "/?room=" + state.code, {
+    width: 512,
+    margin: 2,
+    color: { dark: "#210c43" },
+  });
+}
+function scoreboard() {
+  const sorted = [...state.players].sort((a, b) => b.score - a.score);
+  const winners = sorted.filter((p) => p.score === sorted[0].score);
+  return `<div class="paper scores pop">
+   <div class="cup">${icon("trophy")}</div>
+   <h1>${!sorted[0]?.score ? "No hits!" : winners.length > 1 ? "It’s a tie!" : escape(winners[0].name) + " wins!"}</h1>
+   <div class="rank">${sorted.map((p) => `<div class="player" style="--color:${p.color}">${portrait(p)}<span>${escape(p.name)}</span><b>${p.score}</b></div>`).join("")}</div>
+   ${canRun ? button("start", "Play again", "play") : "<p>Waiting for the next game…</p>"}
+   ${host ? '<button data-do="lobby" class="link">Back to room</button>' : ""}
+   </div>`;
+}
+function hud() {
+  return `<div class="hud"><div>Round ${state.round}<small> / ${config.rounds}</small></div><div class="find">Find ${target()}</div>
+  <div class="time">${icon("clock")}<b id="clock"></b>${host ? circle("pause", "Pause game") : canRun ? circle("pause", "Pause game") : ""}</div></div>`;
+}
+function hostGame() {
+  const { cols, rows, items, answer } = state.board;
+  const size = "--cols:" + cols + ";--rows:" + rows;
+  const reveal = state.phase === "reveal";
+  const winner = state.winner;
+  const pos = (p) => "left:" + p.x * 100 + "%;top:" + p.y * 100 + "%";
+  const cursors = state.players
+    .filter((p) => p.online)
+    .map(
+      (p) =>
+        `<div class="sight" id="p${p.id}" style="${pos(p)};--color:${p.color}"><i></i><b>${state.players.indexOf(p) + 1}</b></div>`,
+    )
+    .join("");
+  const title = winner ? escape(winner.name) + " found it!" : "Time’s up!";
+  screen(
+    "game",
+    `${hud()}<div class="bar"><div id="progress"></div></div>
+    <div class="field ${reveal ? "revealed" : ""}" style="${size}">
+    ${items.map((p) => `<img draggable="false" alt="" class="piece ${p.id === answer.id ? "answer" : ""} ${!animated.includes(p.id) ? "wiggle" : ""}" style="${pos(p)};--rot:${p.angle}deg;--scale:${p.size / 100};animation-delay:${p.angle / 9}s" src="${emoji(p.id, config.animate && !reveal)}">`).join("")}
+    ${
+      reveal
+        ? `<div class="halo" style="${pos(answer)}"></div>
+       <div class="result ${answer.y > 0.5 ? "above" : ""} pop">${winner ? portrait(winner) : ""}${title} ${winner ? "<span>+" + winner.points + "</span>" : ""}</div>`
+        : cursors
+    }
+    </div>
+    <div class="strip">${state.players.map((p, i) => `<div style="--color:${p.color}" class="${p.online ? "" : "away"}"><b>${i + 1}</b>${portrait(p)}<span>${escape(p.name)}</span>${p.score}</div>`).join("")}</div>
+    ${state.phase === "ready" ? `<div class="countdown"><h2>Round ${state.round}</h2>${target()}<h1>Find this emoji!</h1><strong id="count"></strong></div>` : ""}`,
+  );
+  if (me && state.phase === "hunt") mouseControl();
+}
+function controller() {
+  const info = `<div class="identity" style="--color:${me.color}"><b>${state.players.indexOf(me) + 1}</b>${portrait(me)}<span>${escape(me.name)}</span>${me.score} pts</div>`;
+  let content;
+  if (state.phase === "lobby") {
+    content = `<section class="paper phoneWaiting pop">${logo}<h1>You’re in!</h1>${info}
+      <div class="myAim" style="--color:${me.color}"><div class="sight"><i></i><b>${state.players.indexOf(me) + 1}</b></div></div>
+      <p>Look for this sight on the TV.<br>Drag to aim, then tap Found it!</p>
+      ${canRun ? button("start", "Start game", "play") : "<b>Waiting for the host…</b>"}
+      <small>Room ${state.code} · ${state.players.filter((p) => p.online).length} joined</small></section>`;
+  } else if (state.phase === "ready") {
+    content = `<div class="countdown"><h2>Round ${state.round}</h2>${target()}<h1>Find this emoji!</h1><strong id="count"></strong></div>`;
+  } else if (state.phase === "final") content = scoreboard();
+  else if (state.phase === "hunt") {
+    content = `<div class="padScreen" style="--color:${me.color}">${hud()}${info}
+      <div id="pad">${icon("target")}<span>Drag to aim</span><i></i></div>
+      <label class="speed">Sensitivity <input aria-label="Sensitivity" type="range" min=".5" max="2" value="${sensitivity}" step=".1" id="speed"></label>
+      ${button("fire", "Found it!", "target")}
+      </div>`;
+  } else {
+    const w = state.winner;
+    content = `<section class="paper phoneWaiting pop">${target()}<h2>${w ? (w.id === me.id ? "You got it!" : escape(w.name) + " got it!") : "Time’s up!"}</h2>
+      ${w ? "<h2>+" + w.points + "</h2>" : ""}${info}<p>${state.round === config.rounds ? "Final scores" : "Next round"} in <b id="clock"></b></p></section>`;
+  }
+  const leave = ["lobby", "final"].includes(state.phase)
+    ? '<div class="left">' + circle("leave", "Leave room", "back") + "</div>"
+    : "";
+  screen("phone " + state.phase, leave + content);
+  if (state.phase === "hunt") touchControl();
+}
+function render(prev) {
+  const fresh = prev?.round !== state.round || prev?.phase !== state.phase;
+  host = session.id === "host";
+  me = state.players.find((p) => (host ? p.local : p.id === session.id));
+  canRun = host || session.id === state.captain;
+  if (!me && !host) return reset();
+  config = state.config;
+  if (fresh || prev?.paused !== state.paused) {
+    modal.close();
+    lastTick = 0;
+    missUntil = me?.locked || 0;
+    if (me) aim = { x: me.x, y: me.y };
+  }
+  if (host) {
+    syncMusic(!state.paused && ["lobby", "final"].includes(state.phase), 0.3);
+    roundMusic(state, offset);
+    if (state.phase === "lobby") {
+      if (prev && prev.players.length < state.players.length) sound("join");
+      if (modal.open && modal.querySelector(".picker"))
+        modal.querySelector(".picker").outerHTML = picker(
+          state.players.map((p) => p.avatar),
+        );
+      lobby();
+    } else if (state.phase === "final")
+      screen("final", tools(false) + scoreboard());
+    else hostGame();
+    if (fresh && !state.paused) {
+      if (state.phase === "hunt") sound("go");
+      if (state.phase === "reveal" || state.phase === "final") {
+        const final = state.phase === "final";
+        if (final ? state.players.some((p) => p.score) : state.winner) {
+          sound(final ? "final" : "win");
+          if (!reduced) celebrate(final);
+        } else sound("timeout");
+      }
+    }
+  } else {
+    controller();
+    if (fresh && state.winner?.id === me.id && state.phase === "reveal")
+      navigator.vibrate?.([100, 70, 130]);
+  }
+  if (state.paused || !state.hostOnline) {
+    const resume = state.players.some((p) => p.online) && state.hostOnline;
+    app.insertAdjacentHTML(
+      "beforeend",
+      `<section class="cover"><div class="paper paused">
+      <h1>Paused</h1>${resume ? (canRun ? button("resume", "Resume", "play") : "<p>Waiting for the host…</p>") : "<p>Waiting for " + (state.hostOnline ? "players" : "the TV") + " to reconnect…</p>"}
+      ${host ? button("lobby", "Back to room", "", "light") + tools(false) : '<button class="link" data-do="leave">Leave game</button>'}</div></section>`,
+    );
+  }
+  tick();
+}
+function celebrate(final) {
+  for (const x of [0.05, 0.95])
+    confetti({
+      particleCount: final ? 190 : 95,
+      angle: x < 0.5 ? 58 : 122,
+      spread: 78,
+      origin: { x, y: 0.72 },
+      startVelocity: final ? 68 : 55,
+      scalar: 1.3,
+      colors: ["#ff257f", "#ffe327", "#38eaff", "#9528ff", "#00ff9f", "#fff"],
+    });
+}
+function tick() {
+  if (!state || !state.deadline || state.paused) return;
+  const left = Math.max(0, state.deadline - now()),
+    sec = Math.ceil(left / 1000);
+  const timer = $("#clock"),
+    count = $("#count"),
+    progress = $("#progress");
+  if (timer) timer.textContent = state.phase === "ready" ? config.seconds : sec;
+  if (progress)
+    progress.style.transform =
+      "scaleX(" +
+      (state.phase === "hunt" ? left / (config.seconds * 1000) : 1) +
+      ")";
+  if (count) count.textContent = Math.min(3, sec) || "Go!";
+  if (sec !== lastTick) {
+    lastTick = sec;
+    if (
+      host &&
+      sec &&
+      ((state.phase === "ready" && sec <= 3) ||
+        (state.phase === "hunt" && sec <= 5))
+    )
+      sound("tick");
+    if (count)
+      count.animate([{ transform: "scale(1.4)" }, { transform: "scale(1)" }], {
+        duration: 260,
+      });
+    $(".time")?.classList.toggle("urgent", sec <= 5 && state.phase === "hunt");
+  }
+  const fire = $("[data-do=fire]");
+  if (fire) {
+    const blocked = missUntil > now() || state.phase !== "hunt";
+    if (blocked !== fire.disabled) {
+      fire.disabled = blocked;
+      fire.innerHTML = blocked
+        ? state.phase === "ready"
+          ? "Get ready…"
+          : "Miss! Try again…"
+        : icon("target") + "Found it!";
+    }
+  }
+}
+setInterval(tick, 50);
+let pendingMove;
+function move(x, y) {
+  aim.x = Math.max(0, Math.min(1, x));
+  aim.y = Math.max(0, Math.min(1, y));
+  if (host) place({ id: me.id, ...aim });
+  // Coalesce high-refresh pointer streams. Fire always includes the final aim.
+  if (!pendingMove) {
+    pendingMove = setTimeout(() => {
+      pendingMove = null;
+      if (state?.phase === "hunt" && !state.paused)
+        socket.volatile.emit("move", { ...aim, round: state.round });
+    }, 16);
+  }
+}
+function fire() {
+  if (
+    state?.phase !== "hunt" ||
+    state.paused ||
+    now() < missUntil ||
+    !socket.connected
+  )
+    return;
+  socket.emit("fire", { ...aim, round: state.round });
+}
+function place({ id, x, y }) {
+  const sight = document.getElementById("p" + id);
+  if (!sight) return;
+  sight.style.left = x * 100 + "%";
+  sight.style.top = y * 100 + "%";
+}
+function mouseControl() {
+  const field = $(".field");
+  field.style.cursor = "none";
+  field.onpointermove = (e) => {
+    const box = field.getBoundingClientRect();
+    move(
+      (e.clientX - box.left) / box.width,
+      (e.clientY - box.top) / box.height,
+    );
+  };
+  field.onpointerdown = (e) => {
+    field.onpointermove(e);
+    fire();
+  };
+}
+function touchControl() {
+  const pad = $("#pad");
+  let drag = null;
+  function track(e) {
+    const box = pad.getBoundingClientRect();
+    const x = e.clientX - box.left,
+      y = e.clientY - box.top;
+    pad.style.setProperty("--dx", x + "px");
+    pad.style.setProperty("--dy", y + "px");
+    if (drag) {
+      const dx = x - drag.x,
+        dy = y - drag.y;
+      const speed = Math.hypot(dx, dy) / Math.max(4, e.timeStamp - drag.t);
+      const gain = sensitivity * (0.65 + Math.min(1, speed * 1.35));
+      move(
+        aim.x + (dx * gain) / box.width,
+        aim.y + (dy * gain) / (box.width * 0.65),
+      );
+    }
+    drag = { x, y, t: e.timeStamp, id: e.pointerId };
+  }
+  pad.onpointerdown = (e) => {
+    if (drag) return;
+    pad.setPointerCapture(e.pointerId);
+    pad.classList.add("drag");
+    track(e);
+  };
+  pad.onpointermove = (e) => {
+    if (drag?.id === e.pointerId) track(e);
+  };
+  pad.onlostpointercapture = pad.onpointercancel = (e) => {
+    if (e.pointerId === drag?.id) {
+      pad.classList.remove("drag");
+      drag = null;
+    }
+  };
+  $("#speed").oninput = (e) => {
+    sensitivity = Number(e.target.value);
+    localStorage.speed = sensitivity;
+  };
+  $("[data-do=fire]").onpointerdown = (e) => {
+    e.preventDefault();
+    fire();
+  };
+}
+document.addEventListener("keydown", (e) => {
+  if (
+    !me ||
+    state?.phase !== "hunt" ||
+    modal.open ||
+    state.paused ||
+    e.target.matches("input")
+  )
+    return;
+  const amt = e.shiftKey ? 0.004 : 0.016;
+  const dirs = {
+    ArrowLeft: [-1, 0],
+    ArrowRight: [1, 0],
+    ArrowUp: [0, -1],
+    ArrowDown: [0, 1],
+  };
+  if (dirs[e.key]) {
+    e.preventDefault();
+    const [x, y] = dirs[e.key];
+    move(aim.x + x * amt, aim.y + y * amt * 1.8);
+  }
+  if (e.code === "Space") {
+    e.preventDefault();
+    if (!e.repeat) fire();
+  }
+});
+function connect(event, data) {
+  if (entering) return;
+  entering = true;
+  if (socket.connected) socket.emit(event, data);
+  else {
+    socket.once("connect", () => {
+      if (entering) socket.emit(event, data);
+    });
+    socket.connect();
+  }
+}
+async function wake() {
+  if (document.visibilityState === "visible" && session && navigator.wakeLock)
+    try {
+      wakeLock = await navigator.wakeLock.request("screen");
+    } catch {}
+}
+document.addEventListener("visibilitychange", wake);
+socket.on("connect", () => {
+  toast("");
+  if (session) socket.emit("join", session);
+  else if ($("#code")) watch();
+});
+socket.on("session", (data) => {
+  session = data;
+  sessionStorage.spy = JSON.stringify(data);
+  entering = false;
+  wake();
+  history.replaceState(null, "", "/");
+});
+socket.on("state", (data) => {
+  if (!session) return;
+  const prev = state;
+  state = data;
+  offset = data.now - Date.now();
+  render(prev);
+});
+socket.on("cursor", (data) => {
+  if (data.id !== me?.id) place(data);
+});
+socket.on("miss", ({ id, until }) => {
+  if (host) {
+    sound("miss");
+    document
+      .getElementById("p" + id)
+      ?.animate([{ opacity: 0.2, filter: "grayscale(1)" }, { opacity: 1 }], {
+        iterations: 4,
+        duration: 330,
+      });
+  } else navigator.vibrate?.(70);
+  if (me?.id === id) {
+    missUntil = until;
+    tick();
+  }
+});
+socket.on("problem", (message) => {
+  entering = false;
+  if (!session) socket.disconnect();
+  if (session && !state) reset();
+  if ($("#error")) $("#error").textContent = message;
+  else toast(message);
+});
+socket.on("closed", () => {
+  reset();
+  toast("You left the room.");
+});
+socket.on("disconnect", (reason) => {
+  if (session) {
+    toast("Connection lost. Reconnecting…", 60000);
+    if (reason === "io server disconnect") socket.connect();
+  }
+});
+socket.on("connect_error", () =>
+  toast("Can’t reach the game server. Retrying…", 8000),
+);
+function reset() {
+  session = state = me = null;
+  host = entering = false;
+  sessionStorage.removeItem("spy");
+  wakeLock?.release().catch(() => {});
+  socket.disconnect();
+  syncMusic(false);
+  roundMusic(null, 0);
+  modal.close();
+  history.replaceState(null, "", "/");
+  config = {
+    ...defaults,
+    animate: !reduced,
+    ...JSON.parse(localStorage.gameOptions || "{}"),
+  };
+  home();
+}
+document.addEventListener("fullscreenchange", () => {
+  const el = $("[data-do=full]");
+  if (el) el.innerHTML = icon(document.fullscreenElement ? "exit" : "full");
+});
+document.addEventListener("pointerdown", () => {
+  if (!session || host) unlock();
+});
+document.addEventListener("change", (e) => {
+  if (e.target.matches("select[data-pref]"))
+    changePref(e.target.dataset.pref, Number(e.target.value) || e.target.value);
+});
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const key = b.dataset.do;
+  if (!session || host) {
+    unlock();
+    if (key !== "fire") sound("pop");
+  }
+  if (b.dataset.pref) {
+    const value = b.getAttribute("aria-checked") !== "true";
+    b.setAttribute("aria-checked", value);
+    changePref(b.dataset.pref, value);
+  }
+  switch (key) {
+    case "host":
+      syncMusic(true);
+      connect("host", config);
+      break;
+    case "home":
+      reset();
+      break;
+    case "join":
+      join();
+      break;
+    case "help":
+      help();
+      break;
+    case "settings":
+      settings();
+      break;
+    case "close":
+      modal.close();
+      break;
+    case "audio": {
+      const on = muted();
+      if (!on) localStorage.soundPrefs = JSON.stringify(audio);
+      const saved = JSON.parse(
+        localStorage.soundPrefs || '{"music":true,"effects":true}',
+      );
+      for (const k in audio) changePref(k, on && saved[k]);
+      if (on) {
+        sound("pop");
+        if (!state) syncMusic(true);
+      }
+      break;
+    }
+    case "full":
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+      } catch {
+        toast("Fullscreen unavailable.");
+      }
+      break;
+    case "copy": {
+      const link = origin + "/?room=" + state.code;
+      try {
+        await navigator.clipboard.writeText(link);
+        toast("Join link copied!");
+      } catch {
+        toast(link, 5500);
+      }
+      break;
+    }
+    case "leave":
+      openModal(
+        host ? "Close room?" : "Leave room?",
+        (host ? "<p>Everyone will be disconnected.</p>" : "") +
+          button("confirm", host ? "Close room" : "Leave room") +
+          button("close", "Cancel", "", "light"),
+      );
+      break;
+    case "confirm":
+      act("leave");
+      if (!socket.connected) reset();
+      break;
+    case "remove": {
+      const player = state.players.find((p) => p.id === b.dataset.id);
+      if (player) {
+        openModal(
+          "Remove " + escape(player.name) + "?",
+          button("unseat", "Remove spy") +
+            button("close", "Cancel", "", "light"),
+        );
+        modal.querySelector("[data-do=unseat]").dataset.id = player.id;
+      }
+      break;
+    }
+    case "unseat":
+      act("remove", b.dataset.id);
+      modal.close();
+      break;
+    case "pick":
+      chosen = Number(b.dataset.index);
+      document
+        .querySelectorAll(".picker button")
+        .forEach((el) => el.setAttribute("aria-pressed", String(el === b)));
+      if ($("#error")) $("#error").textContent = "";
+      break;
+    case "local":
+      openModal(
+        "Choose your spy",
+        picker(state.players.map((p) => p.avatar)) +
+          button("seat", "Join on TV", "tv"),
+      );
+      break;
+    case "seat":
+      modal.close();
+      act("local", chosen);
+      break;
+    case "start":
+    case "pause":
+    case "resume":
+    case "lobby":
+      act(key);
+      break;
+    case "fire":
+      if (!e.detail) fire();
+      break;
+  }
+});
+if (["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) {
+  fetch("/local-address")
+    .then((r) => r.json())
+    .then((address) => {
+      if (!address) return;
+      const lan = new URL(address);
+      lan.port = location.port;
+      origin = lan.origin;
+      if (host && state?.phase === "lobby") lobby();
+    })
+    .catch(() => {});
+}
+const room = new URLSearchParams(location.search).get("room");
+if (room && /^\d{3}$/.test(room) && room !== session?.code) {
+  session = null;
+  sessionStorage.removeItem("spy");
+  join(room);
+} else if (session) {
+  screen("joining", circle("home", "Back", "back") + "<h1>Connecting…</h1>");
+  socket.connect();
+} else home();

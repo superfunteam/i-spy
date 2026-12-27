@@ -1,0 +1,133 @@
+// Start a production build with npm start before running this check.
+import { chromium } from "playwright-core";
+import { io } from "socket.io-client";
+import assert from "node:assert/strict";
+const base = process.env.GAME_URL || "http://localhost:4173";
+const root = process.env.CAPTURE;
+const errors = [];
+const browser = await chromium.launch({ channel: "chrome" });
+const connections = [];
+const screenshot = async (p, name) => {
+  if (!root) return;
+  await p.waitForTimeout(500);
+  await p.screenshot({ path: root + "/" + name + ".png" });
+};
+async function view(width, height, hasTouch = false) {
+  const p = await browser.newPage({
+    viewport: { width, height },
+    isMobile: hasTouch,
+    hasTouch,
+  });
+  p.on("pageerror", (err) => errors.push(err.message));
+  p.on("response", (r) => {
+    if (r.status() >= 400) errors.push(r.url());
+  });
+  p.setDefaultTimeout(14000);
+  await p.goto(base);
+  return p;
+}
+const click = (p, k) =>
+  p
+    .locator("[data-do=" + k + "]")
+    .first()
+    .click();
+try {
+  const host = await view(1536, 864),
+    phone = await view(390, 844, true);
+  await screenshot(host, "Title");
+  await click(host, "settings");
+  await host.selectOption("#rounds", "3");
+  await host.selectOption("#seconds", "15");
+  await click(host, "close");
+  await click(host, "host");
+  await host.mouse.move(2, 2);
+  const code = await host.locator(".invite strong").textContent();
+  await phone.goto(base + "/?room=" + code);
+  await phone.fill("#name", "Waffles");
+  await phone.locator('[data-index="3"]').click();
+  await phone.locator("#name").blur();
+  await screenshot(phone, "Pick-a-spy");
+  await click(phone, "submit");
+  await phone.waitForSelector(".phoneWaiting");
+  const names = ["Dash", "Pip", "Zoe", "Agent K", "Nova", "Sly", "Boom"];
+  for (const [i, avatar] of [0, 2, 7, 9, 5, 4, 6].entries()) {
+    const player = io(base, { transports: ["websocket"], forceNew: true });
+    connections.push(player);
+    player.emit("join", { code, name: names[i], avatar });
+    await host.waitForSelector(".agent:nth-child(" + (i + 2) + ")");
+    if (i === 3) await screenshot(host, "Briefing");
+  }
+  await screenshot(host, "Full-room");
+  await click(phone, "start");
+  for (let round = 1; round <= 3; round++) {
+    await phone.waitForSelector("#pad");
+    await host.waitForSelector(".sight");
+    assert.equal(await host.locator(".sight").count(), 8);
+    assert.equal(await host.locator(".piece").count(), 378);
+    assert.equal(await host.locator(".answer").count(), 1);
+    assert.equal(
+      await host.evaluate(() => {
+        const pause = document
+          .querySelector("[data-do=pause]")
+          .getBoundingClientRect();
+        const field = document.querySelector(".field").getBoundingClientRect();
+        const strip = document.querySelector(".strip");
+        return (
+          pause.right <= innerWidth &&
+          field.right <= innerWidth &&
+          strip.scrollWidth <= innerWidth
+        );
+      }),
+      true,
+      "Game controls must fit the TV",
+    );
+    if (round === 1) {
+      await screenshot(host, "TV");
+      await screenshot(phone, "Controller");
+      await click(phone, "pause");
+      await click(host, "resume");
+      await phone.reload();
+      await phone.waitForSelector("#pad");
+    }
+    // Use the rendered target and only send touch input through the phone.
+    const cdp = await phone.context().newCDPSession(phone);
+    const send = (type, x, y) =>
+      cdp.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: x ? [{ x, y }] : [],
+      });
+    for (let n = 0; n < 18; n++) {
+      const [dx, dy] = await host.evaluate(() => {
+        const s = document.querySelector(".sight"),
+          a = document.querySelector(".answer");
+        return ["left", "top"].map(
+          (k) => (parseFloat(a.style[k]) - parseFloat(s.style[k])) / 100,
+        );
+      });
+      if (Math.abs(dx) < 0.01 && Math.abs(dy) < 0.016) break;
+      const shift = Math.min(150, Math.max(-150, (dx * 354) / 1.61));
+      await send("touchStart", 195, 390);
+      await phone.waitForTimeout(14);
+      await send("touchMove", 195 + shift, 390 + (dy * 354 * 0.65) / 1.61);
+      await send("touchEnd");
+      await phone.waitForTimeout(140);
+    }
+    await cdp.detach();
+    await phone.tap("[data-do=fire]");
+    await host.waitForSelector(".result");
+    assert.match(await host.locator(".result").innerText(), /Waffles found it/);
+    if (round === 2) await screenshot(host, "Found");
+  }
+  await host.waitForSelector(".scores");
+  assert.match(await host.locator(".scores h1").innerText(), /Waffles wins/);
+  await screenshot(host, "Scores");
+  await click(phone, "start");
+  await host.waitForSelector(".countdown");
+  assert.deepEqual(errors, []);
+  console.log(
+    "Passed three rounds with eight spies, phone drag, pause, reconnect, scoring and rematch.",
+  );
+} finally {
+  connections.forEach((s) => s.disconnect());
+  await browser.close();
+}

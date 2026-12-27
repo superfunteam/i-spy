@@ -1,0 +1,40 @@
+{
+  "name": "my-spies",
+  "version": "1.0.0",
+  "description": "My Spies, a real-time TV and phone party game for up to eight players.",
+  "scripts": {
+    "test": "node --test",
+    "start": "npm run build && node server.js",
+    "dev": "npm start",
+    "build": "vite build",
+    "format": "prettier --write src/*.js src/*.css netlify/server/*.mjs scripts/*.js test/*.js index.html server.js vite.config.js",
+    "smoke": "node scripts/smoke.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/superfunteam/i-spy.git"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/superfunteam/i-spy/issues"
+  },
+  "homepage": "https://github.com/superfunteam/i-spy#readme",
+  "dependencies": {
+    "canvas-confetti": "^1.9.4",
+    "express": "^5.3.0",
+    "heroicons": "^2.2.0",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.4",
+    "socket.io-client": "^4.8.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5",
+    "vite": "^7.3.8"
+  }
+}

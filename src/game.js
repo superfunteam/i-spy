@@ -1,0 +1,296 @@
+import { randomInt, randomUUID } from "node:crypto";
+import { themes, defaults, options, spies } from "./themes.js";
+
+export function settings(raw) {
+  return Object.fromEntries(
+    Object.entries(options).map(([k, allowed]) => [
+      k,
+      allowed.includes(raw?.[k]) ? raw[k] : defaults[k],
+    ]),
+  );
+}
+const pick = (list) => list[randomInt(list.length)];
+export const colors = [
+  "#00ddff",
+  "#ff398d",
+  "#b5ff20",
+  "#ff922b",
+  "#b77aff",
+  "#30ffc0",
+  "#ffe339",
+  "#ff5a50",
+];
+const clamp = (n) => Math.max(0, Math.min(1, n));
+
+// Use staggered rows with bounded jitter so no target can be buried.
+export function boardFor(config, round, used = []) {
+  const theme =
+    config.theme === "Shuffle"
+      ? Object.keys(themes)[(round - 1) % 4]
+      : config.theme;
+  const pool = themes[theme];
+  const target = pick(pool.filter((id) => !used.includes(id)));
+  const distractors = pool.filter((id) => id !== target);
+  const [cols, rows] = { Chill: [20, 10], Classic: [27, 14], Chaos: [35, 18] }[
+    config.density
+  ];
+  const index = randomInt(cols * rows);
+  const items = Array.from({ length: cols * rows }, (_, i) => ({
+    id: i === index ? target : pick(distractors),
+    x:
+      ((i % cols) +
+        0.78 +
+        (Math.floor(i / cols) % 2 ? 0.17 : -0.17) +
+        (Math.random() - 0.5) * 0.24) /
+      (cols + 0.56),
+    y:
+      (Math.floor(i / cols) + 0.69 + (Math.random() - 0.5) * 0.28) /
+      (rows + 0.38),
+    angle: randomInt(-24, 25),
+    size: randomInt(82, 108),
+  }));
+  return { cols, rows, items, target, theme, answer: items[index] };
+}
+
+export class Room {
+  constructor(
+    code,
+    host,
+    config,
+    close,
+    timing = { ready: 3200, reveal: 4600 },
+  ) {
+    this.code = code;
+    this.host = { id: "host", token: randomUUID(), socket: host };
+    this.config = settings(config);
+    this.close = close;
+    this.timing = timing;
+    this.players = [];
+    this.phase = "lobby";
+    this.round = 0;
+    this.deadline = 0;
+    this.used = [];
+  }
+  add(name, local = false, avatar) {
+    const available = spies
+      .map((_, i) => i)
+      .filter((i) => !this.players.some((p) => p.avatar === i));
+    if (avatar === undefined) avatar = available[0];
+    if (!available.includes(avatar)) return;
+    if (
+      this.players.length >= colors.length ||
+      !["lobby", "final"].includes(this.phase)
+    )
+      return;
+    const color = colors.find((c) => !this.players.some((p) => p.color === c));
+    const player = {
+      id: randomUUID(),
+      token: randomUUID(),
+      color,
+      avatar,
+      name,
+      local,
+      score: 0,
+      x: 0.5,
+      y: 0.5,
+      locked: 0,
+    };
+    this.players.push(player);
+    return player;
+  }
+  get captain() {
+    return this.players.find((p) => p.socket && !p.local);
+  }
+  get local() {
+    return this.players.find((p) => p.local);
+  }
+  get active() {
+    return this.players.filter((p) => p.socket);
+  }
+  send() {
+    const state = {
+      code: this.code,
+      phase: this.phase,
+      config: this.config,
+      round: this.round,
+      captain: this.captain?.id,
+      deadline: this.deadline,
+      now: Date.now(),
+      paused: this.paused,
+      hostOnline: !!this.host.socket,
+      target: this.board?.target,
+      theme: this.board?.theme,
+      winner: this.winner,
+      players: this.players.map(
+        ({ id, name, color, x, y, score, socket, locked, local, avatar }) => ({
+          avatar,
+          id,
+          name,
+          color,
+          x,
+          y,
+          score,
+          online: !!socket,
+          locked,
+          local,
+        }),
+      ),
+    };
+    this.notifyPicker?.(this.players.map((p) => p.avatar));
+    this.host.socket?.emit("state", { ...state, board: this.board });
+    for (const p of this.active) if (!p.local) p.socket.emit("state", state);
+  }
+  schedule(ms) {
+    clearTimeout(this.timer);
+    this.deadline = Date.now() + ms;
+    this.timer = setTimeout(() => this.advance(), ms);
+    this.send();
+  }
+  advance() {
+    switch (this.phase) {
+      case "ready":
+        this.phase = "hunt";
+        return this.schedule(this.config.seconds * 1000);
+      case "hunt":
+        return this.reveal(null);
+      case "reveal":
+        if (this.round < this.config.rounds) return this.next();
+        this.phase = "final";
+        this.board = null;
+        this.deadline = 0;
+        this.send();
+    }
+  }
+  start() {
+    if (
+      !["lobby", "final"].includes(this.phase) ||
+      !this.active.length ||
+      !this.host.socket
+    )
+      return;
+    this.players = this.active;
+    for (const p of this.players) p.score = 0;
+    this.used = [];
+    this.round = 0;
+    this.next();
+  }
+  lobby() {
+    clearTimeout(this.timer);
+    this.players = this.active;
+    for (const p of this.players) p.score = 0;
+    Object.assign(this, {
+      phase: "lobby",
+      board: null,
+      round: 0,
+      winner: null,
+      deadline: 0,
+      paused: null,
+    });
+    this.send();
+  }
+  next() {
+    this.board = boardFor(this.config, ++this.round, this.used);
+    this.used.push(this.board.target);
+    this.phase = "ready";
+    this.winner = null;
+    for (const [i, p] of this.players.entries()) {
+      p.x = (i + 1) / (this.players.length + 1);
+      p.y = 0.5;
+      p.locked = 0;
+    }
+    this.schedule(this.timing.ready);
+  }
+  pause() {
+    if (!this.deadline || this.paused) return;
+    clearTimeout(this.timer);
+    this.paused = Math.max(1, this.deadline - Date.now());
+    this.send();
+  }
+  resume() {
+    if (!this.paused || !this.active.length || !this.host.socket) return;
+    const ms = this.paused;
+    this.paused = null;
+    this.schedule(ms);
+  }
+  reveal(p) {
+    this.phase = "reveal";
+    if (p) {
+      const points =
+        100 +
+        Math.ceil(
+          100 *
+            clamp((this.deadline - Date.now()) / (this.config.seconds * 1000)),
+        );
+      p.score += points;
+      this.winner = {
+        id: p.id,
+        name: p.name,
+        points,
+        avatar: p.avatar,
+        color: p.color,
+      };
+    }
+    this.schedule(this.timing.reveal);
+  }
+  aim(player, data, fire = false) {
+    if (
+      !player ||
+      this.phase !== "hunt" ||
+      this.paused ||
+      data?.round !== this.round ||
+      Date.now() >= this.deadline ||
+      !Number.isFinite(data.x) ||
+      !Number.isFinite(data.y)
+    )
+      return;
+    player.x = clamp(data.x);
+    player.y = clamp(data.y);
+    this.host.socket?.volatile.emit("cursor", {
+      id: player.id,
+      x: player.x,
+      y: player.y,
+    });
+    if (!fire || player.locked > Date.now()) return;
+    const { answer, cols, rows } = this.board;
+    const distance = Math.hypot(
+      (player.x - answer.x) * cols,
+      (player.y - answer.y) * rows,
+    );
+    if (distance <= 0.54) return this.reveal(player);
+    player.locked = Date.now() + 1350;
+    const miss = { id: player.id, until: player.locked };
+    this.host.socket?.emit("miss", miss);
+    if (!player.local) player.socket?.emit("miss", miss);
+  }
+  remove(p) {
+    if (!p) return;
+    if (this.phase === "lobby" || this.phase === "final")
+      this.players = this.players.filter((v) => v !== p);
+    else {
+      p.socket = null;
+      if (!this.active.length) return this.lobby();
+    }
+    this.send();
+  }
+  disconnect(p) {
+    p.socket = null;
+    if (p === this.host) {
+      if (this.local) this.local.socket = null;
+      this.expiry = setTimeout(this.close, 120000);
+    } else if (this.phase === "lobby") {
+      p.expiry = setTimeout(() => {
+        if (!p.socket && this.phase === "lobby") this.remove(p);
+      }, 30000);
+    }
+    if (!this.host.socket || !this.active.length) this.pause();
+    this.send();
+  }
+  destroy() {
+    clearTimeout(this.timer);
+    clearTimeout(this.expiry);
+    for (const p of [this.host, ...this.players]) {
+      clearTimeout(p.expiry);
+      if (!p.local) p.socket?.emit("closed");
+    }
+  }
+}
