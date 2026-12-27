@@ -783,7 +783,13 @@
 }
 #pad .evidence {
   font-size: min(5.9cqh, 6.7cqw);
-  animation: pinPhoto 0.3s both;
+  animation: scanIn 0.22s ease-out both;
+}
+@keyframes scanIn {
+  from {
+    scale: 0.85;
+    opacity: 0.45;
+  }
 }
 #pad .dragHint {
   position: relative;
