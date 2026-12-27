@@ -70,6 +70,7 @@ export class Room {
     this.round = 0;
     this.deadline = 0;
     this.used = [];
+    this.recovering = false;
   }
   add(name, local = false, avatar) {
     const available = spies
@@ -117,6 +118,7 @@ export class Room {
       deadline: this.deadline,
       now: Date.now(),
       paused: this.paused,
+      recovering: this.recovering,
       hostOnline: !!this.host.socket,
       target: this.board?.target,
       theme: this.board?.theme,
@@ -185,6 +187,7 @@ export class Room {
       winner: null,
       deadline: 0,
       paused: null,
+      recovering: false,
     });
     this.send();
   }
@@ -200,16 +203,18 @@ export class Room {
     }
     this.schedule(this.timing.ready);
   }
-  pause() {
+  pause(recovering = false) {
     if (!this.deadline || this.paused) return;
     clearTimeout(this.timer);
     this.paused = Math.max(1, this.deadline - Date.now());
+    this.recovering = recovering;
     this.send();
   }
   resume() {
     if (!this.paused || !this.active.length || !this.host.socket) return;
     const ms = this.paused;
     this.paused = null;
+    this.recovering = false;
     this.schedule(ms);
   }
   reveal(p) {
@@ -276,22 +281,38 @@ export class Room {
     }
     this.send();
   }
+  connected(p, socket) {
+    clearTimeout(p.expiry);
+    p.socket = socket;
+    if (p === this.host && this.local) this.local.socket = socket;
+    if (this.recovering && this.host.socket && this.active.length)
+      return this.resume();
+    this.send();
+  }
   disconnect(p) {
     p.socket = null;
     if (p === this.host) {
       if (this.local) this.local.socket = null;
-      this.expiry = setTimeout(this.close, 120000);
+      p.expiry = setTimeout(() => {
+        if (!p.socket) this.close();
+      }, this.timing.hostExpiry ?? 120000);
     } else if (this.phase === "lobby") {
       p.expiry = setTimeout(() => {
         if (!p.socket && this.phase === "lobby") this.remove(p);
       }, 30000);
     }
-    if (!this.host.socket || !this.active.length) this.pause();
+    // An outage freezes the remaining time. A deliberate pause must never
+    // become an automatic resume just because someone refreshed their page.
+    if (
+      (!this.host.socket || !this.active.length) &&
+      this.deadline &&
+      !this.paused
+    )
+      return this.pause(true);
     this.send();
   }
   destroy() {
     clearTimeout(this.timer);
-    clearTimeout(this.expiry);
     for (const p of [this.host, ...this.players]) {
       clearTimeout(p.expiry);
       if (!p.local) p.socket?.emit("closed");

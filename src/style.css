@@ -718,14 +718,6 @@ select {
   scale: var(--scale);
   object-fit: contain;
 }
-.wiggle {
-  animation: wobble 2.4s ease-in-out infinite;
-}
-@keyframes wobble {
-  50% {
-    transform: translateY(-4%) rotate(7deg);
-  }
-}
 .sight,
 .halo {
   width: clamp(
@@ -1686,5 +1678,18 @@ label,
   }
   .result {
     font-size: 3.35vw;
+  }
+}
+
+/* Avoid flashing a full-screen dialog during a quick network handoff. */
+.cover.restoring {
+  animation: restore-overlay 0.18s 0.85s both;
+}
+@keyframes restore-overlay {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }

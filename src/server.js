@@ -10,7 +10,7 @@ export function makeServer(handler, timing) {
     transports: ["polling", "websocket"],
     maxHttpBufferSize: 4096,
     pingInterval: 10000,
-    pingTimeout: 12000,
+    pingTimeout: 20000,
   });
   const rooms = new Map();
   io.on("connection", (socket) => {
@@ -25,17 +25,16 @@ export function makeServer(handler, timing) {
       if (watching) socket.leave(watching);
       room = r;
       actor = p;
-      clearTimeout(p.expiry);
       if (p.socket && p.socket !== socket) p.socket.emit("closed");
-      p.socket = socket;
-      if (p === r.host && r.local) r.local.socket = socket;
       socket.emit("session", { code: r.code, token: p.token, id: p.id });
-      r.send();
+      r.connected(p, socket);
     }
     const fail = (message) => socket.emit("problem", message);
-    socket.use((_, next) => {
+    socket.use(([event], next) => {
       tokens = Math.min(150, tokens + (Date.now() - last) * 0.08);
       last = Date.now();
+      // Drop superseded pointer samples before exhausting the command budget.
+      if (event === "move" && tokens < 8) return;
       if (--tokens >= 0) next();
       else socket.disconnect();
     });
@@ -147,8 +146,17 @@ export function makeServer(handler, timing) {
             event === "fire",
           );
       });
-    socket.on("disconnect", () => {
-      if (owns()) room.disconnect(actor);
+    socket.on("disconnect", (reason) => {
+      if (!owns()) return;
+      if (room.deadline)
+        console.info("Game connection lost", {
+          role: actor === room.host ? "host" : "controller",
+          transport: socket.conn.transport.name,
+          reason,
+          phase: room.phase,
+          round: room.round,
+        });
+      room.disconnect(actor);
     });
   });
   http.on("close", () => {

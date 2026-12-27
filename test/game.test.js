@@ -167,3 +167,85 @@ test("all twelve spies are available and the server enforces unique avatars and 
   assert.equal(room.add("Too many", false, 9), undefined);
   assert.equal(new Set(room.players.map((p) => p.color)).size, 8);
 });
+
+test("solo recovery resumes the same board and preserves a manual pause", () => {
+  const socket = { emit() {}, volatile: { emit() {} } };
+  const room = new Room("129", socket, defaults, () => {});
+  try {
+    const phone = room.add("Solo");
+    room.connected(phone, socket);
+    room.start();
+    room.advance();
+    const board = room.board;
+    room.aim(phone, { round: 1, x: 0.37, y: 0.61 });
+    for (const device of [phone, room.host]) {
+      room.disconnect(device);
+      assert.ok(room.recovering);
+      assert.ok(room.paused > 0);
+      room.connected(device, socket);
+      assert.equal(room.paused, null);
+      assert.equal(room.recovering, false);
+      assert.equal(room.board, board);
+      assert.equal(phone.x, 0.37);
+    }
+    room.pause();
+    const time = room.paused;
+    room.disconnect(room.host);
+    room.connected(room.host, socket);
+    assert.equal(room.paused, time);
+    room.resume();
+    room.disconnect(phone);
+    room.disconnect(room.host);
+    room.connected(phone, socket);
+    assert.ok(room.paused);
+    room.connected(room.host, socket);
+    assert.equal(room.paused, null);
+  } finally {
+    room.destroy();
+  }
+});
+
+test("animation is bounded, repeatable, and disabled when requested", async () => {
+  const { motionSlots } = await import("../src/board.js");
+  for (const theme of Object.keys(themes)) {
+    const { items } = boardFor({ ...defaults, theme, density: "Chaos" }, 1);
+    const slots = motionSlots(items, true);
+    assert.ok(slots.size > 0 && slots.size <= 36);
+    assert.deepEqual(motionSlots(items, true), slots);
+    assert.equal(motionSlots(items, false).size, 0);
+    for (const id of new Set(items.map((p) => p.id))) {
+      assert.ok([...slots].filter((i) => items[i].id === id).length <= 3);
+    }
+  }
+});
+
+test("every shipped motion clip keeps a stable visible silhouette", async () => {
+  const { stableClip } = await import("../scripts/motion.js");
+  for (const id of animated)
+    assert.ok(await stableClip("public/emoji/" + id + "-a.webp"), id);
+});
+
+test("a reconnected host cancels its abandoned room timeout", async () => {
+  const host = { emit() {} };
+  let closed = 0;
+  const room = new Room(
+    "102",
+    host,
+    defaults,
+    () => {
+      closed++;
+    },
+    { hostExpiry: 20 },
+  );
+  try {
+    room.disconnect(room.host);
+    room.connected(room.host, host);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    assert.equal(closed, 0);
+    room.disconnect(room.host);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    assert.equal(closed, 1);
+  } finally {
+    room.destroy();
+  }
+});

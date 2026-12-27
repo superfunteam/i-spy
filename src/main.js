@@ -4,7 +4,7 @@ import { io } from "socket.io-client";
 import QRCode from "qrcode";
 import confetti from "canvas-confetti";
 import { defaults, options, spies } from "./themes.js";
-import animated from "./animated.json";
+import { pieces } from "./board.js";
 import { icon } from "./icons.js";
 import { audio, sound, syncMusic, unlock, roundMusic } from "./audio.js";
 
@@ -23,8 +23,7 @@ const circle = (id, label, glyph = id) =>
   `<button type="button" data-do="${id}" class="circle" aria-label="${label}" title="${label}">${icon(glyph)}</button>`;
 const logo =
   '<img class="logo" src="/art/logo.webp" draggable="false" alt="My Spies">';
-const emoji = (id, motion = false) =>
-  "/emoji/" + id + (motion && animated.includes(id) ? "-a" : "") + ".webp";
+const emoji = (id) => "/emoji/" + id + ".webp";
 const target = () =>
   `<img class="target" alt="Find this emoji" src="${emoji(state.target)}">`;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -52,6 +51,9 @@ let aim = { x: 0.5, y: 0.5 },
 const socket = io({
   transports: ["polling", "websocket"],
   tryAllTransports: true,
+  reconnectionDelay: 300,
+  reconnectionDelayMax: 2500,
+  timeout: 9000,
   autoConnect: false,
 });
 const now = () => Date.now() + offset;
@@ -256,7 +258,7 @@ function hud() {
   <div class="time">${icon("clock")}<b id="clock"></b>${host ? circle("pause", "Pause game") : canRun ? circle("pause", "Pause game") : ""}</div></div>`;
 }
 function hostGame() {
-  const { cols, rows, items, answer } = state.board;
+  const { cols, rows, answer } = state.board;
   const size = "--cols:" + cols + ";--rows:" + rows;
   const reveal = state.phase === "reveal";
   const winner = state.winner;
@@ -269,21 +271,41 @@ function hostGame() {
     )
     .join("");
   const title = winner ? escape(winner.name) + " found it!" : "Time’s up!";
-  screen(
-    "game",
-    `${hud()}<div class="bar"><div id="progress"></div></div>
-    <div class="field ${reveal ? "revealed" : ""}" style="${size}">
-    ${items.map((p) => `<img draggable="false" alt="" class="piece ${p.id === answer.id ? "answer" : ""} ${!animated.includes(p.id) ? "wiggle" : ""}" style="${pos(p)};--rot:${p.angle}deg;--scale:${p.size / 100};animation-delay:${p.angle / 9}s" src="${emoji(p.id, config.animate && !reveal)}">`).join("")}
-    ${
-      reveal
-        ? `<div class="halo" style="${pos(answer)}"></div>
+  // Keep the decoded board mounted from countdown through reveal. Only
+  // update overlays and scores for changes in connectivity or game phase.
+  const key = state.code + "-" + state.round + "-" + state.target;
+  let field = $(".field");
+  if (!field || field.dataset.board !== key) {
+    screen(
+      "game",
+      `${hud()}<div class="bar"><div id="progress"></div></div>
+      <div class="field" data-board="${key}" style="${size}">${pieces(state.board, config.animate)}<div class="markers"></div></div>
+      <div class="strip"></div>`,
+    );
+    field = $(".field");
+  }
+  field.classList.toggle("revealed", reveal);
+  field.querySelector(".markers").innerHTML = reveal
+    ? `<div class="halo" style="${pos(answer)}"></div>
        <div class="result ${answer.y > 0.5 ? "above" : ""} pop">${winner ? portrait(winner) : ""}${title} ${winner ? "<span>+" + winner.points + "</span>" : ""}</div>`
-        : cursors
-    }
-    </div>
-    <div class="strip">${state.players.map((p, i) => `<div style="--color:${p.color}" class="${p.online ? "" : "away"}"><b>${i + 1}</b>${portrait(p)}<span>${escape(p.name)}</span>${p.score}</div>`).join("")}</div>
-    ${state.phase === "ready" ? `<div class="countdown"><h2>Round ${state.round}</h2>${target()}<h1>Find this emoji!</h1><strong id="count"></strong></div>` : ""}`,
-  );
+    : cursors;
+  $(".strip").innerHTML = state.players
+    .map(
+      (p, i) =>
+        `<div style="--color:${p.color}" class="${p.online ? "" : "away"}"><b>${i + 1}</b>${portrait(p)}<span>${escape(p.name)}</span>${p.score}</div>`,
+    )
+    .join("");
+  if (state.phase === "ready" && !$(".countdown")) {
+    app.insertAdjacentHTML(
+      "beforeend",
+      `<div class="countdown"><h2>Round ${state.round}</h2>${target()}<h1>Find this emoji!</h1><strong id="count"></strong></div>`,
+    );
+  }
+  if (state.phase !== "ready") $(".countdown")?.remove();
+  if (state.phase !== "hunt") {
+    field.onpointermove = field.onpointerdown = null;
+    field.style.cursor = "";
+  }
   if (me && state.phase === "hunt") mouseControl();
 }
 function controller() {
@@ -316,13 +338,18 @@ function controller() {
   if (state.phase === "hunt") touchControl();
 }
 function render(prev) {
+  $(".cover")?.remove();
   const fresh = prev?.round !== state.round || prev?.phase !== state.phase;
   host = session.id === "host";
   me = state.players.find((p) => (host ? p.local : p.id === session.id));
   canRun = host || session.id === state.captain;
   if (!me && !host) return reset();
   config = state.config;
-  if (fresh || prev?.paused !== state.paused) {
+  if (
+    fresh ||
+    prev?.paused !== state.paused ||
+    prev?.hostOnline !== state.hostOnline
+  ) {
     modal.close();
     lastTick = 0;
     missUntil = me?.locked || 0;
@@ -357,11 +384,12 @@ function render(prev) {
       navigator.vibrate?.([100, 70, 130]);
   }
   if (state.paused || !state.hostOnline) {
+    const waiting = state.recovering || !state.hostOnline;
     const resume = state.players.some((p) => p.online) && state.hostOnline;
     app.insertAdjacentHTML(
       "beforeend",
-      `<section class="cover"><div class="paper paused">
-      <h1>Paused</h1>${resume ? (canRun ? button("resume", "Resume", "play") : "<p>Waiting for the host…</p>") : "<p>Waiting for " + (state.hostOnline ? "players" : "the TV") + " to reconnect…</p>"}
+      `<section class="cover ${waiting ? "restoring" : ""}"><div class="paper paused">
+      <h1>${waiting ? "Reconnecting…" : "Paused"}</h1>${resume ? (canRun ? button("resume", "Resume", "play") : "<p>Waiting for the host…</p>") : `<p>Waiting for ${state.hostOnline ? "a controller" : "the host screen"}.${state.recovering ? " The timer is frozen and will resume automatically." : ""}</p>`}
       ${host ? button("lobby", "Back to room", "", "light") + tools(false) : '<button class="link" data-do="leave">Leave game</button>'}</div></section>`,
     );
   }
@@ -380,7 +408,7 @@ function celebrate(final) {
     });
 }
 function tick() {
-  if (!state || !state.deadline || state.paused) return;
+  if (!state || !state.deadline || state.paused || !socket.connected) return;
   const left = Math.max(0, state.deadline - now()),
     sec = Math.ceil(left / 1000);
   const timer = $("#clock"),
@@ -556,12 +584,24 @@ function connect(event, data) {
   }
 }
 async function wake() {
-  if (document.visibilityState === "visible" && session && navigator.wakeLock)
+  if (
+    document.visibilityState === "visible" &&
+    session &&
+    navigator.wakeLock &&
+    (!wakeLock || wakeLock.released)
+  )
     try {
       wakeLock = await navigator.wakeLock.request("screen");
     } catch {}
 }
-document.addEventListener("visibilitychange", wake);
+function restoreConnection() {
+  if (!session || document.visibilityState !== "visible") return;
+  wake();
+  if (!socket.connected) socket.connect();
+}
+document.addEventListener("visibilitychange", restoreConnection);
+window.addEventListener("online", restoreConnection);
+window.addEventListener("pageshow", restoreConnection);
 socket.on("connect", () => {
   toast("");
   if (session) socket.emit("join", session);
@@ -618,7 +658,11 @@ socket.on("closed", () => {
 });
 socket.on("disconnect", (reason) => {
   if (session) {
-    toast("Connection lost. Reconnecting…", 60000);
+    toast(
+      host ? "Reconnecting the host screen…" : "Reconnecting this controller…",
+      120000,
+    );
+    if (host) roundMusic(null, 0);
     if (reason === "io server disconnect") socket.connect();
   }
 });

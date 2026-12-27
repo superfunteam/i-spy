@@ -1,5 +1,6 @@
 import sharp from "sharp";
-import { writeFileSync } from "node:fs";
+import { stableClip } from "./motion.js";
+import { unlinkSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { themes } from "../src/themes.js";
 const queue = Object.values(themes).flat(),
@@ -34,7 +35,11 @@ async function fetchEmoji() {
         .resize(motion ? 96 : 144)
         .webp({ quality: 86, effort: 2, loop: 0 })
         .toFile("public/emoji/" + id + (motion ? "-a" : "") + ".webp");
-      if (motion) animated.push(id);
+      if (motion) {
+        const file = "public/emoji/" + id + "-a.webp";
+        if (await stableClip(file)) animated.push(id);
+        else unlinkSync(file);
+      }
     }
   }
 }
