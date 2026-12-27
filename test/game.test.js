@@ -157,6 +157,9 @@ test("misses lock shooting, stale guesses cannot win, and the first correct gues
     assert.equal(room.winner.name, "B");
     assert.equal(b.score, 200);
     assert.equal(a.score, 0);
+    assert.equal(a.attempts, 1);
+    assert.equal(b.attempts, 1);
+    assert.equal(b.finds.length, 1);
     room.advance();
     room.advance();
     room.pause();
@@ -246,9 +249,17 @@ test(
     }
     const final = await waitFor(host, "state", (s) => s.phase === "final");
     assert.ok(final.players[0].score > 300);
+    assert.deepEqual(
+      final.report[0].finds.map((f) => f.round),
+      [1, 2, 3],
+    );
+    assert.equal(final.report[0].attempts, 3);
+    assert.equal(final.report[1].attempts, 0);
+    assert.equal(final.report[0].place, 1);
     host.emit("act", "start");
     const again = await waitFor(host, "state", (s) => s.phase === "ready");
     assert.equal(again.players[0].score, 0);
+    assert.equal(again.report, undefined);
     assert.equal(again.theme, "Faces");
     host.emit("act", "leave");
     await waitFor(b, "closed");
@@ -345,6 +356,51 @@ test("a reconnected host cancels its abandoned room timeout", async () => {
     room.disconnect(room.host);
     await new Promise((resolve) => setTimeout(resolve, 50));
     assert.equal(closed, 1);
+  } finally {
+    room.destroy();
+  }
+});
+
+test("reports retain shared places and active search time, then reset on rematch", () => {
+  const socket = { emit() {}, volatile: { emit() {} } };
+  const room = new Room("626", socket, { rounds: 3, mode: "Emoji" }, () => {});
+  try {
+    const a = room.add("Ace"),
+      b = room.add("Bee");
+    a.socket = b.socket = socket;
+    room.start();
+    for (const p of [a, b]) {
+      room.advance();
+      room.pause();
+      room.paused = room.config.seconds * 1000 - 1100;
+      room.resume();
+      room.aim(p, { round: room.round, ...room.board.answer }, true);
+      room.advance();
+    }
+    room.advance();
+    room.advance();
+    room.advance();
+    assert.equal(room.phase, "final");
+    assert.deepEqual(
+      room.report.map((p) => p.place),
+      [1, 1],
+    );
+    assert.ok(
+      room.report.every((p) => p.finds[0].ms >= 1100 && p.finds[0].ms < 1200),
+    );
+    room.remove(b);
+    room.add("New");
+    assert.deepEqual(
+      room.report.map((p) => p.name),
+      ["Ace", "Bee"],
+    );
+    room.start();
+    assert.equal(a.attempts, 0);
+    assert.deepEqual(a.finds, []);
+    for (let i = 0; i < 9; i++) room.advance();
+    assert.equal(room.report.length, 1);
+    assert.equal(room.report[0].score, 0);
+    assert.equal(room.report[0].attempts, 0);
   } finally {
     room.destroy();
   }

@@ -69,6 +69,11 @@ function stamp(t) {
 }
 export function sound(event) {
   switch (event) {
+    case "print":
+      paper(0.22);
+      for (let i = 0; i < 6; i++)
+        rustle(0.58 + i * 0.055, 0.055, 1800, 550, 0.14);
+      return stamp(0.94);
     case "paper":
       return paper(0);
     case "stamp":

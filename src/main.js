@@ -1,5 +1,7 @@
 import "./style.css";
 import "./agency.css";
+import "./report.css";
+import { metrics, printReport, shareReport } from "./report.js";
 import { badge, briefing, stamp, evidence } from "./dossier.js";
 import "./decor.js";
 import { io } from "socket.io-client";
@@ -327,16 +329,86 @@ function lobby(arriving) {
     color: { dark: "#210c43" },
   });
 }
-function scoreboard() {
-  const sorted = [...state.players].sort((a, b) => b.score - a.score);
-  const winners = sorted.filter((p) => p.score === sorted[0].score);
-  return `<div class="paper scores pop">
-   <div class="cup">${icon("trophy")}</div><div class="fileTag">Mission complete</div>
-   <h1>${!sorted[0]?.score ? "No hits!" : winners.length > 1 ? "It’s a tie!" : escape(winners[0].name) + " wins!"}</h1>
-   <div class="rank">${sorted.map((p) => `<div class="player" style="--color:${p.color}">${portrait(p)}<span>${escape(p.name)}</span><b>${p.score}</b></div>`).join("")}</div>
-   ${canRun ? button("start", "Play again", "play") : "<p>Waiting for the next game…</p>"}
-   ${host ? '<button data-do="lobby" class="link">Back to room</button>' : ""}
-   </div>`;
+let selectedAgent, reportFile;
+function scoreboard(fresh) {
+  const roster = state.report;
+  const first = roster[0];
+  if (fresh) {
+    const mine = roster.findIndex((p) => p.id === me?.id);
+    selectedAgent = host ? 0 : Math.max(0, mine);
+  }
+  const title = !first.score
+    ? "No clues found"
+    : roster[1]?.score === first.score
+      ? "It’s a tie!"
+      : escape(first.name) + " wins!";
+  const rows = roster
+    .map(
+      (
+        p,
+        index,
+      ) => `<button class="standing" data-do="agentReport" data-index="${index}" aria-pressed="${selectedAgent === index}" style="--color:${p.color}">
+      <b>${p.score ? p.place : "–"}</b>${portrait(p)}<span>${escape(p.name)}</span><strong>${p.score}</strong></button>`,
+    )
+    .join("");
+  return `<section class="scores ${fresh && config.animate && !reduced ? "unseal" : ""}">
+    <div class="reportFolder">
+      <div class="folderTab">${icon("folder")} Final scores</div>
+      <div class="printout"></div>
+      ${fresh ? `<div class="folderLid" aria-hidden="true">${badge}${stamp("Case closed")}</div>` : ""}
+    </div>
+    <div class="scoreDesk">
+      <header><div class="fileTag">${icon("trophy")} Mission complete</div><h1>${title}</h1></header>
+      <div class="standings" aria-label="Final scores">${rows}</div>
+      <div class="reportActions">
+        <button class="button light" data-do="share" disabled>${icon("share")} Share card</button>
+        ${canRun ? button("start", "Play again", "play") : ""}
+        <button class="button light" data-do="standings" aria-expanded="false">${icon("trophy")} Scores</button>
+      </div>
+      ${host ? '<button data-do="lobby" class="link">Back to room</button>' : !canRun ? "<p>Waiting for the next mission…</p>" : ""}
+    </div>
+  </section>`;
+}
+function showReport(index) {
+  const p = state.report[index];
+  selectedAgent = index;
+  const share = $('[data-do="share"]');
+  share.disabled = true;
+  reportFile = null;
+  document
+    .querySelectorAll(".standing")
+    .forEach((el, i) => el.setAttribute("aria-pressed", String(i === index)));
+  const paper = $(".printout");
+  const canvas = document.createElement("canvas");
+  canvas.width = 1080;
+  canvas.height = 1350;
+  canvas.setAttribute("role", "img");
+  const stats = metrics(p, state.report.length, config.rounds);
+  canvas.setAttribute(
+    "aria-label",
+    `${p.name}, ${stats.standing}, ${p.score} points. Clues found ${stats.clues}. Accuracy ${stats.accuracy}. Fastest find ${stats.time}.`,
+  );
+  paper.replaceChildren(canvas);
+  printReport(canvas, p, state.report.length, config)
+    .then((file) => {
+      if (!canvas.isConnected) return;
+      reportFile = file;
+      share.disabled = false;
+    })
+    .catch(() => {
+      if (!canvas.isConnected) return;
+      paper.textContent = canvas.getAttribute("aria-label");
+      toast("Couldn’t create the image. Select the agent to retry.");
+    });
+}
+function toggleStandings(open) {
+  $(".scores").classList.remove("unseal");
+  $(".scores").classList.toggle("showList", open);
+  const toggle = $('[data-do="standings"]');
+  toggle.setAttribute("aria-expanded", String(open));
+  toggle.innerHTML = open
+    ? icon("folder") + " Card"
+    : icon("trophy") + " Scores";
 }
 function hud() {
   return `<div class="hud"><div class="roundLabel">${icon("folder")}Round ${state.round}<small> / ${config.rounds}</small></div><div class="find">${icon("search")} Find ${target()}</div>
@@ -412,7 +484,7 @@ function controller(fresh) {
       <small>${config.mode} · Room ${state.code} · ${state.players.filter((p) => p.online).length} joined</small></section>`;
   } else if (state.phase === "ready") {
     content = countdown();
-  } else if (state.phase === "final") content = scoreboard();
+  } else if (state.phase === "final") content = scoreboard(fresh);
   else if (state.phase === "hunt") {
     content = `<div class="padScreen" style="--color:${me.color}">${hud()}${info}
       <div id="pad">
@@ -456,6 +528,12 @@ function render(prev) {
     if (host && !state.paused && prev && state.deadline - now() > readyMs - 150)
       sound(state.round === 1 ? "mission" : "paper");
   }
+  // Changes to the next squad shouldn't reset the report someone is sharing.
+  const keepReport =
+    !fresh &&
+    state.phase === "final" &&
+    !!$(".printout") &&
+    !!$("[data-do=start]") === canRun;
   if (host) {
     syncMusic(!state.paused && ["lobby", "final"].includes(state.phase), 0.3);
     roundMusic(state, offset);
@@ -466,9 +544,9 @@ function render(prev) {
           state.players.map((p) => p.avatar),
         );
       lobby(prev?.phase !== "lobby");
-    } else if (state.phase === "final")
-      screen("final", tools(false) + scoreboard());
-    else hostGame();
+    } else if (state.phase === "final") {
+      if (!keepReport) screen("final", tools(false) + scoreboard(fresh));
+    } else hostGame();
     if (fresh && !state.paused) {
       if (state.phase === "hunt") sound("go");
       if (state.phase === "reveal" || state.phase === "final") {
@@ -480,10 +558,15 @@ function render(prev) {
       }
     }
   } else {
-    if (fresh || state.phase !== "ready" || !$(".countdown")) controller(fresh);
+    if (!keepReport && (fresh || state.phase !== "ready" || !$(".countdown")))
+      controller(fresh);
     if (fresh && state.winner?.id === me.id && state.phase === "reveal")
       navigator.vibrate?.([100, 70, 130]);
   }
+  if (state.phase === "final") {
+    if (!keepReport) showReport(selectedAgent);
+    if (fresh && host) sound("print");
+  } else reportFile = null;
   $(".countdown")?.classList.toggle("onHold", !!state.paused);
   if (state.paused || !state.hostOnline) {
     const waiting = state.recovering || !state.hostOnline;
@@ -776,7 +859,7 @@ socket.on("connect_error", () =>
   toast("Can’t reach the game server. Retrying…", 8000),
 );
 function reset() {
-  session = state = me = null;
+  session = state = me = reportFile = null;
   host = entering = false;
   sessionStorage.removeItem("spy");
   wakeLock?.release().catch(() => {});
@@ -824,6 +907,24 @@ document.addEventListener("click", async (e) => {
     changePref(b.dataset.pref, value);
   }
   switch (key) {
+    case "share": {
+      if (!reportFile) break;
+      try {
+        const message = await shareReport(reportFile);
+        if (message) toast(message);
+      } catch {
+        toast("Couldn’t save your card. Try again.");
+      }
+      break;
+    }
+    case "standings":
+      toggleStandings(b.getAttribute("aria-expanded") !== "true");
+      break;
+    case "agentReport":
+      if (host) sound("paper");
+      showReport(Number(b.dataset.index));
+      toggleStandings(false);
+      break;
     case "host":
       syncMusic(true);
       connect("host", config);

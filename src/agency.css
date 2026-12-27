@@ -977,54 +977,6 @@ dialog .credits {
 .cover {
   z-index: 12;
 }
-.scores .cup {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1em;
-}
-.scores .cup svg {
-  margin: 0;
-  filter: drop-shadow(0 3px #230e43);
-  animation: badgePop 0.38s both;
-}
-.cup::before,
-.cup::after {
-  content: "";
-  width: 17%;
-  height: 1.6em;
-  background: #ffb911;
-  clip-path: polygon(
-    0 0,
-    100% 15%,
-    100% 44%,
-    10% 29%,
-    22% 57%,
-    100% 69%,
-    100% 100%,
-    32% 85%
-  );
-}
-.cup::after {
-  scale: -1 1;
-}
-.scores .rank .player {
-  border: 2px solid var(--ink);
-  box-shadow: 0 0.11em var(--ink);
-  font-weight: 800;
-}
-.scores .rank b {
-  font-weight: 900;
-}
-.scores .rank .player:first-child {
-  background: linear-gradient(#fff2a2, #ffda3a);
-}
-.scores .rank {
-  gap: max(7px, 1vmin);
-}
-.scores .link {
-  margin-top: 6px;
-}
 .button {
   border-color: var(--ink);
 }

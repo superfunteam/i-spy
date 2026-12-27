@@ -23,6 +23,12 @@ npm start
 
 **Join on TV** adds an optional player who uses a mouse or touchscreen directly on the TV board. Arrow keys aim, Shift makes smaller moves and Space fires. This also works for solo practice. A direct pointer can be faster than a thumb pad, so use only phones for a level playing field.
 
+## Mission reports
+
+After the last round the TV opens the leading agent’s file and each phone opens its own. Choose an agent in the standings to see their report. On a phone, tap **Scores** to open the list. Stars show the rounds that agent won. Accuracy is successful finds divided by valid guesses. Fastest time excludes pauses. A dash means no guess or no successful find.
+
+**Share card** sends the displayed report to the device’s share sheet, or downloads it if file sharing is unavailable. The game creates the 1080 × 1350 PNG on the device. It includes the selected code name and stats without the room code or other agents’ names. Save it before starting a rematch.
+
 ## Configure a match
 
 Pick a mode above **Host game**. The host’s browser remembers the selection. Change it for everyone from the gear in the TV lobby. The lobby shows the round counts before you start.

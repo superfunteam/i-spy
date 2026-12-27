@@ -205,6 +205,7 @@ export class Room {
       angle: this.board?.ride ? this.board.answer.angle : undefined,
       theme: this.board?.theme,
       winner: this.winner,
+      report: this.phase === "final" ? this.report : undefined,
       players: this.players.map(
         ({ id, name, color, x, y, score, socket, locked, local, avatar }) => ({
           avatar,
@@ -239,6 +240,21 @@ export class Room {
         return this.reveal(null);
       case "reveal":
         if (this.round < this.config.rounds) return this.next();
+        // Freeze the roster before players can leave or join for a rematch.
+        this.report = this.players
+          .map(({ id, name, avatar, color, score, attempts, finds }) => ({
+            id,
+            name,
+            avatar,
+            color,
+            score,
+            attempts,
+            finds,
+          }))
+          .sort((a, b) => b.score - a.score);
+        for (const p of this.report)
+          p.place =
+            1 + this.report.findIndex((other) => other.score === p.score);
         this.phase = "final";
         this.board = null;
         this.deadline = 0;
@@ -253,7 +269,12 @@ export class Room {
     )
       return;
     this.players = this.active;
-    for (const p of this.players) p.score = 0;
+    this.report = null;
+    for (const p of this.players) {
+      p.score = 0;
+      p.attempts = 0;
+      p.finds = [];
+    }
     // Choose the scene order once per match so reconnects keep the same draw.
     this.pictures = [...waldoThemes];
     for (let i = this.pictures.length - 1; i > 0; i--) {
@@ -336,6 +357,9 @@ export class Room {
             clamp((this.deadline - Date.now()) / (this.config.seconds * 1000)),
         );
       p.score += points;
+      // A resume sets a new deadline from the remaining time, excluding pauses.
+      const elapsed = this.config.seconds * 1000 - (this.deadline - Date.now());
+      p.finds.push({ round: this.round, ms: Math.max(0, elapsed) });
       this.winner = {
         id: p.id,
         name: p.name,
@@ -369,6 +393,7 @@ export class Room {
       y: player.y,
     });
     if (!fire || player.locked > Date.now()) return;
+    player.attempts++;
     const { answer, cols, rows } = this.board;
     const distance = Math.hypot(
       (player.x - answer.x) * cols,

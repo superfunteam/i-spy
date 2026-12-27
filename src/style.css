@@ -75,7 +75,6 @@ h2,
 .strip,
 .identity,
 .summary,
-.player,
 strong,
 .result {
   font-family: var(--display);
@@ -375,7 +374,6 @@ dialog .button,
 .setting,
 .steps p,
 .summary,
-.player,
 .time,
 .find,
 .identity,
@@ -493,27 +491,6 @@ select {
   text-align: center;
   z-index: 20;
 }
-.player {
-  font-size: clamp(16px, 2.5vmin, 42px);
-  background: color-mix(in srgb, var(--color) 25%, white);
-  border-radius: 16px;
-  padding: 0.6em;
-  min-width: 0;
-  text-align: left;
-  gap: 0.36em;
-}
-.player svg:first-child {
-  color: var(--color);
-  stroke: var(--ink);
-  stroke-width: 1.5;
-  width: 1.2em;
-  height: 1.2em;
-}
-.player svg:last-child {
-  width: 0.9em;
-  opacity: 0.6;
-}
-.player span,
 .identity span,
 .strip span {
   white-space: nowrap;
@@ -526,28 +503,6 @@ select {
   justify-content: center;
   color: #765990;
   transition: transform 0.16s;
-}
-.scores {
-  width: min(580px, 90vw);
-  gap: 1.6vmin;
-  max-height: 92dvh;
-  overflow: auto;
-}
-.scores .cup svg {
-  width: 9vmin;
-  height: 9vmin;
-  margin: auto;
-  color: #ffd125;
-  stroke-width: 1;
-  stroke: var(--ink);
-}
-.rank {
-  display: flex;
-  flex-direction: column;
-  min-height: auto;
-}
-.rank .player {
-  padding: 0.4em 0.6em;
 }
 @media (max-aspect-ratio: 1/1) {
   :root {
@@ -1110,7 +1065,6 @@ label,
 }
 .hud,
 .identity,
-.player,
 .strip {
   font-weight: 785;
   letter-spacing: -0.02em;
@@ -1120,7 +1074,6 @@ label,
   font-weight: 650;
 }
 .invite strong,
-.player b,
 .time b {
   font-weight: 895;
   font-variant-numeric: tabular-nums;
@@ -1698,19 +1651,6 @@ label,
   .team .button {
     font-size: 22px;
     height: 60px;
-  }
-}
-.rank {
-  gap: 0.65vmin;
-}
-@media (min-aspect-ratio: 11/10) {
-  .scores:has(.player:nth-child(6)) {
-    width: min(82vw, 118dvh);
-  }
-  .scores:has(.player:nth-child(6)) .rank {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.2vmin;
   }
 }
 @media (max-aspect-ratio: 1/1) {

@@ -23,7 +23,9 @@ import folder from "heroicons/24/solid/folder-open.svg?raw";
 import fingerprint from "heroicons/24/outline/finger-print.svg?raw";
 import verified from "heroicons/24/solid/check-badge.svg?raw";
 import down from "heroicons/24/solid/chevron-down.svg?raw";
+import share from "heroicons/24/solid/share.svg?raw";
 const glyphs = {
+  share,
   folder,
   fingerprint,
   verified,

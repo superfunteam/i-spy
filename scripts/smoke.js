@@ -250,7 +250,58 @@ try {
   }
   await host.waitForSelector(".scores");
   assert.match(await host.locator(".scores h1").innerText(), /Waffles wins/);
+  await host.waitForSelector('[data-do="share"]:enabled');
+  await phone.waitForSelector('[data-do="share"]:enabled');
+  await second.waitForSelector('[data-do="share"]:enabled');
+  assert.equal(await host.locator(".standing").count(), 8);
+  assert.match(
+    await second.locator(".printout canvas").getAttribute("aria-label"),
+    /^Dash,/,
+  );
+  assert.match(
+    await phone.locator(".printout canvas").getAttribute("aria-label"),
+    /^Waffles, #1 of 8/,
+  );
+  // Intercept the file at the share boundary. Never open an external app in tests.
+  await phone.evaluate(() => {
+    Object.defineProperties(navigator, {
+      canShare: { value: ({ files }) => files.length === 1 },
+      share: {
+        value: async ({ files }) => {
+          window.testReport = files[0];
+        },
+      },
+    });
+  });
+  await click(phone, "share");
+  assert.deepEqual(
+    await phone.evaluate(async () => {
+      const image = await createImageBitmap(window.testReport);
+      return [window.testReport.type, image.width, image.height];
+    }),
+    ["image/png", 1080, 1350],
+  );
+  await host.evaluate(() =>
+    Object.defineProperty(navigator, "canShare", { value: () => false }),
+  );
+  const saved = host.waitForEvent("download");
+  await click(host, "share");
+  const download = await saved;
+  assert.equal(download.suggestedFilename(), "my-spies-mission-report.png");
+  assert.equal(await download.failure(), null);
+  if (root) {
+    await download.saveAs(root + "/Mission-report.png");
+    await host.waitForTimeout(2500);
+  }
   await screenshot(host, "Scores");
+  await screenshot(phone, "My-report");
+  await click(second, "standings");
+  await second.locator(".standing").first().click();
+  await second.waitForSelector('[data-do="share"]:enabled');
+  assert.match(
+    await second.locator(".printout canvas").getAttribute("aria-label"),
+    /^Waffles,/,
+  );
   await click(phone, "start");
   await host.waitForSelector(".countdown");
   assert.deepEqual(errors, []);
