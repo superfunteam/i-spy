@@ -23,9 +23,13 @@ const circle = (id, label, glyph = id) =>
   `<button type="button" data-do="${id}" class="circle" aria-label="${label}" title="${label}">${icon(glyph)}</button>`;
 const logo =
   '<img class="logo" src="/art/logo.webp" draggable="false" alt="My Spies">';
-const emoji = (id) => "/emoji/" + id + ".webp";
+const beach = () => state.theme === "Beach";
 const target = () =>
-  `<img class="target" alt="Find this emoji" src="${emoji(state.target)}">`;
+  beach()
+    ? `<img class="target clue" draggable="false" alt="Find this on the beach" src="/beach/${state.target}.webp">`
+    : `<img class="target" alt="Find this emoji" src="/emoji/${state.target}.webp">`;
+const countdown = () =>
+  `<div class="countdown"><h2>Round ${state.round}</h2>${target()}<h1>${beach() ? "Find this on the beach!" : "Find this emoji!"}</h1><strong id="count"></strong></div>`;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let config = {
   ...defaults,
@@ -150,7 +154,7 @@ function help() {
     "How to play",
     `<div class="steps">
     <p>${icon("tv")}<span>Host on the big screen. Friends scan the QR code or tap Join game, enter the room code and choose a spy.</span></p>
-    <p>${icon("target")}<span>Find the one matching emoji. Drag anywhere on your phone’s pad to aim your colored sight on the TV.</span></p>
+    <p>${icon("target")}<span>Find the picture shown on your phone. Drag anywhere on your phone’s pad to aim your colored sight on the TV.</span></p>
     <p>${icon("phone")}<span>Tap <b>Found it!</b> to claim it. A miss locks your button for 1.35 seconds.</span></p>
     <p>${icon("trophy")}<span>First hit wins 100 points plus up to 100 for speed. Highest total wins!</span></p>
     </div>${button("close", "Got it")}`,
@@ -160,7 +164,7 @@ function settings() {
   const labels = {
     rounds: "Rounds",
     seconds: "Round time",
-    theme: "Emoji set",
+    theme: "Scene",
     density: "Difficulty",
     animate: "Animated emoji",
     music: "Music",
@@ -206,7 +210,15 @@ function refreshAudio() {
       muted() ? "mute" : "audio",
     );
 }
+const beachArt = [];
 function lobby() {
+  if (!beachArt.length && ["Beach", "Shuffle"].includes(config.theme)) {
+    for (const name of ["shore", "cast"]) {
+      const img = new Image();
+      img.src = "/beach/" + name + ".webp";
+      beachArt.push(img);
+    }
+  }
   const online = state.players.filter((p) => p.online).length;
   const slots = Array.from({ length: 8 }, (_, i) => {
     const p = state.players[i];
@@ -231,7 +243,10 @@ function lobby() {
     <div class="team">
       <header><h2>Spy squad <small>${online}/8</small></h2>${!me && state.players.length < 8 ? '<button data-do="local" class="link">' + icon("tv") + " Join on TV</button>" : ""}</header>
       <div class="agents">${slots}</div>
-      <button data-do="settings" class="summary">${icon("settings")} ${config.rounds} rounds · ${config.seconds}s · ${config.theme} · ${config.density}</button>
+      <div class="matchOptions">
+        <button data-do="beach" class="beachChoice" aria-pressed="${config.theme === "Beach"}"><img alt="" src="/beach/D12.webp">Beach ${config.theme === "Beach" ? "✓" : ""}</button>
+        <button data-do="settings" class="summary">${icon("settings")} ${config.rounds} rounds · ${config.seconds}s · ${config.theme === "Beach" ? "" : config.theme + " · "}${config.density}</button>
+      </div>
       ${online ? button("start", "Start game", "play") : '<div class="standby"><i></i>Waiting for spies…</div>'}
     </div>
   </div></section>`,
@@ -279,7 +294,7 @@ function hostGame() {
     screen(
       "game",
       `${hud()}<div class="bar"><div id="progress"></div></div>
-      <div class="field" data-board="${key}" style="${size}">${pieces(state.board, config.animate)}<div class="markers"></div></div>
+      <div class="field${beach() ? " beach" : ""}" data-board="${key}" style="${size}">${pieces(state.board, config.animate)}<div class="markers"></div></div>
       <div class="strip"></div>`,
     );
     field = $(".field");
@@ -296,10 +311,7 @@ function hostGame() {
     )
     .join("");
   if (state.phase === "ready" && !$(".countdown")) {
-    app.insertAdjacentHTML(
-      "beforeend",
-      `<div class="countdown"><h2>Round ${state.round}</h2>${target()}<h1>Find this emoji!</h1><strong id="count"></strong></div>`,
-    );
+    app.insertAdjacentHTML("beforeend", countdown());
   }
   if (state.phase !== "ready") $(".countdown")?.remove();
   if (state.phase !== "hunt") {
@@ -318,11 +330,11 @@ function controller() {
       ${canRun ? button("start", "Start game", "play") : "<b>Waiting for the host…</b>"}
       <small>Room ${state.code} · ${state.players.filter((p) => p.online).length} joined</small></section>`;
   } else if (state.phase === "ready") {
-    content = `<div class="countdown"><h2>Round ${state.round}</h2>${target()}<h1>Find this emoji!</h1><strong id="count"></strong></div>`;
+    content = countdown();
   } else if (state.phase === "final") content = scoreboard();
   else if (state.phase === "hunt") {
     content = `<div class="padScreen" style="--color:${me.color}">${hud()}${info}
-      <div id="pad">${icon("target")}<span>Drag to aim</span><i></i></div>
+      <div id="pad">${beach() ? target() : icon("target")}<span>Drag to aim</span><i></i></div>
       <label class="speed">Sensitivity <input aria-label="Sensitivity" type="range" min=".5" max="2" value="${sensitivity}" step=".1" id="speed"></label>
       ${button("fire", "Found it!", "target")}
       </div>`;
@@ -723,6 +735,9 @@ document.addEventListener("click", async (e) => {
       break;
     case "help":
       help();
+      break;
+    case "beach":
+      changePref("theme", config.theme === "Beach" ? "Shuffle" : "Beach");
       break;
     case "settings":
       settings();

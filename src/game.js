@@ -1,4 +1,6 @@
 import { randomInt, randomUUID } from "node:crypto";
+import scene from "./beach/scene.json" with { type: "json" };
+import masks from "./beach/masks.json" with { type: "json" };
 import { themes, defaults, options, spies } from "./themes.js";
 
 export function settings(raw) {
@@ -22,12 +24,45 @@ export const colors = [
 ];
 const clamp = (n) => Math.max(0, Math.min(1, n));
 
+// Use the visible silhouette, including extended arms and props. Allow a little
+// slack for thumb aiming, and always accept the center of a hollow silhouette.
+export function beachHit({ id, x, y, w, h }, player) {
+  const dx = (player.x - x) * 2200,
+    dy = (player.y - y) * 1000;
+  if (Math.hypot(dx, dy) <= 19) return true;
+  const rows = masks[id];
+  for (let row = 0; row < 16; row++) {
+    const ry = dy - ((row + 0.5) / 16 - 0.5) * h;
+    if (Math.abs(ry) > 14) continue;
+    for (let col = 0; col < 16; col++) {
+      if (!(rows[row] & (1 << col))) continue;
+      const rx = dx - ((col + 0.5) / 16 - 0.5) * w;
+      if (rx * rx + ry * ry <= 14 * 14) return true;
+    }
+  }
+  return false;
+}
+
+const rotation = options.theme.filter((t) => t !== "Shuffle");
 // Use staggered rows with bounded jitter so no target can be buried.
 export function boardFor(config, round, used = []) {
   const theme =
     config.theme === "Shuffle"
-      ? Object.keys(themes)[(round - 1) % 4]
+      ? rotation[(round - 1) % rotation.length]
       : config.theme;
+  if (theme === "Beach") {
+    const items = scene.items;
+    // The cast stays together. Difficulty changes the scale of the clues.
+    const answer = pick(
+      items.filter(({ id, w, h }) => {
+        if (used.includes(id)) return false;
+        if (config.density === "Chill") return w * h >= 12000;
+        if (config.density === "Chaos") return w * h <= 7200;
+        return true;
+      }),
+    );
+    return { theme, items, cols: 27, rows: 12, answer, target: answer.id };
+  }
   const pool = themes[theme];
   const target = pick(pool.filter((id) => !used.includes(id)));
   const distractors = pool.filter((id) => id !== target);
@@ -265,7 +300,10 @@ export class Room {
       (player.x - answer.x) * cols,
       (player.y - answer.y) * rows,
     );
-    if (distance <= 0.54) return this.reveal(player);
+    if (
+      this.board.theme === "Beach" ? beachHit(answer, player) : distance <= 0.54
+    )
+      return this.reveal(player);
     player.locked = Date.now() + 1350;
     const miss = { id: player.id, until: player.locked };
     this.host.socket?.emit("miss", miss);

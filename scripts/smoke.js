@@ -4,6 +4,7 @@ import { io } from "socket.io-client";
 import assert from "node:assert/strict";
 const base = process.env.GAME_URL || "http://localhost:4173";
 const root = process.env.CAPTURE;
+const beach = process.argv.includes("--beach");
 const errors = [];
 const browser = await chromium.launch({ channel: "chrome" });
 const connections = [];
@@ -42,6 +43,10 @@ try {
   await click(host, "host");
   await host.mouse.move(2, 2);
   const code = await host.locator(".invite strong").textContent();
+  if (beach) {
+    await click(host, "beach");
+    await host.waitForSelector(".beachChoice[aria-pressed=true]");
+  }
   await phone.goto(base + "/?room=" + code);
   await phone.fill("#name", "Waffles");
   await phone.locator('[data-index="3"]').click();
@@ -49,8 +54,18 @@ try {
   await screenshot(phone, "Pick-a-spy");
   await click(phone, "submit");
   await phone.waitForSelector(".phoneWaiting");
+  let second;
+  if (beach) {
+    second = await view(360, 720, true);
+    await second.goto(base + "/?room=" + code);
+    await second.fill("#name", "Dash");
+    await second.locator('[data-index="0"]').click();
+    await click(second, "submit");
+    await second.waitForSelector(".phoneWaiting");
+  }
   const names = ["Dash", "Pip", "Zoe", "Agent K", "Nova", "Sly", "Boom"];
   for (const [i, avatar] of [0, 2, 7, 9, 5, 4, 6].entries()) {
+    if (beach && i === 0) continue;
     const player = io(base, { transports: ["websocket"], forceNew: true });
     connections.push(player);
     player.emit("join", { code, name: names[i], avatar });
@@ -63,7 +78,26 @@ try {
     await phone.waitForSelector("#pad");
     await host.waitForSelector(".sight");
     assert.equal(await host.locator(".sight").count(), 8);
-    assert.equal(await host.locator(".piece").count(), 378);
+    assert.equal(await host.locator(".piece").count(), beach ? 152 : 378);
+    if (beach) {
+      const id = await host.locator(".answer").getAttribute("data-art");
+      for (const page of [phone, second]) {
+        await page.waitForSelector("#pad .clue");
+        await page.locator("#pad .clue").evaluate((img) => img.decode());
+        assert.equal(
+          await page.locator("#pad .clue").getAttribute("src"),
+          "/beach/" + id + ".webp",
+        );
+      }
+      if (round === 1 && root) {
+        await host
+          .locator(".field")
+          .screenshot({
+            path: root + "/field.png",
+            style: ".markers{visibility:hidden}",
+          });
+      }
+    }
     assert.equal(await host.locator(".answer").count(), 1);
     assert.equal(
       await host.evaluate(() => {
@@ -104,7 +138,11 @@ try {
           (k) => (parseFloat(a.style[k]) - parseFloat(s.style[k])) / 100,
         );
       });
-      if (Math.abs(dx) < 0.01 && Math.abs(dy) < 0.016) break;
+      if (
+        Math.abs(dx) < (beach ? 0.006 : 0.01) &&
+        Math.abs(dy) < (beach ? 0.011 : 0.016)
+      )
+        break;
       const shift = Math.min(150, Math.max(-150, (dx * 354) / 1.61));
       await send("touchStart", 195, 390);
       await phone.waitForTimeout(14);

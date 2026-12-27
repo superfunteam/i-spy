@@ -1,6 +1,6 @@
 # My Spies
 
-A real-time emoji hunt with a shared TV board and up to eight players. All artwork, fonts, music and game assets ship with the project.
+A real-time picture hunt with a shared TV board and up to eight players. All artwork, fonts, music and game assets ship with the project.
 
 ## Play online
 
@@ -18,16 +18,26 @@ npm start
 1. Open [localhost:4173](http://localhost:4173) on the computer connected to the TV. Click **Host game** and use the fullscreen control.
 2. On the same Wi-Fi, scan the QR code with a phone. Alternatively, visit the address beneath it, select **Join game**, and enter the three digits. A phone on a guest network may be unable to reach the host. If you have a VPN or multiple network adapters, open the site on the TV using the computer’s Wi-Fi IP address to force that address for the QR code.
 3. Each player enters a code name and picks a spy. The first connected phone or the TV can start, pause, resume and launch a rematch.
-4. Find the emoji shown in the countdown. Drag a thumb on the phone to move the matching numbered sight. Lift and drag again to keep traveling. Tap **Found it!** with the center on the target. A miss locks the button for 1.35 seconds. You can still aim.
+4. Find the picture shown in the countdown. Drag a thumb on the phone to move the matching numbered sight. Lift and drag again to keep traveling. Tap **Found it!** with the center on the target. A miss locks the button for 1.35 seconds. You can still aim.
 5. First hit wins 100 points plus up to 100 for time remaining. Highest total wins, with shared wins for ties. The board reveals the answer even on timeout.
 
 **Join on TV** adds an optional player who uses a mouse or touchscreen directly on the TV board. Arrow keys aim, Shift makes smaller moves and Space fires. This also works for solo practice. A direct pointer can be faster than a thumb pad, so use only phones for a level playing field.
 
 ## Configure a match
 
-Use the gear on the title screen or in the lobby. Choose 3, 5 or 10 rounds, 15, 30 or 60 seconds each, and Faces, Animals, Food, Stuff or Shuffle. Shuffle cycles through those four sets. Chill has 200 emoji, Classic has 378 and Chaos has 630. Toggle animated emoji, music and sound effects independently. Motion starts off if your browser requests reduced motion. In animated mode, a maximum of 36 pieces move at once, with up to three copies of each clip. The asset builder checks that the subject remains visible throughout each loop.
+Use the gear on the title screen or in the lobby. Choose 3, 5 or 10 rounds, 15, 30 or 60 seconds each, and Faces, Animals, Food, Stuff, Beach or Shuffle. Shuffle cycles through those five scenes. Chill has 200 emoji, Classic has 378 and Chaos has 630. Toggle animated emoji, music and sound effects independently. Motion starts off if your browser requests reduced motion. In animated mode, a maximum of 36 pieces move at once, with up to three copies of each clip. The asset builder checks that the subject remains visible throughout each loop.
 
 The two ElevenLabs instrumental tracks alternate during play. A Web Audio speed curve follows the timer from 0.82× to 1.38×. The lobby has its own loop. After a host refresh, browsers may require a tap to enable audio.
+
+## Beach · The Great Sausage Escape
+
+Tap **Beach** in the TV lobby to play the illustrated beach for every round. Tap it again to return to Shuffle. Each phone shows a large copy of the target on the touchpad throughout the hunt. The beach stays still, even with animated emoji enabled. Chill chooses larger clues, Classic draws from all 152 pieces and Chaos picks smaller ones.
+
+The cookout starts on the left where D12 steals a sausage. Follow the loose leash past the volleyball court to the spilled lemonade and the band. Offshore, a regatta and a dog on a surfboard compete for attention.
+
+Edit [plan.txt](src/beach/plan.txt) to move a piece. Each row gives its center and bounding box in a 2200 × 1000 world. Letters A–H follow the sheet order, with numbers starting at 1 within each group. Keep the order stable to preserve IDs. Replace individual transparent WebPs in public/beach or import a full sheet with `node scripts/split-beach.js party /path/to/party.png`.
+
+Run `node scripts/map-beach.js` to rebuild the TV texture, layout and hit masks. The compiler checks the visible area after layering, then writes the masks used for scoring. Commit all three generated files with any art changes. Phones use the original individual cutouts.
 
 ## Netlify deployment
 
@@ -41,6 +51,7 @@ Rooms and scores live in memory on that single instance. A redeploy or server re
 
 - `npm test` runs board, asset, scoring, seat and multiplayer tests.
 - `npm run smoke` runs a three-round browser test against a running server with Chrome installed. It uses one TV browser, one emulated touch phone and seven Socket.IO players. Override the origin with GAME_URL for a different local port.
+- `npm run smoke -- --beach` plays the illustrated scene and compares two touch controllers with the TV.
 - `node scripts/recovery.js` tests a laptop and one controller through two full rounds. It interrupts each connection during Animals and checks automatic recovery. Set GAME_URL to the running site.
 - For a local Netlify check, run `npm run build`, then `npx netlify-cli@27.33.0 dev --offline --no-open --framework '#static' --dir dist --port 8896`. In another terminal run `GAME_URL=http://localhost:8896 npm run smoke`.
 

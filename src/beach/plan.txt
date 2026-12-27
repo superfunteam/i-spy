@@ -1,0 +1,163 @@
+# My Spies • The Great Sausage Escape
+# Coordinates are centers on a 2200 by 1000 stage. Then maximum width and height.
+# Each group is one art sheet in reading order. Lines after | are art directions.
+[sea 5 4]
+75 87 91 111 | Bearded fisherman in yellow rain hat sitting holding a fishing rod pointing right
+178 63 58 73 | Sailor in white uniform waving a red signal flag
+330 75 162 132 | Red sail dinghy with a woman skipper
+482 63 140 105 | Man paddling a yellow kayak
+665 89 128 120 | Woman windsurfing a bright green sail
+840 62 151 90 | Man in a red cap driving a short motor boat
+1040 84 108 117 | Woman in navy rashguard standing on paddle board
+1172 67 135 107 | Man sailing a blue striped sailboat
+1368 79 160 119 | Young woman driving a yellow jet ski
+1572 59 144 100 | Old man rowing a wooden rowboat
+1786 66 132 111 | Woman in a tiny boat with an orange triangular sail
+2050 160 157 141 | Surfer in purple wetsuit crouched on yellow surfboard
+268 184 126 96 | Swimmer lounging in a giant pink flamingo float
+420 190 148 113 | Man on teal surfboard losing balance
+558 178 99 79 | Woman in a red donut float
+733 187 150 123 | Man with green shorts surfing on red board
+929 165 112 95 | Cartoon woman on a yellow banana inflatable
+1100 193 133 99 | Man kneeling on blue bodyboard
+1272 190 144 121 | Woman surfing on a green longboard
+1480 181 147 124 | Woman in a purple kayak with paddle
+[shallows 5 4]
+1646 158 133 121 | Brown dog riding its own yellow surfboard
+1834 193 124 94 | Man on a striped inflatable mattress
+2151 236 82 76 | Snorkeler with orange snorkel and blue flippers
+158 225 86 70 | Woman in green swimming cap doing breaststroke
+325 256 86 66 | Man doing backstroke wearing goggles
+535 264 78 80 | Elderly lady wearing pink flower swimming cap treading water
+644 243 83 72 | Young swimmer wearing orange arm floats
+855 261 88 77 | Scuba diver in black wetsuit and yellow oxygen tank
+997 257 83 73 | Tanned man chest deep catching a beach ball
+1172 256 79 81 | Woman with purple goggles waving in water
+1398 255 99 72 | Bearded man in a green inner tube
+1601 255 90 74 | Swimmer in yellow cap doing the crawl
+1766 251 82 79 | Lady swimming with a pink kickboard
+1950 247 99 78 | Man wearing a shark fin hat treading water
+81 365 118 128 | Redheaded woman in yellow sundress carrying sandals
+201 354 93 110 | Man in striped beach robe shaking out towel
+436 340 99 116 | Woman carrying a giant orange surfboard
+740 329 90 117 | Lifeguard in red uniform holding red rescue tube
+1098 365 104 110 | Freckled man walking awkwardly in long flippers
+2012 321 116 109 | Young woman in a dark wetsuit carrying a blue bodyboard
+[shore 5 4]
+535 372 82 97 | Young girl in pink sunhat and overalls holding seashell to ear
+627 348 80 85 | Little boy with blue bucket collecting starfish
+852 355 103 123 | Stocky dad taking photographs with huge black camera
+1737 939 102 132 | Posing woman in white floppy hat with peace sign
+1237 359 98 114 | Man with black hair doing a handstand
+1340 375 91 117 | Woman in red cap running with a relay baton
+1470 330 98 110 | Man sprinting in blue track outfit
+1578 353 94 121 | Woman running in striped green shirt and yellow shorts
+1690 363 92 104 | Man holding a checkered finish flag
+1842 342 119 127 | Runner wearing a giant hot dog costume
+2125 354 98 123 | Man in red shorts running with swim fins
+626 937 108 134 | Woman looking through binoculars facing right
+167 464 94 116 | Man walking with a huge stack of folded beach chairs
+362 457 93 113 | Woman in straw hat eating a slice of watermelon
+466 496 99 85 | Kneeling boy in green T-shirt building sandcastle
+687 463 92 108 | Curly-haired dad crouching with red spade
+819 490 96 122 | Woman in yellow tank top reaching up to set volleyball
+951 502 100 133 | Tall man jumping to spike volleyball to the right
+1166 472 100 122 | Athletic woman jumping to block volleyball facing left
+1284 508 130 114 | Man diving to the left arms out to save volleyball
+[party 5 4]
+1411 472 93 121 | Woman blowing a referee whistle wearing black and white stripes
+1580 532 111 127 | Cheerful grandma in green dress waving pom poms
+1702 487 137 131 | Man in pink top doing hula hoop
+1819 473 82 111 | Woman with red hair eating tall ice cream cone
+1930 466 82 116 | Old man in a purple top carrying beach bag
+2154 455 71 110 | Lady in large yellow straw hat reading a map
+60 630 99 133 | Chef in white toque and blue apron holding tongs shouting right
+255 614 75 115 | Teen girl in yellow shirt pointing right with ketchup bottle
+371 585 110 129 | Big man in a striped apron running to the right holding spatula
+456 635 96 102 | Woman running to the right holding a hotdog bun
+561 605 103 99 | Woman in pink top stepping aside surprised arms in air
+717 602 146 124 | Running golden retriever dog facing right carrying a red sausage
+852 615 101 119 | Running boy in blue shirt holding a loose leash
+980 644 115 123 | Man stumbling backwards spilling lemonade
+1114 652 98 117 | Woman shielding her head with a newspaper
+1229 619 120 110 | Man seated with a megaphone
+1355 648 100 116 | Woman twirling a purple ribbon
+1474 671 114 99 | Kneeling man playing bongos
+1625 666 103 124 | Woman with dark curly hair playing a red electric guitar
+1753 615 110 143 | Man in blue tropical shirt playing a gold saxophone
+[picnic 5 4]
+1861 662 103 120 | Dancing woman in a swirling yellow skirt
+2009 604 99 103 | Man with striped shirt carrying a large tray of ice cream
+2139 647 110 143 | Roller skating waitress in mint uniform holding lemonade
+124 762 119 128 | Grandpa in straw hat holding a fishing net
+231 754 120 94 | Round woman in purple sundress sitting on checkered blanket
+443 790 109 120 | Man sitting cross legged pouring from a thermos
+555 742 120 123 | Young woman wearing big headphones on a folding chair
+648 798 91 118 | Man carrying three stacked pizza boxes
+764 730 91 119 | Lady carrying a basket of fruit on her head
+936 760 97 122 | Woman in orange T-shirt painting at a tiny tripod easel
+1053 749 91 116 | Man in striped shirt posing like a strongman
+1168 791 99 110 | Old lady knitting a striped scarf
+1304 760 108 113 | Man in sunglasses dancing with a boombox
+1429 791 98 111 | Seated woman playing a yellow ukulele
+1544 800 99 123 | Man in purple flares doing disco finger pose
+1680 790 97 120 | Red haired woman playing tambourine
+1810 814 110 129 | Bearded man in green shirt playing an accordion
+1939 764 113 124 | Lady with ponytail riding a turquoise scooter
+2078 763 120 123 | Woman sitting with a terrier on her lap
+339 900 125 106 | Man reading a huge newspaper in a folding chair
+[promenade 5 4]
+485 922 140 140 | Tourist in loud Hawaiian shirt holding giant pineapple drink
+53 495 104 123 | Woman balancing on one foot doing yoga tree pose
+758 920 134 131 | Man sitting in a lotus pose eyes closed
+905 913 128 158 | Man walking left with a metal detector
+1048 919 118 136 | Woman in green dress carrying a giant red beach ball
+1173 937 126 102 | Man on his knees buried up to waist in sand holding a flag
+1339 912 141 151 | Old man with white beard roller skating in a yellow helmet
+1473 933 122 112 | Little girl in a summer dress walking a little white dog
+1608 938 124 128 | Mime artist in black beret juggling oranges
+954 355 92 105 | Woman in a wheelchair in pink shirt holding a sun hat
+1905 903 141 153 | Teenager in orange shirt riding a yellow skateboard
+188 891 87 91 | Sitting black and white dog with a blue bandana
+36 216 74 92 | Brown pelican perched with large beak
+292 338 68 76 | Small boy with a toy sailboat wearing sun hat
+578 40 78 70 | White seagull in flight
+1887 97 69 51 | Man with swimming goggles peeking out of the water
+490 563 92 58 | Seagull flying right holding a hotdog
+631 549 77 54 | Flying gull chasing a sausage
+881 695 83 57 | Seagull swooping downward facing left
+1502 445 104 70 | Small white terrier chasing a red frisbee
+[landmarks 4 3]
+259 481 147 184 | Tall wooden lifeguard lookout chair on stilts under red parasol
+579 488 146 118 | Detailed sand castle with three towers red pennants
+1065 521 139 161 | Beach volleyball net between two upright poles viewed slightly diagonally
+2061 486 158 193 | Ice cream pushcart with blue stripe canopy
+158 619 113 118 | Round red charcoal barbecue on legs sizzling hotdogs
+1485 561 109 85 | Big vintage speakers and small turntable
+333 742 131 127 | Yellow and red striped beach umbrella with pole
+831 819 125 127 | Blue and ivory pinwheel beach umbrella with pole
+1242 861 116 120 | Green and cream striped beach umbrella with pole
+1854 557 128 112 | Red and white striped beach umbrella with pole
+79 885 127 123 | Foldable turquoise canvas beach tent
+2097 897 187 157 | Rental stand holding colorful upright surfboards
+[props 5 4]
+245 270 53 40 | Tiny red toy sailboat
+753 411 54 43 | Straw sunhat with purple band
+1030 389 45 45 | Blue yellow white volleyball
+118 541 42 49 | Red ketchup squeeze bottle
+368 519 54 40 | Pair of green sandals
+397 393 48 50 | Red bucket and spade
+445 702 60 48 | Red and white picnic cooler
+267 836 63 57 | Wicker picnic basket
+341 806 61 53 | Pair of blue flippers
+980 825 63 55 | Purple beach bag
+1331 455 58 51 | Yellow and red beach ball
+1498 741 58 48 | Red maracas
+1848 749 64 57 | Lemonade pitcher with two glasses
+1987 687 65 56 | Striped sun lounger
+688 680 56 44 | Brown coconut drink
+340 325 45 39 | Red crab with raised pincers
+1642 438 58 43 | Red frisbee
+1512 866 59 56 | Toy sand dump truck
+1043 611 43 44 | Water bottle
+142 363 51 43 | Small toy shovel

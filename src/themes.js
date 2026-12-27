@@ -21,7 +21,7 @@ export const defaults = {
 export const options = {
   rounds: [3, 5, 10],
   seconds: [15, 30, 60],
-  theme: ["Shuffle", ...Object.keys(themes)],
+  theme: ["Shuffle", ...Object.keys(themes), "Beach"],
   density: ["Chill", "Classic", "Chaos"],
   animate: [true, false],
 };
