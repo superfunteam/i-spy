@@ -7,7 +7,7 @@ export function makeServer(handler, timing) {
   const http = createServer(handler);
   const io = new Server(http, {
     serveClient: false,
-    transports: ["websocket"],
+    transports: ["polling", "websocket"],
     maxHttpBufferSize: 4096,
     pingInterval: 10000,
     pingTimeout: 12000,

@@ -245,7 +245,11 @@ export class Room {
       return;
     player.x = clamp(data.x);
     player.y = clamp(data.y);
-    this.host.socket?.volatile.emit("cursor", {
+    // Long polling has gaps between requests. Queue the last position for the
+    // next response so the sight does not get stuck when a thumb stops moving.
+    const tv = this.host.socket;
+    const channel = tv?.conn?.transport.name === "polling" ? tv : tv?.volatile;
+    channel?.emit("cursor", {
       id: player.id,
       x: player.x,
       y: player.y,

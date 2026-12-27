@@ -2,6 +2,10 @@
 
 A real-time emoji hunt with a shared TV board and up to eight players. All artwork, fonts, music and game assets ship with the project.
 
+## Play online
+
+Open [myspies.superfun.games](https://myspies.superfun.games) on the TV or a connected computer. Select **Host game** and have everyone scan the QR code. Phones can join on Wi-Fi or cellular data. The game connects over HTTPS and upgrades to secure WebSockets where available. If a network blocks WebSockets, the controller can keep playing over HTTPS long polling. Internet access is required for a hosted room.
+
 ## Play locally
 
 Use Node.js 24 and npm. In the project directory, run
@@ -27,7 +31,7 @@ The two ElevenLabs instrumental tracks alternate during play. A Web Audio speed 
 
 ## Netlify deployment
 
-Connect this repository to a Netlify site with [Netlify Server](https://docs.netlify.com/build/server/) enabled and deploy from source. The included netlify.toml selects Node 24, builds with npm run build, publishes dist, and limits the server to one instance. The entry point at netlify/server/index.mjs exports a Node HTTP server with Socket.IO over WebSockets. A static upload of dist alone omits the game server. No API keys are needed at runtime.
+The Netlify project `superfun-myspies` deploys from the `main` branch of `superfunteam/i-spy` via [Netlify Server](https://docs.netlify.com/build/server/). The included netlify.toml selects Node 24, builds with npm run build, publishes dist, and limits the server to one instance. The entry point at netlify/server/index.mjs exports a Node HTTP server with Socket.IO over WebSockets or long polling. A static upload of dist alone omits the game server. No API keys are needed at runtime.
 
 The deployed QR code uses the current site origin. Anyone with the address and code can join from the internet while seats are available. The code is a convenient way to find a room, not a password. Select a player in the lobby to remove them. New players can join between matches.
 

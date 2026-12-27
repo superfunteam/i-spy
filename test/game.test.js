@@ -101,15 +101,15 @@ test(
       for (const s of clients) s.disconnect();
       server.close();
     });
-    function open() {
+    function open(transport = "websocket") {
       const s = io("http://127.0.0.1:" + server.address().port, {
-        transports: ["websocket"],
+        transports: [transport],
         forceNew: true,
       });
       clients.push(s);
       return s;
     }
-    const host = open(),
+    const host = open("polling"),
       a = open(),
       b = open();
     host.emit("host", { rounds: 3, animate: false });
@@ -128,7 +128,7 @@ test(
     let state = await first;
     a.disconnect();
     await waitFor(host, "state", (s) => !s.players[0].online);
-    const returning = open();
+    const returning = open("polling");
     returning.emit("join", session);
     assert.equal((await waitFor(returning, "session")).id, session.id);
     for (let round = 1; round <= 3; round++) {

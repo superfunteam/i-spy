@@ -47,7 +47,13 @@ let origin = location.origin,
 let aim = { x: 0.5, y: 0.5 },
   sensitivity = Number(localStorage.speed || 1),
   wakeLock;
-const socket = io({ transports: ["websocket"], autoConnect: false });
+// Start with ordinary HTTPS, then upgrade in place when the network allows it.
+// Both transports use the TV's site origin, regardless of the phone's network.
+const socket = io({
+  transports: ["polling", "websocket"],
+  tryAllTransports: true,
+  autoConnect: false,
+});
 const now = () => Date.now() + offset;
 const act = (action, value) => socket.emit("act", action, value);
 const muted = () => !audio.music && !audio.effects;
@@ -422,12 +428,18 @@ function move(x, y) {
   aim.y = Math.max(0, Math.min(1, y));
   if (host) place({ id: me.id, ...aim });
   // Coalesce high-refresh pointer streams. Fire always includes the final aim.
-  if (!pendingMove) {
-    pendingMove = setTimeout(() => {
-      pendingMove = null;
-      if (state?.phase === "hunt" && !state.paused)
-        socket.volatile.emit("move", { ...aim, round: state.round });
-    }, 16);
+  if (!pendingMove && socket.connected) {
+    const polling = socket.io.engine.transport.name === "polling";
+    pendingMove = setTimeout(
+      () => {
+        pendingMove = null;
+        if (socket.connected && state?.phase === "hunt" && !state.paused) {
+          const channel = polling ? socket : socket.volatile;
+          channel.emit("move", { ...aim, round: state.round });
+        }
+      },
+      polling ? 80 : 16,
+    );
   }
 }
 function fire() {
@@ -590,7 +602,13 @@ socket.on("miss", ({ id, until }) => {
 socket.on("problem", (message) => {
   entering = false;
   if (!session) socket.disconnect();
-  if (session && !state) reset();
+  if (
+    session &&
+    (!state ||
+      message.startsWith("Room not found") ||
+      message.startsWith("Your seat expired"))
+  )
+    reset();
   if ($("#error")) $("#error").textContent = message;
   else toast(message);
 });
