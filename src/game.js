@@ -1,4 +1,5 @@
 import { randomInt, randomUUID } from "node:crypto";
+import { arrange } from "./scene-layout.js";
 import beach from "./beach/scene.json" with { type: "json" };
 import beachMasks from "./beach/masks.json" with { type: "json" };
 import airport from "./airport/scene.json" with { type: "json" };
@@ -32,8 +33,8 @@ const clamp = (n) => Math.max(0, Math.min(1, n));
 
 // Use the visible silhouette, including extended arms and props. Allow a little
 // slack for thumb aiming, and always accept the center of a hollow silhouette.
-export function sceneHit(theme, { id, x, y, w, h }, player) {
-  const dx = (player.x - x) * 2200,
+export function sceneHit(theme, { id, x, y, w, h, flip }, player) {
+  const dx = (player.x - x) * 2200 * (flip ? -1 : 1),
     dy = (player.y - y) * 1000;
   if (Math.hypot(dx, dy) <= 19) return true;
   const rows = scenes[theme].masks[id];
@@ -52,11 +53,11 @@ export function sceneHit(theme, { id, x, y, w, h }, player) {
 export function boardFor(config, round, used = []) {
   const theme = roundTheme(config, round);
   if (scenes[theme]) {
-    const { items, atlasWidth, atlasHeight } = scenes[theme];
-    // The cast stays together. Difficulty changes the scale of the clues.
+    const { atlasWidth, atlasHeight } = scenes[theme];
+    const { items, mirror, obscured } = arrange(theme, scenes[theme]);
     const answer = pick(
       items.filter(({ id, w, h }) => {
-        if (used.includes(id)) return false;
+        if (used.includes(id) || obscured.has(id)) return false;
         if (config.density === "Chill") return w * h >= 12000;
         if (config.density === "Chaos") return w * h <= 7200;
         return true;
@@ -65,6 +66,7 @@ export function boardFor(config, round, used = []) {
     return {
       theme,
       items,
+      mirror,
       atlasWidth,
       atlasHeight,
       cols: 27,
@@ -167,6 +169,7 @@ export class Room {
       recovering: this.recovering,
       hostOnline: !!this.host.socket,
       target: this.board?.target,
+      flip: this.board?.answer.flip,
       theme: this.board?.theme,
       winner: this.winner,
       players: this.players.map(

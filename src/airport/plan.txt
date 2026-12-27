@@ -1,6 +1,6 @@
 # My Spies • Last Call for Ham
 # The family's open case at security leads to a pig, a runaway ham, then the gate.
-# Centers and maximum dimensions on a 2200 by 1000 stage. Keep sheet order for stable IDs.
+# Original storyboard centers (or - -), maximum width and height. Scene layouts are randomized.
 [windows 5 4]
 44 286 74 93 | Air marshaller in orange safety vest waving two orange wands overhead
 173 283 94 88 | Man pushing yellow floor cleaning machine
@@ -182,3 +182,28 @@
 2042 842 58 48 | U shaped blue travel pillow
 193 792 56 50 | Pink ski goggles
 1289 433 40 41 | Small bouquet of red roses tied with yellow bow
+[extras 6 4]
+- - 132 118 | Woman airport worker in fluorescent vest pulling a heavy mail cart
+- - 100 117 | Man in black suit carrying giant cello case
+- - 95 122 | Tall traveler in orange hat and coat with blue wrapped present tucked under arm
+- - 105 114 | Sleepy man in red checkered pajamas hugging stuffed moose
+- - 89 109 | Woman in green coat wearing a U shaped yellow neck pillow
+- - 99 114 | Man in bright purple puffer jacket with tangled Christmas lights
+- - 126 109 | Woman in blue pants pushing double stroller
+- - 96 87 | Boy in orange dinosaur hoodie zooming on ride on suitcase
+- - 98 114 | Older lady in a red dress carrying an enormous gingerbread house
+- - 107 124 | Traveler in tropical clothes and straw hat clutching a snow shovel
+- - 84 99 | Girl in green overalls carrying a model airport control tower
+- - 91 109 | Young pilot with aviator glasses checking a wristwatch
+- - 92 119 | Lady in festive red coat holding a large quilt
+- - 125 134 | Man in mustard sweater sprinting with open umbrella
+- - 106 110 | Airline worker in blue shirt waving illuminated batons
+- - 102 110 | Older man in blue overalls struggling with a rolled up rug
+- - 77 72 | Tiny corgi in green elf costume
+- - 71 76 | Otter wearing an emotional support vest holding a fish
+- - 63 70 | Spotted pink suitcase with golden lock
+- - 65 66 | Yellow lunch bag with a baguette sticking out
+- - 63 59 | Green snowflake gift box with red bow
+- - 61 61 | Red and white snow boot with fur trim
+- - 60 52 | Turquoise instant camera
+- - 65 65 | Festive wreath with bright red ribbons

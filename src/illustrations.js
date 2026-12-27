@@ -1,15 +1,26 @@
 // All scenery lives in the same 2200 × 1000 coordinate system as the cast.
 function beachGround(items) {
-  const towels = [
-    [357, 492, 119, 59, 8, "#ec5458"],
-    [439, 823, 137, 68, -12, "#38a9c1"],
-    [578, 783, 113, 80, 14, "#ffb725"],
-    [761, 957, 155, 57, -6, "#fa7356"],
-    [1168, 819, 112, 67, 12, "#85bd55"],
-    [1424, 827, 135, 71, -10, "#4d9dde"],
-    [2074, 805, 128, 69, 10, "#f96853"],
-    [332, 938, 110, 76, 11, "#2cc5b6"],
-  ]
+  const net = items.find((p) => p.id === "G3");
+  const colors = {
+    C14: "#ec5458",
+    E6: "#38a9c1",
+    E7: "#ffb725",
+    F3: "#fa7356",
+    E12: "#85bd55",
+    E14: "#4d9dde",
+    E19: "#f96853",
+    E20: "#2cc5b6",
+  };
+  const towels = items
+    .filter((p) => colors[p.id])
+    .map((p) => [
+      p.x * 2200,
+      p.y * 1000 + p.h * 0.3,
+      p.w * 1.25,
+      p.h * 0.48,
+      p.flip ? 10 : -10,
+      colors[p.id],
+    ])
     .map(
       ([
         x,
@@ -33,6 +44,7 @@ function beachGround(items) {
           "F17",
           "F18",
           "F19",
+          "I18",
           "F20",
           "C4",
           "D6",
@@ -46,7 +58,7 @@ function beachGround(items) {
     )
     .join("");
   return `<svg class="ground" viewBox="0 0 2200 1000" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M751 474L1289 410 1388 541 794 592Z" fill="#ffdc8838" stroke="#fff9e0" stroke-width="6"/>
+    <path transform="translate(${net.x * 2200} ${net.y * 1000}) scale(${net.flip ? -1 : 1} 1)" d="M-314 -47L224 -111 323 20 -271 71Z" fill="#ffdc8838" stroke="#fff9e0" stroke-width="6"/>
     ${towels}<g fill="#974825" fill-opacity=".23">${shadows}</g></svg>`;
 }
 
@@ -73,6 +85,11 @@ function counter({ x, y, h, id }) {
  </g>`;
 }
 function terminalGround(items) {
+  const pos = (id) => items.find((p) => p.id === id);
+  const panel = pos("H10");
+  const clock = pos("H11");
+  const signX = (id, width) =>
+    Math.max(10, Math.min(2190 - width, pos(id).x * 2200 - width / 2));
   // The suspended clock and departures board sit above the floor.
   const shadows = items
     .filter((p) => !["H10", "H11"].includes(p.id))
@@ -82,9 +99,10 @@ function terminalGround(items) {
     )
     .join("");
   return `<svg class="ground" viewBox="0 0 2200 1000" preserveAspectRatio="none" aria-hidden="true">
-  <path d="M932 28V94 M1021 28V94" stroke="#23233a" stroke-width="4"/>
-  ${sign(449, 74, "Security", true)}
-  ${sign(1458, 79, "B25", false)}
+  <path transform="translate(${panel.x * 2200} 0)" d="M-43 28V${panel.y * 1000 - 23} M43 28V${panel.y * 1000 - 23}" stroke="#23233a" stroke-width="4"/>
+  <path d="M${clock.x * 2200} 28V${clock.y * 1000}" stroke="#23233a" stroke-width="5"/>
+  ${sign(signX("H1", 230), 74, "Security", true)}
+  ${sign(signX("H4", 174), 79, "B25", false)}
   <g fill="#244069" fill-opacity=".22">${shadows}</g>
   ${items
     .filter((p) => ["B8", "B10", "B13", "B14", "E6"].includes(p.id))
@@ -104,8 +122,8 @@ export function scenePieces({
     (theme === "Airport" ? terminalGround(items) : beachGround(items)) +
     items
       .map(
-        ({ id, x, y, w, h, ax, ay }) =>
-          `<div data-art="${id}" class="piece ${id === target ? "answer" : ""}" style="left:${x * 100}%;top:${y * 100}%;width:${w / 22}%;height:${h / 10}%;background-size:${(aw * 50) / w}% ${(ah * 50) / h}%;background-position:${(ax * 100) / (aw - w * 2)}% ${(ay * 100) / (ah - h * 2)}%"></div>`,
+        ({ id, x, y, w, h, ax, ay, flip }) =>
+          `<div data-art="${id}" class="piece ${flip ? "mirrored " : ""}${id === target ? "answer" : ""}" style="left:${x * 100}%;top:${y * 100}%;width:${w / 22}%;height:${h / 10}%;background-size:${(aw * 50) / w}% ${(ah * 50) / h}%;background-position:${(ax * 100) / (aw - w * 2)}% ${(ay * 100) / (ah - h * 2)}%"></div>`,
       )
       .join("")
   );

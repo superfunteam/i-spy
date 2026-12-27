@@ -41,19 +41,25 @@ The two ElevenLabs instrumental tracks alternate during play. A Web Audio speed 
 
 ## Beach · The Great Sausage Escape
 
-The beach is the second-to-last round. Each phone shows a large copy of the target on the touchpad throughout the hunt. The beach stays still, even with animated emoji enabled. Chill chooses larger clues, Classic draws from all 152 pieces and Chaos picks smaller ones.
+The beach is the second-to-last round. Each phone shows a large copy of the target on the touchpad throughout the hunt. Each round places 152 pieces from a pool of 176. The jetty can move to the other side of the shore. Boats, surfers and swimmers stay in the water.
 
-The cookout starts on the left where D12 steals a sausage. Follow the loose leash past the volleyball court to the spilled lemonade and the band. Offshore, a regatta and a dog on a surfboard compete for attention.
+The cookout starts when D12 steals a sausage. Follow the loose leash past the volleyball court to the spilled lemonade and the band. Offshore, a regatta and a dog on a surfboard compete for attention.
 
 ## Airport · Last Call for Ham
 
-The match ends at the holiday terminal. The family in matching striped pajamas has lost its dinner at security. Track the empty suitcase, the emotional support pig and the skateboarding ham through the crowd. All 172 airport pieces can be clues in Classic. As with Beach, Chill draws larger clues and Chaos focuses on small details. The picture stays still and every phone keeps the same cutout on its pad during the hunt.
+The match ends at the holiday terminal. The family in matching striped pajamas has lost its dinner at security. Track the empty suitcase, the emotional support pig and the skateboarding ham through the crowd. Each round places 172 pieces from a pool of 196. Security, boarding and the coffee kiosk move around the concourse.
+
+## How the scenes shuffle
+
+The server builds one layout per illustrated round. Story groups stay together, including the barbecue chase, the volleyball game and the runaway ham. Other slots draw without replacement. The layout mixes dense crowds with clearings and mirrors individual pieces and groups. The board stays still during play and survives a reconnect. Each phone gets the selected target and its orientation.
+
+Chill chooses larger clues, Classic draws from the visible cast and Chaos favors small details. The server checks visibility from front to back, retries crowded layouts and excludes clues estimated below 92% visible. Hits use the same mirrored outline as the clue.
 
 ## Editing illustrated scenes
 
-Edit the [airport plan](src/airport/plan.txt) or [beach plan](src/beach/plan.txt) to move a piece. Each row gives its center and maximum dimensions in a 2200 × 1000 world. Letters follow the sheet order, with numbers starting at 1 within each group. Keep the order stable to preserve IDs. Replace individual transparent WebPs in the corresponding public folder or import a full sheet with `node scripts/split-scene.js airport chase /path/to/chase.png` or `node scripts/split-scene.js beach party /path/to/party.png`.
+The [airport plan](src/airport/plan.txt) and [beach plan](src/beach/plan.txt) list the cast. The first two columns are original storyboard coordinates or dashes for new art. The next two specify maximum dimensions in a 2200 × 1000 world. Change group locations and placement rules in [scene-layout.js](src/scene-layout.js). Letters follow the sheet order, with numbers starting at 1 within each group. Keep the order stable to preserve IDs. Replace individual transparent WebPs in the corresponding public folder or import a full sheet with `node scripts/split-scene.js airport chase /path/to/chase.png` or `node scripts/split-scene.js beach party /path/to/party.png`.
 
-Run `node scripts/map-scene.js airport` or `node scripts/map-scene.js beach` to rebuild the TV texture, layout and hit masks. The compiler checks the visible area after layering, then writes the masks used for scoring. Commit all three generated files with any art changes. Phones use the original individual cutouts.
+Run `node scripts/map-scene.js airport` or `node scripts/map-scene.js beach` to rebuild the TV texture, sprite bounds and full silhouette masks. Commit all three generated files with any art changes. Phones use the original individual cutouts.
 
 ## Netlify deployment
 

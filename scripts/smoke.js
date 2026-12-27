@@ -82,7 +82,29 @@ try {
       { beach: 152, airport: 172 }[scene] ?? 378,
     );
     if (scene) {
-      const id = await host.locator(".answer").getAttribute("data-art");
+      const answer = host.locator(".answer");
+      const id = await answer.getAttribute("data-art");
+      const mirrored = await answer.evaluate((el) =>
+        getComputedStyle(el).transform.startsWith("matrix(-1,"),
+      );
+      const layout = () =>
+        host
+          .locator(".piece")
+          .evaluateAll((els) =>
+            els.map((el) => [
+              el.dataset.art,
+              el.style.left,
+              el.style.top,
+              el.classList.contains("mirrored"),
+            ]),
+          );
+      const snapshot = await layout();
+      assert.ok(snapshot.some((p) => p[3]) && snapshot.some((p) => !p[3]));
+      if (scene === "beach") {
+        await second.reload();
+        await second.waitForSelector("#pad .clue");
+        assert.deepEqual(await layout(), snapshot);
+      }
       await host.locator(".field").evaluate(async (field) => {
         const style = getComputedStyle(field);
         for (const prop of ["--plate", "--cast"]) {
@@ -95,11 +117,20 @@ try {
         await page.waitForSelector("#pad .clue");
         await page.locator("#pad .clue").evaluate((img) => img.decode());
         assert.equal(
+          await page
+            .locator("#pad .clue")
+            .evaluate((el) =>
+              getComputedStyle(el).transform.startsWith("matrix(-1,"),
+            ),
+          mirrored,
+        );
+        assert.equal(
           await page.locator("#pad .clue").getAttribute("src"),
           "/" + scene + "/" + id + ".webp",
         );
       }
       if (root) {
+        await screenshot(phone, scene + "-phone");
         await host.locator(".field").screenshot({
           path: root + "/" + scene + "-field.png",
           style: ".markers{visibility:hidden}",

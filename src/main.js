@@ -26,7 +26,7 @@ const logo =
 const illustration = () => illustrations[state.theme];
 const target = () =>
   illustration()
-    ? `<img class="target clue" draggable="false" alt="${illustration().prompt}" src="/${illustration().folder}/${state.target}.webp">`
+    ? `<img class="target clue${state.flip ? " mirrored" : ""}" draggable="false" alt="${illustration().prompt}" src="/${illustration().folder}/${state.target}.webp">`
     : `<img class="target" alt="Find this emoji" src="/emoji/${state.target}.webp">`;
 const countdown = () =>
   `<div class="countdown"><h2>Round ${state.round}${illustration()?.title ? " · " + illustration().title : ""}</h2>${target()}<h1>${illustration()?.prompt || "Find this emoji!"}</h1><strong id="count"></strong></div>`;
@@ -325,7 +325,7 @@ function hostGame() {
     screen(
       "game",
       `${hud()}<div class="bar"><div id="progress"></div></div>
-      <div class="field${art ? " illustrated" : ""}" data-board="${key}" style="${size}">${pieces(state.board, config.animate)}<div class="markers"></div></div>
+      <div class="field${art ? " illustrated" : ""}${state.board.mirror ? " reversePlate" : ""}" data-board="${key}" style="${size}">${pieces(state.board, config.animate)}<div class="markers"></div></div>
       <div class="strip"></div>`,
     );
     field = $(".field");

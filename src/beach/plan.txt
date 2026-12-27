@@ -1,5 +1,5 @@
 # My Spies • The Great Sausage Escape
-# Coordinates are centers on a 2200 by 1000 stage. Then maximum width and height.
+# Original storyboard centers (or - -), maximum width and height. Scene layouts are randomized.
 # Each group is one art sheet in reading order. Lines after | are art directions.
 [sea 5 4]
 75 87 91 111 | Bearded fisherman in yellow rain hat sitting holding a fishing rod pointing right
@@ -161,3 +161,28 @@
 1512 866 59 56 | Toy sand dump truck
 1043 611 43 44 | Water bottle
 142 363 51 43 | Small toy shovel
+[extras 6 4]
+- - 134 95 | Smiling woman in red vest paddling a green canoe
+- - 121 97 | Man in yellow helmet riding a blue water scooter
+- - 133 96 | Lifeguard on an orange inflatable rescue boat
+- - 112 91 | Woman in green cap reclining on pink watermelon ring float
+- - 96 92 | Man in goggles wearing a yellow duck float
+- - 107 92 | Cheerful otter on red surfboard
+- - 103 123 | Man in straw hat holding an enormous purple kite
+- - 86 101 | Girl in orange sundress carrying a pinwheel
+- - 96 116 | Mother in pink sundress with a baby carrier
+- - 96 107 | Lanky man in green T shirt jogging with a flying disc
+- - 113 109 | Woman in teal shorts doing a cartwheel
+- - 95 104 | Girl in a blue sunhat carrying a giant red lobster toy
+- - 103 117 | Boy in yellow shirt holding a stack of colorful inner tubes
+- - 92 120 | Happy old man in stripes munching corn on the cob
+- - 93 118 | Woman in tropical jumpsuit with a vintage movie camera
+- - 107 127 | Young man in bright roller skates carrying a tall milkshake
+- - 76 69 | Plump little pug wearing a hot dog outfit
+- - 78 61 | Seagull in flight with a stolen slice of pizza
+- - 52 45 | Golden conch shell
+- - 67 45 | Star shaped yellow sunglasses
+- - 63 55 | Green and purple squirt gun
+- - 63 59 | Red and cream portable radio
+- - 45 62 | Bright striped popsicle on a stick
+- - 64 58 | Pair of red beach paddles with yellow ball
