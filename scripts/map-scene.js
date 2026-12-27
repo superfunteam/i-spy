@@ -2,7 +2,11 @@
 // Run after changing a placement or replacing a transparent cutout.
 import sharp from "sharp";
 import { readFileSync, writeFileSync } from "node:fs";
-const root = "public/beach/",
+const name = process.argv[2];
+if (!["airport", "beach"].includes(name))
+  throw Error("Usage: node scripts/map-scene.js airport|beach");
+const dir = "src/" + name + "/";
+const root = "public/" + name + "/",
   W = 2200,
   H = 1000,
   atlasWidth = 3072;
@@ -11,7 +15,7 @@ const art = [],
   masks = {};
 let sheet = 64,
   n = 0;
-for (const line of readFileSync("src/beach/plan.txt", "utf8").split("\n")) {
+for (const line of readFileSync(dir + "plan.txt", "utf8").split("\n")) {
   if (line.startsWith("[")) {
     sheet++;
     n = 0;
@@ -49,6 +53,7 @@ for (const [i, p] of art.entries()) {
     }
   p.total = total;
 }
+const hidden = [];
 for (const [i, p] of art.entries()) {
   let visible = 0;
   const rows = Array(16).fill(0);
@@ -62,10 +67,11 @@ for (const [i, p] of art.entries()) {
       rows[Math.floor((y * 16) / p.h)] |= 1 << Math.floor((x * 16) / p.w);
     }
   masks[p.id] = rows;
-  if (visible / p.total < 0.82) throw Error("Too much hidden: " + p.id);
+  if (!p.total || visible / p.total < 0.82) hidden.push(p.id);
   if (visible / p.total < 0.93)
     console.log(p.id, Math.round((100 * visible) / p.total) + "%");
 }
+if (hidden.length) throw Error("Too much hidden: " + hidden.join(", "));
 let ax = 4,
   ay = 4,
   line = 0;
@@ -113,7 +119,7 @@ const items = art.map(({ id, x, y, w, h, ax, ay }) => ({
   ay,
 }));
 writeFileSync(
-  "src/beach/scene.json",
+  dir + "scene.json",
   JSON.stringify({ atlasWidth, atlasHeight, items }, null, 2) + "\n",
 );
-writeFileSync("src/beach/masks.json", JSON.stringify(masks) + "\n");
+writeFileSync(dir + "masks.json", JSON.stringify(masks) + "\n");

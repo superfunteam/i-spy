@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { once } from "node:events";
 import { existsSync } from "node:fs";
 import { io } from "socket.io-client";
-import { Room, boardFor, settings, beachHit } from "../src/game.js";
+import { Room, boardFor, settings, sceneHit } from "../src/game.js";
 import { makeServer } from "../src/server.js";
 import { defaults, themes, options } from "../src/themes.js";
 import animated from "../src/animated.json" with { type: "json" };
@@ -26,9 +26,8 @@ test("every board has one visible target and no repeat targets across a match", 
         const board = boardFor({ ...defaults, theme, density }, round, used);
         assert.equal(
           board.items.length,
-          board.theme === "Beach"
-            ? 152
-            : { Chill: 200, Classic: 378, Chaos: 630 }[density],
+          { Beach: 152, Airport: 172 }[board.theme] ??
+            { Chill: 200, Classic: 378, Chaos: 630 }[density],
         );
         assert.equal(
           board.items.filter((p) => p.id === board.target).length,
@@ -42,19 +41,36 @@ test("every board has one visible target and no repeat targets across a match", 
       }
     }
 });
-test("Beach cutouts match the map, every center scores, and distant shots miss", () => {
-  const beach = boardFor({ ...defaults, theme: "Shuffle" }, 5);
-  assert.equal(beach.theme, "Beach");
-  assert.equal(new Set(beach.items.map((p) => p.id)).size, 152);
-  for (const p of beach.items) {
-    assert.ok(existsSync("public/beach/" + p.id + ".webp"));
-    assert.ok(beachHit(p, p));
-    assert.ok(!beachHit(p, { x: p.x + 0.12, y: p.y }));
-    assert.ok(!beachHit(p, { x: p.x, y: p.y + 0.15 }));
-  }
-  const dog = beach.items.find((p) => p.id === "D12");
-  assert.ok(beachHit(dog, { x: dog.x + 0.023, y: dog.y }));
-});
+for (const [name, round, count] of [
+  ["Beach", 5, 152],
+  ["Airport", 6, 172],
+]) {
+  test(
+    name +
+      " cutouts match the map, every center scores, and distant shots miss",
+    () => {
+      const board = boardFor({ ...defaults, theme: "Shuffle" }, round);
+      assert.equal(board.theme, name);
+      assert.equal(new Set(board.items.map((p) => p.id)).size, count);
+      for (const p of board.items) {
+        assert.ok(
+          existsSync("public/" + name.toLowerCase() + "/" + p.id + ".webp"),
+        );
+        assert.ok(
+          p.ax + 2 * p.w <= board.atlasWidth &&
+            p.ay + 2 * p.h <= board.atlasHeight,
+        );
+        assert.ok(sceneHit(name, p, p));
+        assert.ok(!sceneHit(name, p, { x: p.x + 0.12, y: p.y }));
+        assert.ok(!sceneHit(name, p, { x: p.x, y: p.y + 0.2 }));
+      }
+      const clue = board.items.find(
+        (p) => p.id === (name === "Beach" ? "D12" : "D8"),
+      );
+      assert.ok(sceneHit(name, clue, { x: clue.x + 0.018, y: clue.y }));
+    },
+  );
+}
 test("misses lock shooting, stale guesses cannot win, and the first correct guess ends the round", () => {
   const room = new Room(
     "999",

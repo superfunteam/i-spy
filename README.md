@@ -25,7 +25,7 @@ npm start
 
 ## Configure a match
 
-Use the gear on the title screen or in the lobby. Choose 3, 5 or 10 rounds, 15, 30 or 60 seconds each, and Faces, Animals, Food, Stuff, Beach or Shuffle. Shuffle cycles through those five scenes. Chill has 200 emoji, Classic has 378 and Chaos has 630. Toggle animated emoji, music and sound effects independently. Motion starts off if your browser requests reduced motion. In animated mode, a maximum of 36 pieces move at once, with up to three copies of each clip. The asset builder checks that the subject remains visible throughout each loop.
+Use the gear on the title screen or in the lobby. Choose 3, 5 or 10 rounds, 15, 30 or 60 seconds each, and Faces, Animals, Food, Stuff, Beach, Airport or Shuffle. Shuffle cycles through those six scenes. Airport appears in round six of a 10-round Shuffle match. Chill has 200 emoji, Classic has 378 and Chaos has 630. Toggle animated emoji, music and sound effects independently. Motion starts off if your browser requests reduced motion. In animated mode, a maximum of 36 pieces move at once, with up to three copies of each clip. The asset builder checks that the subject remains visible throughout each loop.
 
 The two ElevenLabs instrumental tracks alternate during play. A Web Audio speed curve follows the timer from 0.82× to 1.38×. The lobby has its own loop. After a host refresh, browsers may require a tap to enable audio.
 
@@ -35,9 +35,15 @@ Tap **Beach** in the TV lobby to play the illustrated beach for every round. Tap
 
 The cookout starts on the left where D12 steals a sausage. Follow the loose leash past the volleyball court to the spilled lemonade and the band. Offshore, a regatta and a dog on a surfboard compete for attention.
 
-Edit [plan.txt](src/beach/plan.txt) to move a piece. Each row gives its center and bounding box in a 2200 × 1000 world. Letters A–H follow the sheet order, with numbers starting at 1 within each group. Keep the order stable to preserve IDs. Replace individual transparent WebPs in public/beach or import a full sheet with `node scripts/split-beach.js party /path/to/party.png`.
+## Airport · Last Call for Ham
 
-Run `node scripts/map-beach.js` to rebuild the TV texture, layout and hit masks. The compiler checks the visible area after layering, then writes the masks used for scoring. Commit all three generated files with any art changes. Phones use the original individual cutouts.
+Choose **Airport** in the lobby to play only the holiday terminal. The family in matching striped pajamas has lost its dinner at security. Track the empty suitcase, the emotional support pig and the skateboarding ham through the crowd. All 172 airport pieces can be clues in Classic. As with Beach, Chill draws larger clues and Chaos focuses on small details. The picture stays still and every phone keeps the same cutout on its pad during the hunt.
+
+## Editing illustrated scenes
+
+Edit the [airport plan](src/airport/plan.txt) or [beach plan](src/beach/plan.txt) to move a piece. Each row gives its center and maximum dimensions in a 2200 × 1000 world. Letters follow the sheet order, with numbers starting at 1 within each group. Keep the order stable to preserve IDs. Replace individual transparent WebPs in the corresponding public folder or import a full sheet with `node scripts/split-scene.js airport chase /path/to/chase.png` or `node scripts/split-scene.js beach party /path/to/party.png`.
+
+Run `node scripts/map-scene.js airport` or `node scripts/map-scene.js beach` to rebuild the TV texture, layout and hit masks. The compiler checks the visible area after layering, then writes the masks used for scoring. Commit all three generated files with any art changes. Phones use the original individual cutouts.
 
 ## Netlify deployment
 
@@ -51,7 +57,7 @@ Rooms and scores live in memory on that single instance. A redeploy or server re
 
 - `npm test` runs board, asset, scoring, seat and multiplayer tests.
 - `npm run smoke` runs a three-round browser test against a running server with Chrome installed. It uses one TV browser, one emulated touch phone and seven Socket.IO players. Override the origin with GAME_URL for a different local port.
-- `npm run smoke -- --beach` plays the illustrated scene and compares two touch controllers with the TV.
+- `npm run smoke -- --airport` or `npm run smoke -- --beach` plays the chosen scene and compares two touch controllers with the TV.
 - `node scripts/recovery.js` tests a laptop and one controller through two full rounds. It interrupts each connection during Animals and checks automatic recovery. Set GAME_URL to the running site.
 - For a local Netlify check, run `npm run build`, then `npx netlify-cli@27.33.0 dev --offline --no-open --framework '#static' --dir dist --port 8896`. In another terminal run `GAME_URL=http://localhost:8896 npm run smoke`.
 

@@ -1,4 +1,5 @@
-import { beachPieces } from "./beach/render.js";
+import { scenePieces } from "./illustrations.js";
+import { illustrations } from "./themes.js";
 import animated from "./animated.json" with { type: "json" };
 
 // Keep the clip count bounded even in Chaos. Identical WebPs play in sync,
@@ -25,7 +26,7 @@ export function motionSlots(items, enabled) {
 }
 
 export function pieces(board, enabled) {
-  if (board.theme === "Beach") return beachPieces(board);
+  if (illustrations[board.theme]) return scenePieces(board);
   const motion = motionSlots(board.items, enabled);
   return board.items
     .map((p, index) => {

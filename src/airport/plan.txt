@@ -1,0 +1,184 @@
+# My Spies • Last Call for Ham
+# The family's open case at security leads to a pig, a runaway ham, then the gate.
+# Centers and maximum dimensions on a 2200 by 1000 stage. Keep sheet order for stable IDs.
+[windows 5 4]
+44 286 74 93 | Air marshaller in orange safety vest waving two orange wands overhead
+173 283 94 88 | Man pushing yellow floor cleaning machine
+245 312 66 94 | Pilot with captain hat and black rolling case
+398 271 73 87 | Female pilot in navy uniform with golden wings
+494 278 83 90 | Gray-haired plane spotter in yellow with binoculars
+566 265 71 77 | Kid with red model airplane
+690 289 75 95 | Tall woman waving out window wearing red pea coat
+805 277 77 87 | Businessman photographing aircraft on phone
+889 272 80 84 | Man in aqua ski suit toting snowboard
+1015 279 68 86 | Woman in a purple tracksuit with hot cocoa
+1161 253 76 88 | Mechanic with red toolbox and silver wrench
+1261 283 79 88 | Young traveler taking a selfie in pink earmuffs
+1382 279 78 100 | Man in pink shirt checking wristwatch
+1474 271 75 97 | Flight attendant in a red uniform with red luggage
+1576 281 85 92 | Boy in pilot costume spreading arms like airplane
+1676 270 76 87 | Woman in teal suit talking into walkie talkie
+1793 278 81 91 | Older man in tan winter coat carrying a violin case
+1898 278 84 96 | Tall woman in a white parka holding a stuffed penguin
+1996 270 87 90 | Traveler in headphones pulling a large orange case
+2128 291 69 94 | Airport cleaner in blue pushing a mop
+[security 5 4]
+43 384 74 107 | Woman taking off a green coat
+134 380 90 104 | Bald gentleman in blue striped socks holding shoes
+269 403 85 105 | Female security officer with blue uniform directing line to right
+463 380 76 107 | Tall tourist in yellow T shirt with arms raised for screening
+546 385 88 115 | Stern mustached airport officer scanning with short black handheld wand
+812 376 91 111 | Airport officer in blue uniform with white gloves inspecting teddy bear
+58 499 89 99 | Teen boy with headphones opening giant backpack
+149 471 76 97 | Lady with floral dress fumbling for passport
+305 508 105 98 | Young man kneeling down to tie a green sneaker
+388 479 82 108 | Officer checking documents at the counter
+487 515 98 111 | Woman in pink hoodie balancing laptop and gray tray
+594 518 100 105 | Bald man in bright tropical shirt shocked and patting empty pockets
+725 477 74 90 | Officer laughing with a pair of novelty reindeer antlers
+847 457 83 94 | Bearded airport worker on the radio
+66 603 87 111 | Backpacker with a folded map
+183 588 94 108 | Woman with bob haircut fishing in overstuffed purse
+282 614 87 117 | Male airport guard holding donut and coffee
+414 596 84 112 | Elegant elderly woman in fur hat holding pink hatbox
+513 605 97 110 | Man with sweater pulled halfway off over head
+607 599 88 106 | Blond girl in purple coat laughing and pointing right
+[reunion 5 4]
+939 411 86 95 | Photographer taking a picture of a miniature Christmas tree
+1240 378 93 114 | Woman pointing up in a red coat
+1343 385 83 116 | Lanky redheaded man holding a bunch of roses
+1464 378 129 117 | Two adult women in yellow and teal coats hugging each other
+1613 361 97 105 | Boy in yellow winter coat holding green balloon
+1747 390 88 115 | Woman in aqua airline uniform using a small microphone
+1948 398 83 106 | Man in green cardigan looking at boarding pass
+2054 355 92 116 | Woman in a peach coat carrying a baby in a sling
+2144 384 82 112 | Man with big red hiking pack checking his phone
+966 503 79 83 | Little girl in green elf costume taking picture
+1203 490 94 118 | Elderly woman in a blue coat knitting a red scarf
+1324 486 91 109 | Granddad in yellow parka reaching out with wide arms
+1436 495 92 96 | Girl in pink running left carrying a plush bunny
+1550 488 83 108 | Thin woman playing a silver flute
+1648 473 95 109 | Man in blue coat playing a trumpet
+1758 485 81 104 | Singer in red scarf singing from green carol book
+1858 487 90 112 | Man in a blue sweater playing tuba
+1999 467 100 110 | Flight attendant in green guiding travelers left
+2141 517 97 125 | Drummer carrying a giant red bass drum
+1070 534 85 95 | Little boy in paper crown unwrapping a parcel
+[chase 5 4]
+700 615 108 118 | Grandma in red and white striped pajamas with empty silver platter looking shocked
+824 620 112 123 | Dad in red and white striped pajamas and slippers running right arms outstretched
+928 608 99 118 | Mom in red and white striped pajamas sprinting right holding fork
+1049 657 103 100 | Little girl in red and white striped pajamas chasing to the right
+1156 611 94 100 | Little boy in red and white striped pajamas reaching for a dropped mitten
+1286 620 113 118 | Woman in orange coat running with an empty leash
+1403 606 107 106 | Cute pink emotional support pig with turquoise vest and one gold bell racing to the right
+1532 617 125 112 | Holiday ham with holly and a red bow riding a blue skateboard
+1663 614 107 125 | Chef with tall white hat and tongs
+1789 604 99 122 | Woman leaning back in shock spilling coffee
+1899 610 98 113 | Sweaty man in violet shirt tripping over his briefcase
+2000 628 88 100 | Traveler juggling a stack of presents
+2141 632 88 112 | Airport police officer blowing a whistle facing left
+61 733 109 115 | Surfer in floral shirt hauling a striped surfboard
+173 706 87 114 | Slim young man in green hoodie jumping over luggage
+266 731 103 113 | Traveler in a wheelchair with a Santa hat
+414 740 98 114 | Businesswoman in yellow suit tapping a tablet
+508 737 98 121 | Petite man carrying giant candy cane taller than himself
+653 756 136 137 | Father carrying sleepy little girl on his shoulders
+806 749 117 123 | Dad pushing a pink stroller
+[lounge 5 4]
+961 745 123 119 | Woman in pink tracksuit sitting cross legged on floor with laptop
+1050 759 95 105 | Small child in yellow pajamas flying a paper airplane
+1181 738 91 115 | Woman in blue tracksuit doing a yoga tree pose
+1303 753 132 109 | Bearded man in beige sleeping bag asleep on the floor
+1402 735 86 112 | Busy waitress in green apron balancing tray of coffees
+1642 718 87 104 | Redheaded barista pouring milk at the coffee counter
+1768 753 96 116 | Hipster man in yellow beanie eating oversized pretzel
+1889 746 115 130 | Elegant older lady sipping tea seated on purple suitcase
+1995 757 91 112 | Hungry traveler in a parka biting a giant sandwich
+2138 759 97 116 | Woman in white puffer jacket carrying stack of pizza boxes
+160 871 93 120 | Teen in purple ski outfit carrying pair of red skis
+393 896 133 148 | Muscular traveler wrestling green duffel bag
+532 889 110 130 | Woman in teal coat pushing luggage trolley piled with gifts
+678 887 124 153 | Young man in giant Christmas tree sweater pulling white case
+840 906 111 123 | Bearded man in a Santa suit checking a flip phone
+964 922 104 137 | Woman roller skating with a sack of presents
+1120 915 110 152 | Teen with giant striped neck pillow dragging yellow suitcase
+1260 920 119 137 | Child in green dinosaur pajamas dragging a fuzzy blanket
+1385 906 112 140 | Tall traveler in pink cowboy hat and fringed green jacket carrying guitar
+1528 927 134 125 | Photographer taking a portrait of a golden dog with red bandana
+[standby 5 4]
+1691 909 123 127 | Woman in violet coat walking a white poodle
+1813 895 111 149 | Laughing man in festive red sweater carrying enormous pineapple topped baked ham on plate
+1939 922 132 130 | Woman in bright blue sweater sitting on overstuffed pink case trying to close it
+2093 897 121 147 | Traveler in yellow pajamas and eye mask shuffling with pillow
+58 910 105 144 | Tall flight captain with bald head and gold epaulets saluting
+272 921 112 133 | Woman in purple coat carrying wrapped long skis
+313 270 62 72 | Small boy with spiky hair holding toy robot
+87 434 62 63 | Little girl in pink mittens and blue knit hat
+736 310 63 72 | Little boy with curly hair wearing big black headphones
+183 349 45 50 | Toddler in blue pajamas hugging a star
+544 451 62 74 | Small girl in yellow with backpack
+652 561 58 70 | Tiny boy dressed as Christmas elf staring in awe
+1148 502 52 67 | Little girl in red dress with a gold star wand
+1400 436 55 60 | Baby in footie pajamas crawling left
+1533 337 59 65 | Boy with glasses playing handheld game
+2076 295 65 72 | Girl in white earmuffs running with arms open
+319 680 68 76 | Little boy bundled in yellow coat carrying toy train
+870 673 62 71 | Crawling baby with red pacifier
+1136 820 69 78 | Girl in pink pajamas holding a cookie
+1706 826 80 83 | Small child in brown reindeer onesie waving
+[companions 5 4]
+1569 849 68 64 | Fancy white poodle with purple bow sitting and posing
+607 326 71 61 | German shepherd in navy service vest sniffing ground
+1739 307 61 58 | Orange tabby cat in blue travel crate
+111 777 62 66 | Sleepy koala with yellow neck pillow
+2059 681 81 67 | Brown dachshund wearing red Christmas sweater
+1207 838 74 74 | Small shaggy emotional support llama with striped blanket
+453 830 68 68 | French bulldog in aviator goggles and red scarf
+1592 536 68 61 | Parrot playing tiny cymbals
+780 838 79 80 | White goose in lime support vest with red bow
+1316 677 69 61 | Bunny with red bow in a wicker basket
+1996 868 69 63 | Ferret peeking out of polka dot handbag
+44 825 58 66 | Tortoise wearing a purple backpack
+909 841 66 77 | Brown teddy bear wearing a red Santa hat
+1190 321 52 47 | Tiny fluffy white dog in Santa outfit
+2162 443 57 59 | Hamster with sunglasses in a transparent ball
+1035 818 63 54 | Green hard shell suitcase covered in multicolored travel stickers
+568 680 72 69 | Red roller suitcase with white luggage tag
+1452 826 63 54 | Brown leather weekend bag with buckles
+1951 541 64 59 | Purple roller suitcase with rainbow strap
+795 535 47 45 | Open mint green suitcase with empty red checkered cloth inside
+[terminal 4 3]
+361 384 118 158 | Airport walk through metal detector arch blue and silver with red and green indicator lights
+680 394 161 127 | Blue luggage scanner with conveyor belt and stack of trays
+1090 339 228 283 | Giant decorated lush Christmas tree with golden star red baubles strings of lights and little wrapped gifts underneath
+1844 375 143 136 | Blue boarding gate podium with computer and upright yellow airplane icon sign
+1514 758 169 141 | Little coffee kiosk with green striped awning coffee pot and giant coffee cup sign
+870 338 93 84 | Three connected blue airport waiting chairs
+285 811 166 91 | Black oval airport baggage carousel with colorful bags
+2069 534 130 65 | Three connected golden yellow airport waiting chairs
+952 281 74 118 | Tall silver airport signpost with two blue arrows and white plane pictogram
+977 138 210 128 | Dark blue airport departures board with tiny rows of golden dashes and plane symbols
+2140 143 103 103 | Airport wall clock with round ivory dial red hands and navy rim
+100 291 53 78 | Mint green self checkin kiosk with touch screen and small ticket
+[belongings 5 4]
+220 544 47 47 | Blue passport with gold globe and white boarding pass
+211 450 42 41 | Clear plastic bag of miniature shampoo bottles
+345 567 56 53 | Pair of green sneakers
+354 404 46 35 | Open silver laptop showing snowflake wallpaper
+975 657 47 43 | Red headphones
+594 437 54 44 | Blue security tray containing a ham sandwich
+1022 493 55 55 | Red wrapped present with wide gold bow
+1234 562 47 49 | Round blue gift box with silver ribbon
+1238 687 49 49 | Pair of scarlet mittens
+1488 553 48 50 | Silver jingle bells with red bow
+1725 675 58 52 | White coffee cup with green lid
+1849 670 67 49 | Pink frosted donut with sprinkles
+2160 838 56 50 | Slice of pepperoni pizza
+735 779 57 56 | Green baby bottle with yellow lid
+609 828 60 57 | Square purple present with green ribbon
+1857 831 52 43 | Soft pretzel
+1303 829 53 55 | Snow globe with Christmas tree on red base
+2042 842 58 48 | U shaped blue travel pillow
+193 792 56 50 | Pink ski goggles
+1289 433 40 41 | Small bouquet of red roses tied with yellow bow

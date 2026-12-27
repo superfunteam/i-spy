@@ -1,7 +1,13 @@
 import { randomInt, randomUUID } from "node:crypto";
-import scene from "./beach/scene.json" with { type: "json" };
-import masks from "./beach/masks.json" with { type: "json" };
+import beach from "./beach/scene.json" with { type: "json" };
+import beachMasks from "./beach/masks.json" with { type: "json" };
+import airport from "./airport/scene.json" with { type: "json" };
+import airportMasks from "./airport/masks.json" with { type: "json" };
 import { themes, defaults, options, spies } from "./themes.js";
+const scenes = {
+  Beach: { ...beach, masks: beachMasks },
+  Airport: { ...airport, masks: airportMasks },
+};
 
 export function settings(raw) {
   return Object.fromEntries(
@@ -26,11 +32,11 @@ const clamp = (n) => Math.max(0, Math.min(1, n));
 
 // Use the visible silhouette, including extended arms and props. Allow a little
 // slack for thumb aiming, and always accept the center of a hollow silhouette.
-export function beachHit({ id, x, y, w, h }, player) {
+export function sceneHit(theme, { id, x, y, w, h }, player) {
   const dx = (player.x - x) * 2200,
     dy = (player.y - y) * 1000;
   if (Math.hypot(dx, dy) <= 19) return true;
-  const rows = masks[id];
+  const rows = scenes[theme].masks[id];
   for (let row = 0; row < 16; row++) {
     const ry = dy - ((row + 0.5) / 16 - 0.5) * h;
     if (Math.abs(ry) > 14) continue;
@@ -50,8 +56,8 @@ export function boardFor(config, round, used = []) {
     config.theme === "Shuffle"
       ? rotation[(round - 1) % rotation.length]
       : config.theme;
-  if (theme === "Beach") {
-    const items = scene.items;
+  if (scenes[theme]) {
+    const { items, atlasWidth, atlasHeight } = scenes[theme];
     // The cast stays together. Difficulty changes the scale of the clues.
     const answer = pick(
       items.filter(({ id, w, h }) => {
@@ -61,7 +67,16 @@ export function boardFor(config, round, used = []) {
         return true;
       }),
     );
-    return { theme, items, cols: 27, rows: 12, answer, target: answer.id };
+    return {
+      theme,
+      items,
+      atlasWidth,
+      atlasHeight,
+      cols: 27,
+      rows: 12,
+      answer,
+      target: answer.id,
+    };
   }
   const pool = themes[theme];
   const target = pick(pool.filter((id) => !used.includes(id)));
@@ -301,7 +316,9 @@ export class Room {
       (player.y - answer.y) * rows,
     );
     if (
-      this.board.theme === "Beach" ? beachHit(answer, player) : distance <= 0.54
+      scenes[this.board.theme]
+        ? sceneHit(this.board.theme, answer, player)
+        : distance <= 0.54
     )
       return this.reveal(player);
     player.locked = Date.now() + 1350;

@@ -1,0 +1,112 @@
+// All scenery lives in the same 2200 × 1000 coordinate system as the cast.
+function beachGround(items) {
+  const towels = [
+    [357, 492, 119, 59, 8, "#ec5458"],
+    [439, 823, 137, 68, -12, "#38a9c1"],
+    [578, 783, 113, 80, 14, "#ffb725"],
+    [761, 957, 155, 57, -6, "#fa7356"],
+    [1168, 819, 112, 67, 12, "#85bd55"],
+    [1424, 827, 135, 71, -10, "#4d9dde"],
+    [2074, 805, 128, 69, 10, "#f96853"],
+    [332, 938, 110, 76, 11, "#2cc5b6"],
+  ]
+    .map(
+      ([
+        x,
+        y,
+        w,
+        h,
+        angle,
+        fill,
+      ]) => `<g transform="translate(${x} ${y}) rotate(${angle}) skewX(-20)">
+    <rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="4" fill="${fill}" stroke="#743022" stroke-width="2"/>
+    <path d="M${10 - w / 2} ${-h / 2}v${h} M${w / 2 - 10} ${-h / 2}v${h}" stroke="ivory" stroke-width="7"/></g>`,
+    )
+    .join("");
+  const shadows = items
+    .filter(
+      (p) =>
+        p.y > 0.29 &&
+        ![
+          "H3",
+          "H17",
+          "F17",
+          "F18",
+          "F19",
+          "F20",
+          "C4",
+          "D6",
+          "D4",
+          "F9",
+        ].includes(p.id),
+    )
+    .map(
+      (p) =>
+        `<ellipse cx="${p.x * 2200 + 6}" cy="${p.y * 1000 + p.h * 0.46}" rx="${p.w * 0.45}" ry="${p.h * 0.077}"/>`,
+    )
+    .join("");
+  return `<svg class="ground" viewBox="0 0 2200 1000" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M751 474L1289 410 1388 541 794 592Z" fill="#ffdc8838" stroke="#fff9e0" stroke-width="6"/>
+    ${towels}<g fill="#974825" fill-opacity=".23">${shadows}</g></svg>`;
+}
+
+// Hanging airport signs and the counters stay fixed to their own row.
+function sign(x, y, label, wide) {
+  const w = wide ? 230 : 174;
+  return `<g transform="translate(${x} ${y})">
+   <path stroke="#1d2334" stroke-width="4" d="M20 2V-65 M${w - 21} 2V-65"/>
+   <rect y="4" width="${w}" height="55" rx="6" fill="#202036" stroke="#182234" stroke-width="3"/>
+   <rect width="${w}" height="53" rx="5" stroke="#182234" stroke-width="3" fill="#ffcc32"/>
+   <path d="M4 4H${w - 4}" stroke="#fff597" stroke-width="4"/>
+   <path d="M16 40L42 14M19 14H42V37" stroke="#17203b" stroke-width="6" fill="none" transform="${wide ? "rotate(180 29 27)" : ""}"/>
+   <text x="56" y="39" font-size="35" font-weight="860" font-family="Allo,Arial,sans-serif" fill="#17203b">${label}</text></g>`;
+}
+function counter({ x, y, h, id }) {
+  return `<g transform="translate(${x * 2200 - 51} ${y * 1000 + h / 2 - 5})" stroke="#182339" stroke-width="2" stroke-linejoin="round">
+   <ellipse cx="54" cy="39" rx="52" ry="6" stroke="none" fill="#383258" opacity=".2"/>
+   <rect x="5" width="93" height="38" fill="#1c4675" rx="3"/>
+   <path fill="${id === "E6" ? "#a1442a" : "#317fc0"}" d="M6 6H90V33H6Z"/>
+   <rect x="1" y="2" width="101" height="6" rx="2" fill="#f2e1b9"/>
+   <path fill="#f8fbff" d="M1 2L9 -5H95L102 2Z"/>
+   <path d="M10 27H86" stroke="#ffcf3b" stroke-width="3"/>
+   <path d="M40 15H57 M40 20H57" stroke="#e7ffff" stroke-width="2"/>
+ </g>`;
+}
+function terminalGround(items) {
+  // The suspended clock and departures board sit above the floor.
+  const shadows = items
+    .filter((p) => !["H10", "H11"].includes(p.id))
+    .map(
+      ({ x, y, w, h }) =>
+        `<ellipse cx="${x * 2200 + 4}" cy="${y * 1000 + h * 0.45}" rx="${w * 0.46}" ry="${h * 0.085}"/>`,
+    )
+    .join("");
+  return `<svg class="ground" viewBox="0 0 2200 1000" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M932 28V94 M1021 28V94" stroke="#23233a" stroke-width="4"/>
+  ${sign(449, 74, "Security", true)}
+  ${sign(1458, 79, "B25", false)}
+  <g fill="#244069" fill-opacity=".22">${shadows}</g>
+  ${items
+    .filter((p) => ["B8", "B10", "B13", "B14", "E6"].includes(p.id))
+    .map(counter)
+    .join("")}</svg>`;
+}
+
+// One texture request for the TV. Phones only fetch the current cutout.
+export function scenePieces({
+  theme,
+  items,
+  target,
+  atlasWidth: aw,
+  atlasHeight: ah,
+}) {
+  return (
+    (theme === "Airport" ? terminalGround(items) : beachGround(items)) +
+    items
+      .map(
+        ({ id, x, y, w, h, ax, ay }) =>
+          `<div data-art="${id}" class="piece ${id === target ? "answer" : ""}" style="left:${x * 100}%;top:${y * 100}%;width:${w / 22}%;height:${h / 10}%;background-size:${(aw * 50) / w}% ${(ah * 50) / h}%;background-position:${(ax * 100) / (aw - w * 2)}% ${(ay * 100) / (ah - h * 2)}%"></div>`,
+      )
+      .join("")
+  );
+}

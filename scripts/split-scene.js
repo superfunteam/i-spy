@@ -1,10 +1,12 @@
 // Import a transparent character sheet. Identify connected ink regions before
 // splitting so outstretched hands and surfboards can cross a cell boundary.
-// Example: node scripts/split-beach.js party /path/to/party.png
+// Example: node scripts/split-scene.js beach party /path/to/party.png
 import sharp from "sharp";
 import { readFileSync } from "node:fs";
-const [, , name, file] = process.argv;
-const plan = readFileSync("src/beach/plan.txt", "utf8");
+const [, , scene, name, file] = process.argv;
+if (!["airport", "beach"].includes(scene))
+  throw Error("Usage: node scripts/split-scene.js airport|beach sheet file");
+const plan = readFileSync("src/" + scene + "/plan.txt", "utf8");
 const sections = [...plan.matchAll(/\[(\w+) (\d+) (\d+)\]/g)];
 const idx = sections.findIndex((m) => m[1] === name);
 if (idx < 0) throw Error("Unknown sheet");
@@ -100,5 +102,5 @@ for (const [i, { l, t, r, b }] of buckets.entries()) {
     }
   await sharp(pixels, { raw: { width, height, channels: 4 } })
     .webp({ quality: 94, alphaQuality: 95 })
-    .toFile("public/beach/" + key + ".webp");
+    .toFile("public/" + scene + "/" + key + ".webp");
 }
