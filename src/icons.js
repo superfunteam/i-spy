@@ -19,7 +19,15 @@ import check from "heroicons/24/solid/check-circle.svg?raw";
 import smile from "heroicons/24/outline/face-smile.svg?raw";
 import search from "heroicons/24/outline/magnifying-glass.svg?raw";
 const shuffle = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h2c5 0 9 12 14 12h2m-3-3 3 3-3 3M3 18h2c2 0 3-1 5-3.4M14 9.4C16 7 17 6 19 6h2m-3-3 3 3-3 3"/></svg>`;
+import folder from "heroicons/24/solid/folder-open.svg?raw";
+import fingerprint from "heroicons/24/outline/finger-print.svg?raw";
+import verified from "heroicons/24/solid/check-badge.svg?raw";
+import down from "heroicons/24/solid/chevron-down.svg?raw";
 const glyphs = {
+  folder,
+  fingerprint,
+  verified,
+  down,
   smile,
   search,
   shuffle,

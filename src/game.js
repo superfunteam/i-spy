@@ -13,6 +13,8 @@ import {
   options,
   spies,
   roundTheme,
+  readyMs,
+  openingMs,
   waldoThemes,
 } from "./themes.js";
 const scenes = {
@@ -135,7 +137,7 @@ export class Room {
     host,
     config,
     close,
-    timing = { ready: 3200, reveal: 4600 },
+    timing = { ready: readyMs, opening: openingMs, reveal: 4600 },
   ) {
     this.code = code;
     this.host = { id: "host", token: randomUUID(), socket: host };
@@ -306,7 +308,9 @@ export class Room {
       p.y = 0.5;
       p.locked = 0;
     }
-    this.schedule(this.timing.ready);
+    this.schedule(
+      this.timing.ready + (this.round === 1 ? (this.timing.opening ?? 0) : 0),
+    );
   }
   pause(recovering = false) {
     if (!this.deadline || this.paused) return;

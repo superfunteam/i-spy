@@ -69,7 +69,8 @@ try {
   await phone.locator("#name").blur();
   await screenshot(phone, "Pick-a-spy");
   await click(phone, "submit");
-  await phone.waitForSelector(".phoneWaiting");
+  await phone.waitForSelector(".agentPass .passPhoto");
+  assert.equal(await phone.locator(".agentPass h1").textContent(), "Waffles");
   const second = await view(360, 720, true);
   await second.goto(base + "/?room=" + code);
   await second.fill("#name", "Dash");
@@ -86,6 +87,12 @@ try {
   }
   await screenshot(host, "Full-room");
   await click(phone, "start");
+  await host.waitForSelector(".frontPage .rollCall");
+  assert.equal(await host.locator(".rollCall img").count(), 8);
+  if (root) await host.waitForTimeout(850);
+  await screenshot(host, "Squad");
+  await host.waitForSelector(".frontPage", { state: "detached" });
+  await screenshot(host, "Dossier");
   for (let round = 1; round <= rounds; round++) {
     await phone.waitForSelector("#pad");
     await host.waitForSelector(".sight");
@@ -94,6 +101,26 @@ try {
       await host.locator(".find .target").getAttribute("src")
     ).split("/")[1];
     const scene = round > rounds - drawn ? folder : null;
+    assert.equal(
+      await phone.locator("#pad .evidence .target").getAttribute("src"),
+      await host.locator(".find .target").getAttribute("src"),
+    );
+    assert.equal(
+      await phone.evaluate(() => {
+        const pad = document.querySelector("#pad").getBoundingClientRect();
+        const photo = document
+          .querySelector("#pad .evidence")
+          .getBoundingClientRect();
+        return (
+          photo.top >= pad.top &&
+          photo.bottom <= pad.bottom &&
+          document.querySelector("[data-do=fire]").getBoundingClientRect()
+            .bottom <= innerHeight
+        );
+      }),
+      true,
+      "The agent's clue and button must fit the controller",
+    );
     if (!scene) assert.equal(folder, "emoji");
     const count = { beach: 152, airport: 172, park: 156, emoji: 378 }[folder];
     if (count) assert.equal(await host.locator(".piece").count(), count);

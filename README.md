@@ -35,6 +35,8 @@ Choose 3, 5 or 10 rounds and 15, 30 or 60 seconds per round in settings. Rematch
 
 Chill has 200 emoji, Classic has 378 and Chaos has 630. Toggle animated emoji, music and sound effects independently. Motion starts off if your browser requests reduced motion. In animated mode, a maximum of 36 pieces move at once, with up to three copies of each clip. The asset builder checks that the subject remains visible throughout each loop.
 
+The opening briefing adds 2.3 seconds before the first countdown. The TV and phones use the same server deadline, including when reduced motion is on. Drag anywhere over the clue photo to aim. The sound effects switch controls the paper flips, stamp and spy fanfare.
+
 The two ElevenLabs instrumental tracks alternate during play. A Web Audio speed curve follows the timer from 0.82× to 1.38×. The lobby has its own loop. After a host refresh, browsers may require a tap to enable audio.
 
 ## Beach · The Great Sausage Escape

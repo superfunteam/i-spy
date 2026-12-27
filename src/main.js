@@ -1,4 +1,6 @@
 import "./style.css";
+import "./agency.css";
+import { badge, briefing, stamp, evidence } from "./dossier.js";
 import "./decor.js";
 import { io } from "socket.io-client";
 import QRCode from "qrcode";
@@ -10,6 +12,8 @@ import {
   illustrations,
   waldoThemes,
   waldoCount,
+  readyMs,
+  openingMs,
 } from "./themes.js";
 import { pieces } from "./board.js";
 import { icon } from "./icons.js";
@@ -35,8 +39,16 @@ const target = () =>
   illustration()
     ? `<img style="${state.angle ? `rotate:${state.angle}deg;scale:.88` : ""}" class="target clue${state.flip ? " mirrored" : ""}" draggable="false" alt="${illustration().prompt}" src="/${illustration().folder}/${state.target}.webp">`
     : `<img class="target" alt="Find this emoji" src="/emoji/${state.target}.webp">`;
-const countdown = () =>
-  `<div class="countdown"><h2>Round ${state.round}${illustration()?.title ? " · " + illustration().title : ""}</h2>${target()}<h1>${illustration()?.prompt || "Find this emoji!"}</h1><strong id="count"></strong></div>`;
+const countdown = () => {
+  const left = state.paused || state.deadline - now();
+  const duration = readyMs + (state.round === 1 ? openingMs : 0);
+  return briefing(
+    state,
+    target(),
+    illustration(),
+    Math.max(0, duration - left),
+  );
+};
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 function savedConfig() {
   const saved = JSON.parse(localStorage.gameOptions || "{}");
@@ -102,9 +114,9 @@ function modePicker() {
       .join("")}
   </fieldset>`;
 }
-function home() {
+function home(intro = false) {
   screen(
-    "home",
+    intro ? "home intro" : "home",
     tools() +
       `<section class="title pop">${logo}
     ${modePicker()}
@@ -119,7 +131,7 @@ function picker(taken = []) {
   if (taken.includes(chosen))
     chosen = spies.findIndex((_, i) => !taken.includes(i));
   return (
-    '<div class="picker" role="group" aria-label="Choose your spy">' +
+    '<div class="picker" role="group" aria-label="Select your agent">' +
     spies
       .map(
         (name, i) =>
@@ -151,11 +163,12 @@ function join(code = "") {
   screen(
     "joining",
     `<div class="left">${circle("home", "Back", "back")}</div><form class="paper join pop" id="join">
-    <h1>Join game</h1>
+    <div class="fileHeading">${badge}<b>Agent file</b><i class="barcode"></i></div>
+    <h1>Select your agent</h1>
     <div class="details"><label>Room code<input id="code" required inputmode="numeric" pattern="[0-9]{3}" autocomplete="off" placeholder="000" maxlength="3" value="${escape(code)}"></label>
-    <label>Code name<input id="name" required maxlength="14" autocomplete="nickname" placeholder="Your name" value="${escape(localStorage.player || "")}"></label></div>
-    <h2>Choose your spy</h2>${picker()}
-    <div role="alert" id="error"></div>${button("submit", "Join room", "play")}</form>`,
+    <label>Code name<input id="name" required maxlength="14" autocomplete="nickname" placeholder="Agent name" value="${escape(localStorage.player || "")}"></label></div>
+    ${picker()}
+    <div role="alert" id="error"></div>${button("submit", "Join the squad", "verified")}</form>`,
   );
   $("#code").oninput = (e) => {
     e.target.value = e.target.value.replace(/\D/g, "");
@@ -186,7 +199,8 @@ function help() {
   openModal(
     "How to play",
     `<div class="steps">
-    <p>${icon("tv")}<span>Host on the big screen. Friends scan the QR code or tap Join game, enter the room code and choose a spy.</span></p>
+    <p>${icon("folder")}<span><b>Your mission</b> is to spot each clue before the other agents do!</span></p>
+    <p>${icon("tv")}<span>Host on the big screen. Scan the QR code or tap Join game and enter the room code. Pick your agent and code name.</span></p>
     <p>${icon("target")}<span>Find the picture shown on your phone. Drag anywhere on your phone’s pad to aim your colored sight on the TV.</span></p>
     <p>${icon("phone")}<span>Tap <b>Found it!</b> to claim it. A miss locks your button for 1.35 seconds.</span></p>
     <p>${icon("trophy")}<span>First hit wins 100 points plus up to 100 for speed. Highest total wins!</span></p>
@@ -208,7 +222,7 @@ function settings() {
     `<div class="setting"><label for="${key}">${labels[key]}</label>${
       typeof selected === "boolean"
         ? `<button id="${key}" data-pref="${key}" role="switch" aria-checked="${selected}" class="toggle"></button>`
-        : `<select id="${key}" data-pref="${key}">${values.map((value) => `<option ${selected === value ? "selected" : ""} value="${value}">${key === "theme" && value === "Shuffle" ? "All" : value}${key === "seconds" ? " sec" : ""}</option>`).join("")}</select>`
+        : `<div class="dial"><select id="${key}" data-pref="${key}">${values.map((value) => `<option ${selected === value ? "selected" : ""} value="${value}">${key === "theme" && value === "Shuffle" ? "All" : value}${key === "seconds" ? " sec" : ""}</option>`).join("")}</select>${icon("down")}</div>`
     }</div>`;
   openModal(
     "Game settings",
@@ -253,7 +267,7 @@ function refreshAudio() {
     );
 }
 const cachedArt = new Map();
-function lobby() {
+function lobby(arriving) {
   const drawn = waldoCount(config);
   for (const theme of drawn ? waldoThemes : []) {
     const { folder, plate, plates } = illustrations[theme];
@@ -278,11 +292,11 @@ function lobby() {
   const online = state.players.filter((p) => p.online).length;
   const slots = Array.from({ length: 8 }, (_, i) => {
     const p = state.players[i];
-    if (!p) return `<div class="vacant">${icon("user")}<span>?</span></div>`;
+    if (!p) return `<div class="vacant">${icon("fingerprint")}</div>`;
     return `<button title="Remove ${escape(p.name)}" data-do="remove" data-id="${p.id}" class="agent ${p.online ? "" : "away"}" style="--color:${p.color}">${portrait(p)}<span>${escape(p.name)}</span>${icon("close")}</button>`;
   }).join("");
   screen(
-    "lobby briefing",
+    arriving ? "lobby briefing arriving" : "lobby briefing",
     `<div class="left">${circle("leave", "Close room", "back")}</div>${tools()}
   <div class="radar" aria-hidden="true"></div>
   <section class="brief">
@@ -303,7 +317,7 @@ function lobby() {
         <div class="roundOrder">${stages}</div>
         <button data-do="settings" class="summary">${icon("settings")} ${config.rounds} rounds · ${config.seconds}s · ${config.mode} · ${config.density}</button>
       </div>
-      ${online ? button("start", "Start game", "play") : '<div class="standby"><i></i>Waiting for spies…</div>'}
+      ${online ? button("start", "Start mission", "play") : '<div class="standby"><i></i>Waiting for agents…</div>'}
     </div>
   </div></section>`,
   );
@@ -317,7 +331,7 @@ function scoreboard() {
   const sorted = [...state.players].sort((a, b) => b.score - a.score);
   const winners = sorted.filter((p) => p.score === sorted[0].score);
   return `<div class="paper scores pop">
-   <div class="cup">${icon("trophy")}</div>
+   <div class="cup">${icon("trophy")}</div><div class="fileTag">Mission complete</div>
    <h1>${!sorted[0]?.score ? "No hits!" : winners.length > 1 ? "It’s a tie!" : escape(winners[0].name) + " wins!"}</h1>
    <div class="rank">${sorted.map((p) => `<div class="player" style="--color:${p.color}">${portrait(p)}<span>${escape(p.name)}</span><b>${p.score}</b></div>`).join("")}</div>
    ${canRun ? button("start", "Play again", "play") : "<p>Waiting for the next game…</p>"}
@@ -325,7 +339,7 @@ function scoreboard() {
    </div>`;
 }
 function hud() {
-  return `<div class="hud"><div>Round ${state.round}<small> / ${config.rounds}</small></div><div class="find">Find ${target()}</div>
+  return `<div class="hud"><div class="roundLabel">${icon("folder")}Round ${state.round}<small> / ${config.rounds}</small></div><div class="find">${icon("search")} Find ${target()}</div>
   <div class="time">${icon("clock")}<b id="clock"></b>${host ? circle("pause", "Pause game") : canRun ? circle("pause", "Pause game") : ""}</div></div>`;
 }
 function hostGame() {
@@ -384,27 +398,34 @@ function hostGame() {
   }
   if (me && state.phase === "hunt") mouseControl();
 }
-function controller() {
+function controller(fresh) {
   const info = `<div class="identity" style="--color:${me.color}"><b>${state.players.indexOf(me) + 1}</b>${portrait(me)}<span>${escape(me.name)}</span>${me.score} pts</div>`;
   let content;
   if (state.phase === "lobby") {
-    content = `<section class="paper phoneWaiting pop">${logo}<h1>You’re in!</h1>${info}
+    content = `<section class="paper phoneWaiting agentPass ${fresh ? "pop" : ""}">
+      <div class="fileHeading">${badge}<b>Agent ID</b><i class="barcode"></i></div>
+      <div class="passPhoto" style="--color:${me.color}">${portrait(me)}${stamp("Cleared")}</div>
+      <h1>${escape(me.name)}</h1>
       <div class="myAim" style="--color:${me.color}"><div class="sight"><i></i><b>${state.players.indexOf(me) + 1}</b></div></div>
-      <p>Look for this sight on the TV.<br>Drag to aim, then tap Found it!</p>
-      ${canRun ? button("start", "Start game", "play") : "<b>Waiting for the host…</b>"}
+      <p>This is your sight on the TV.<br>Drag to aim, then tap <b>Found it!</b></p>
+      ${canRun ? button("start", "Start mission", "play") : "<b>Waiting for the host…</b>"}
       <small>${config.mode} · Room ${state.code} · ${state.players.filter((p) => p.online).length} joined</small></section>`;
   } else if (state.phase === "ready") {
     content = countdown();
   } else if (state.phase === "final") content = scoreboard();
   else if (state.phase === "hunt") {
     content = `<div class="padScreen" style="--color:${me.color}">${hud()}${info}
-      <div id="pad">${illustration() ? target() : icon("target")}<span>Drag to aim</span><i></i></div>
-      <label class="speed">Sensitivity <input aria-label="Sensitivity" type="range" min=".5" max="2" value="${sensitivity}" step=".1" id="speed"></label>
+      <div id="pad">
+        <div class="scope" aria-hidden="true"></div>
+        ${evidence(target(), state.round)}
+        <span class="dragHint">${icon("target")}Drag to aim</span><i></i>
+      </div>
+      <label class="speed">Aim speed <input aria-label="Aim speed" type="range" min=".5" max="2" value="${sensitivity}" step=".1" id="speed"></label>
       ${button("fire", "Found it!", "target")}
       </div>`;
   } else {
     const w = state.winner;
-    content = `<section class="paper phoneWaiting pop">${target()}<h2>${w ? (w.id === me.id ? "You got it!" : escape(w.name) + " got it!") : "Time’s up!"}</h2>
+    content = `<section class="paper phoneWaiting report pop">${stamp(w ? "Clue found" : "Time’s up")}${evidence(target(), state.round)}<h2>${w ? (w.id === me.id ? "Sharp eyes, agent!" : escape(w.name) + " got it!") : "Time’s up!"}</h2>
       ${w ? "<h2>+" + w.points + "</h2>" : ""}${info}<p>${state.round === config.rounds ? "Final scores" : "Next round"} in <b id="clock"></b></p></section>`;
   }
   const leave = ["lobby", "final"].includes(state.phase)
@@ -431,6 +452,10 @@ function render(prev) {
     missUntil = me?.locked || 0;
     if (me) aim = { x: me.x, y: me.y };
   }
+  if (state.phase === "ready" && fresh) {
+    if (host && !state.paused && prev && state.deadline - now() > readyMs - 150)
+      sound(state.round === 1 ? "mission" : "paper");
+  }
   if (host) {
     syncMusic(!state.paused && ["lobby", "final"].includes(state.phase), 0.3);
     roundMusic(state, offset);
@@ -440,7 +465,7 @@ function render(prev) {
         modal.querySelector(".picker").outerHTML = picker(
           state.players.map((p) => p.avatar),
         );
-      lobby();
+      lobby(prev?.phase !== "lobby");
     } else if (state.phase === "final")
       screen("final", tools(false) + scoreboard());
     else hostGame();
@@ -455,17 +480,18 @@ function render(prev) {
       }
     }
   } else {
-    controller();
+    if (fresh || state.phase !== "ready" || !$(".countdown")) controller(fresh);
     if (fresh && state.winner?.id === me.id && state.phase === "reveal")
       navigator.vibrate?.([100, 70, 130]);
   }
+  $(".countdown")?.classList.toggle("onHold", !!state.paused);
   if (state.paused || !state.hostOnline) {
     const waiting = state.recovering || !state.hostOnline;
     const resume = state.players.some((p) => p.online) && state.hostOnline;
     app.insertAdjacentHTML(
       "beforeend",
       `<section class="cover ${waiting ? "restoring" : ""}"><div class="paper paused">
-      <h1>${waiting ? "Reconnecting…" : "Paused"}</h1>${resume ? (canRun ? button("resume", "Resume", "play") : "<p>Waiting for the host…</p>") : `<p>Waiting for ${state.hostOnline ? "a controller" : "the host screen"}.${state.recovering ? " The timer is frozen and will resume automatically." : ""}</p>`}
+      ${badge}<h1>${waiting ? "Reconnecting…" : "Mission paused"}</h1>${resume ? (canRun ? button("resume", "Resume", "play") : "<p>Waiting for the host…</p>") : `<p>Waiting for ${state.hostOnline ? "a controller" : "the host screen"}.${state.recovering ? " The timer is frozen and will resume automatically." : ""}</p>`}
       ${host ? button("lobby", "Back to room", "", "light") + tools(false) : '<button class="link" data-do="leave">Leave game</button>'}</div></section>`,
     );
   }
@@ -496,7 +522,11 @@ function tick() {
       "scaleX(" +
       (state.phase === "hunt" ? left / (config.seconds * 1000) : 1) +
       ")";
-  if (count) count.textContent = Math.min(3, sec) || "Go!";
+  if (count) {
+    // Keep the cover until the same instant on static and animated devices.
+    if (left <= readyMs) $(".frontPage")?.remove();
+    count.textContent = sec > 3 ? "★" : sec || "Go!";
+  }
   if (sec !== lastTick) {
     lastTick = sec;
     if (
@@ -506,7 +536,7 @@ function tick() {
         (state.phase === "hunt" && sec <= 5))
     )
       sound("tick");
-    if (count)
+    if (count && !reduced && config.animate && sec <= 3)
       count.animate([{ transform: "scale(1.4)" }, { transform: "scale(1)" }], {
         duration: 260,
       });
@@ -779,7 +809,14 @@ document.addEventListener("click", async (e) => {
   const key = b.dataset.do;
   if (!session || host) {
     unlock();
-    if (key !== "fire") sound("pop");
+    if (key !== "fire")
+      sound(
+        ["join", "host", "settings", "help", "local"].includes(key)
+          ? "paper"
+          : key === "submit" || key === "seat"
+            ? "stamp"
+            : "pop",
+      );
   }
   if (b.dataset.pref) {
     const value = b.getAttribute("aria-checked") !== "true";
@@ -874,7 +911,7 @@ document.addEventListener("click", async (e) => {
       break;
     case "local":
       openModal(
-        "Choose your spy",
+        "Select your agent",
         picker(state.players.map((p) => p.avatar)) +
           button("seat", "Join on TV", "tv"),
       );
@@ -914,4 +951,4 @@ if (room && /^\d{3}$/.test(room) && room !== session?.code) {
 } else if (session) {
   screen("joining", circle("home", "Back", "back") + "<h1>Connecting…</h1>");
   socket.connect();
-} else home();
+} else home(true);

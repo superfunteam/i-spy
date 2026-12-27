@@ -11,6 +11,9 @@ for (const key in themes)
   themes[key] = themes[key]
     .split(" ")
     .map((s) => s.codePointAt(0).toString(16));
+// The extra opening time belongs to the briefing, never to the hunt.
+export const readyMs = 3200;
+export const openingMs = 2300;
 export const defaults = {
   mode: "Shuffle",
   rounds: 5,

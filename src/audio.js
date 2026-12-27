@@ -33,8 +33,59 @@ function note(freq, time, length, type = "sine", volume = 0.09, to = freq) {
   osc.start(t);
   osc.stop(t + length + 0.02);
 }
+// A paper swish has two edges. Sweep a band of noise, then flick the corner.
+let noise;
+function rustle(time, length, from, to, volume) {
+  if (!audio.effects || !ctx) return;
+  if (!noise) {
+    noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const data = noise.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  }
+  const source = ctx.createBufferSource();
+  const band = ctx.createBiquadFilter();
+  const amp = ctx.createGain();
+  const t = ctx.currentTime + time;
+  source.buffer = noise;
+  band.type = "bandpass";
+  band.Q.value = 1.1;
+  band.frequency.setValueAtTime(from, t);
+  band.frequency.exponentialRampToValueAtTime(to, t + length);
+  amp.gain.setValueAtTime(0, t);
+  amp.gain.linearRampToValueAtTime(volume, t + length * 0.28);
+  amp.gain.exponentialRampToValueAtTime(0.0001, t + length);
+  source.connect(band).connect(amp).connect(ctx.destination);
+  source.start(t, Math.random() * 0.5, length);
+}
+function paper(t) {
+  rustle(t, 0.32, 550, 4900, 0.19);
+  rustle(t + 0.11, 0.18, 4400, 850, 0.12);
+  rustle(t + 0.19, 0.08, 2000, 400, 0.21);
+}
+function stamp(t) {
+  note(164, t, 0.23, "sine", 0.32, 48);
+  rustle(t, 0.12, 1600, 220, 0.43);
+  note(310, t + 0.04, 0.095, "triangle", 0.13, 115);
+}
 export function sound(event) {
   switch (event) {
+    case "paper":
+      return paper(0);
+    case "stamp":
+      return stamp(0);
+    case "mission":
+      paper(0);
+      stamp(0.49);
+      // A short brass-and-bass spy sting resolves into the countdown.
+      [165, 0, 330, 392, 370, 0, 247, 311, 330, 0, 659].forEach((f, i) => {
+        if (!f) return;
+        const t = 0.13 + i * 0.145;
+        note(f, t, i === 10 ? 0.52 : 0.22, "triangle", 0.18, f * 0.985);
+        note(f / 2, t, 0.27, "sine", 0.19);
+        note(f * 1.5, t, 0.12, "square", 0.025);
+      });
+      paper(1.78);
+      return paper(2.01);
     case "pop":
       return note(370, 0, 0.13, "sine", 0.15, 900);
     case "join":
