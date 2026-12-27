@@ -17,8 +17,9 @@ import {
   readyMs,
   openingMs,
   scrambleMs,
+  whodunit,
 } from "./themes.js";
-import { pieces } from "./board.js";
+import { pieces, culprit } from "./board.js";
 import { icon } from "./icons.js";
 import { audio, sound, syncMusic, unlock, roundMusic } from "./audio.js";
 
@@ -38,17 +39,26 @@ const circle = (id, label, glyph = id) =>
 const logo =
   '<img class="logo" src="/art/logo.webp" draggable="false" alt="My Spies">';
 const illustration = () => illustrations[state.theme];
+const mystery = () => state.theme === whodunit;
+const caseNotes = {
+  title: "The Silent Stinker",
+  stamp: "Whodunit?",
+  label: "Gas cloud",
+  prompt: "Find the farter!",
+};
 const target = () =>
-  illustration()
-    ? `<img style="${state.angle ? `rotate:${state.angle}deg;scale:.88` : ""}" class="target clue${state.flip ? " mirrored" : ""}" draggable="false" alt="${illustration().prompt}" src="/${illustration().folder}/${state.target}.webp">`
-    : `<img class="target" alt="Find this emoji" src="/emoji/${state.target}.webp">`;
+  mystery()
+    ? '<img class="target" alt="Look for a little green puff" src="/emoji/puff.svg">'
+    : illustration()
+      ? `<img style="${state.angle ? `rotate:${state.angle}deg;scale:.88` : ""}" class="target clue${state.flip ? " mirrored" : ""}" draggable="false" alt="${illustration().prompt}" src="/${illustration().folder}/${state.target}.webp">`
+      : `<img class="target" alt="Find this emoji" src="/emoji/${state.target}.webp">`;
 const countdown = () => {
   const left = state.paused || state.deadline - now();
   const duration = readyMs + (state.round === 1 ? openingMs : 0);
   return briefing(
     state,
     target(),
-    illustration(),
+    mystery() ? caseNotes : illustration(),
     Math.max(0, duration - left),
   );
 };
@@ -422,7 +432,7 @@ function roundLabel() {
   return `${portrait(w)}<span>${escape(w.name)}</span> <strong>1st!</strong>`;
 }
 function hud() {
-  return `<div class="hud"><div class="roundLabel">${roundLabel()}</div><div class="find">${icon("search")} Find ${target()}</div>
+  return `<div class="hud"><div class="roundLabel">${roundLabel()}</div><div class="find${mystery() ? " mystery" : ""}">${icon("search")} ${mystery() ? whodunit : "Find"} ${target()}</div>
   <div class="time">${host ? '<strong class="scrambleCall">Scramble!</strong>' : ""}${icon("clock")}<b id="clock"></b>${host ? circle("pause", "Pause game") : canRun ? circle("pause", "Pause game") : ""}</div></div>`;
 }
 function hostGame() {
@@ -446,7 +456,11 @@ function hostGame() {
         `<div class="sight" id="p${p.id}" style="${pos(p)};--color:${p.color}"><i></i><b>${state.players.indexOf(p) + 1}</b></div>`,
     )
     .join("");
-  const title = winner ? escape(winner.name) + " found it!" : "Time’s up!";
+  const title = mystery()
+    ? `${culprit(state.culprit || answer.suspect)} ${winner ? "Busted by " + escape(winner.name) + "!" : "It was me!"}`
+    : winner
+      ? escape(winner.name) + " found it!"
+      : "Time’s up!";
   // Keep the decoded board mounted from countdown through reveal. Only
   // update overlays and scores for changes in connectivity or game phase.
   const key = state.code + "-" + state.round + "-" + state.target;
@@ -463,7 +477,7 @@ function hostGame() {
   field.classList.toggle("revealed", reveal);
   field.querySelector(".markers").innerHTML = reveal
     ? `<div class="halo" style="${pos(answer)}"></div>
-       <div class="result ${answer.y > 0.5 ? "above" : ""} pop">${winner ? portrait(winner) : ""}${title} ${winner ? "<span>+" + winner.points + "</span>" : ""}</div>`
+       <div class="result ${answer.y > 0.5 ? "above" : ""} pop">${winner && !mystery() ? portrait(winner) : ""}${title} ${winner ? "<span>+" + winner.points + "</span>" : ""}</div>`
     : cursors;
   $(".strip").innerHTML = state.players
     .map((p, i) => {
@@ -509,7 +523,7 @@ function controller(fresh) {
     content = `<div class="padScreen" style="--color:${me.color}">${hud()}${info}
       <div id="pad">
         <div class="scope" aria-hidden="true"></div>
-        ${evidence(target(), state.round)}
+        ${evidence(target(), state.round, mystery() ? whodunit : undefined)}
         <span class="dragHint">${icon("target")}Drag to aim</span><i></i>
       </div>
       <label class="speed">Aim speed <input aria-label="Aim speed" type="range" min=".5" max="2" value="${sensitivity}" step=".1" id="speed"></label>
@@ -517,7 +531,10 @@ function controller(fresh) {
       </div>`;
   } else {
     const w = state.winner;
-    content = `<section class="paper phoneWaiting report pop">${stamp(result ? ordinal(result.place) + " place" : "Time’s up")}${evidence(target(), state.round)}<h2>${result ? "+" + result.points + " points" : w ? escape(w.name) + " got it!" : "No clues found"}</h2>
+    const photo = state.culprit
+      ? evidence(culprit(state.culprit), state.round, "The farter!")
+      : evidence(target(), state.round);
+    content = `<section class="paper phoneWaiting report pop">${stamp(result ? ordinal(result.place) + " place" : "Time’s up")}${photo}<h2>${result ? "+" + result.points + " points" : w ? escape(w.name) + " got it!" : "No clues found"}</h2>
       ${info}<p>${state.round === config.rounds ? "Final scores" : "Next round"} in <b id="clock"></b></p></section>`;
   }
   const leave = ["lobby", "final"].includes(state.phase)
@@ -574,6 +591,7 @@ function render(prev) {
     if (newFinish) sound(prev.winner ? "join" : "win");
     if (fresh && !state.paused) {
       if (state.phase === "hunt" && !state.winner) sound("go");
+      if (state.phase === "reveal" && mystery()) sound("toot");
       if (state.phase === "reveal" || state.phase === "final") {
         const final = state.phase === "final";
         if (final ? state.players.some((p) => p.score) : state.winner) {

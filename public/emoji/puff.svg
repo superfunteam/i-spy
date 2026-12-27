@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="gas" cx=".42" cy=".22" r=".78">
+      <stop stop-color="#ffffa1"/>
+      <stop offset=".53" stop-color="#c1ff36"/>
+      <stop offset=".85" stop-color="#6bd432"/>
+      <stop offset="1" stop-color="#2ca953"/>
+    </radialGradient>
+  </defs>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 74Q25 69 33 56C24 36 43 20 59 25C73 4 106 15 106 39C128 44 131 76 111 84C111 105 86 119 69 105C51 116 28 103 31 85Q22 77 6 74Z" fill="url(#gas)" stroke="#293140" stroke-width="6"/>
+    <path d="M46 48Q45 36 59 37M69 33Q82 17 94 34" stroke="#ffffdf" stroke-width="8" fill="none"/>
+    <path d="M40 78Q51 86 61 78C73 70 60 58 54 67M75 91C98 97 111 65 91 56C81 51 70 60 77 69" stroke="#469b33" stroke-width="6" fill="none"/>
+    <path d="M13 49l8 5M9 94l9-3" stroke="#293140" stroke-width="7"/>
+  </g>
+</svg>

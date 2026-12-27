@@ -91,6 +91,14 @@ export function sound(event) {
       });
       paper(1.78);
       return paper(2.01);
+    case "toot":
+      // A descending raspberry, then one tiny squeak.
+      for (let i = 0; i < 8; i++) {
+        const t = i * 0.043 + i * i * 0.0015;
+        note(155 - 10 * i, t, 0.115, "sawtooth", 0.11, 65 - 3 * i);
+        rustle(t, 0.09, 550, 150, 0.25);
+      }
+      return note(240, 0.56, 0.18, "triangle", 0.23, 92);
     case "pop":
       return note(370, 0, 0.13, "sine", 0.15, 900);
     case "join":

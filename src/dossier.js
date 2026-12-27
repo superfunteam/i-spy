@@ -15,10 +15,10 @@ export const badge = `<svg class="agency" viewBox="0 0 184 86" aria-hidden="true
 
 const caseNumber = (round) => String(round).padStart(2, "0");
 export const stamp = (text) => `<div class="inkStamp">${text}</div>`;
-export function evidence(target, round) {
+export function evidence(target, round, label) {
   return `<div class="evidence">
     <div class="photo">${target}</div>
-    <div class="photoLabel">${icon("search")} Clue ${caseNumber(round)} <i class="barcode"></i></div>
+    <div class="photoLabel">${icon("search")} ${label || `Clue ${caseNumber(round)} <i class="barcode"></i>`}</div>
   </div>`;
 }
 
@@ -35,9 +35,9 @@ export function briefing(state, target, art, elapsed) {
     <section class="caseFile">
       <div class="fileTab">${icon("folder")} Round ${caseNumber(round)}${art?.title ? `<span>· ${art.title}</span>` : ""}</div>
       <div class="caseSheet">
-        ${evidence(target, round)}
+        ${evidence(target, round, art?.label)}
         <div class="assignment">
-          ${stamp("Top secret")}
+          ${stamp(art?.stamp || "Top secret")}
           <h1>${art?.prompt || "Find this emoji!"}</h1>
           <div class="countMedal"><strong id="count"></strong></div>
         </div>

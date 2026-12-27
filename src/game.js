@@ -9,6 +9,7 @@ import airport from "./airport/scene.json" with { type: "json" };
 import airportMasks from "./airport/masks.json" with { type: "json" };
 import {
   themes,
+  whodunit,
   defaults,
   options,
   spies,
@@ -109,13 +110,21 @@ export function boardFor(
     };
   }
   // Use staggered rows with bounded jitter so no target can be buried.
-  const pool = themes[theme];
-  const target = pick(pool.filter((id) => !used.includes(id)));
+  // The puff is the distinguishing mark. Innocent lookalikes can share the
+  // culprit's emoji, and a fresh culprit is drawn each time the case returns.
+  const mystery = theme === whodunit;
+  const pool = mystery ? [...themes.Faces, ...themes.Animals] : themes[theme];
+  const clueId = (id) => (mystery ? "puff-" + id : id);
+  const suspect = pick(pool.filter((id) => !used.includes(clueId(id))));
+  const target = clueId(suspect);
   const distractors = pool.filter((id) => id !== target);
   const [cols, rows] = { Chill: [20, 10], Classic: [27, 14], Chaos: [35, 18] }[
     config.density
   ];
-  const index = randomInt(cols * rows);
+  // Leave space at the lower right for the puff, even on narrow TVs.
+  const index = mystery
+    ? randomInt(rows - 1) * cols + randomInt(cols - 1)
+    : randomInt(cols * rows);
   const items = Array.from({ length: cols * rows }, (_, i) => ({
     id: i === index ? target : pick(distractors),
     x:
@@ -130,7 +139,15 @@ export function boardFor(
     angle: randomInt(-24, 25),
     size: randomInt(82, 108),
   }));
-  return { cols, rows, items, target, theme, answer: items[index] };
+  const answer = items[index];
+  if (mystery) {
+    answer.suspect = suspect;
+    answer.size = 100;
+    answer.angle = 0;
+    // Guarantee a lookalike even in the smallest crowd.
+    items[(index + Math.floor(items.length / 2)) % items.length].id = suspect;
+  }
+  return { cols, rows, items, target, theme, answer };
 }
 
 export class Room {
@@ -209,7 +226,8 @@ export class Room {
       paused: this.paused,
       recovering: this.recovering,
       hostOnline: !!this.host.socket,
-      target: this.board?.target,
+      target: this.board?.theme === whodunit ? "puff" : this.board?.target,
+      culprit: this.phase === "reveal" ? this.board.answer.suspect : undefined,
       flip: this.board?.answer.flip,
       angle: this.board?.ride ? this.board.answer.angle : undefined,
       theme: this.board?.theme,
@@ -399,14 +417,15 @@ export class Room {
     if (fire && player.locked <= now) {
       player.attempts++;
       const { answer, cols, rows } = this.board;
-      const distance = Math.hypot(
-        (player.x - answer.x) * cols,
-        (player.y - answer.y) * rows,
-      );
+      const dx = (player.x - answer.x) * cols;
+      const dy = (player.y - answer.y) * rows;
+      // Accept either the suspect or the off-center gas cloud. The graphic
+      // scales with the shorter cell side, so allow for wider or taller cells.
+      const puff = answer.suspect && Math.hypot(dx - 0.28, dy - 0.24) <= 0.43;
       if (
         scenes[this.board.theme]
           ? sceneHit(this.board.theme, answer, player)
-          : distance <= 0.54
+          : puff || Math.hypot(dx, dy) <= 0.54
       )
         return this.finish(player, this.deadline - now);
       player.locked = Date.now() + 1350;

@@ -25,11 +25,17 @@ export function motionSlots(items, enabled) {
   return result;
 }
 
+export function culprit(id) {
+  return `<span class="suspect"><img draggable="false" alt="" src="/emoji/${id}.webp"><img class="puff" draggable="false" alt="" src="/emoji/puff.svg"></span>`;
+}
+
 export function pieces(board, enabled) {
   if (illustrations[board.theme]) return scenePieces(board);
   const motion = motionSlots(board.items, enabled);
   return board.items
     .map((p, index) => {
+      if (p.suspect)
+        return `<span class="piece answer farter" style="left:${p.x * 100}%;top:${p.y * 100}%">${culprit(p.suspect)}</span>`;
       const src = "/emoji/" + p.id + (motion.has(index) ? "-a" : "") + ".webp";
       return `<img draggable="false" alt="" class="piece ${p.id === board.target ? "answer" : ""}" style="left:${p.x * 100}%;top:${p.y * 100}%;--rot:${p.angle}deg;--scale:${p.size / 100}" src="${src}">`;
     })

@@ -1,4 +1,4 @@
-// Exercise one host + one touch controller through the entire Animals round.
+// Exercise one host + one touch controller through the entire second emoji round.
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 const base = process.env.GAME_URL || "http://localhost:4173";
@@ -46,6 +46,11 @@ try {
     mobile = await device(true);
   const tv = laptop.page,
     phone = mobile.page;
+  if (process.env.THEME) {
+    await click(tv, "settings");
+    await tv.selectOption("#theme", process.env.THEME);
+    await click(tv, "close");
+  }
   await click(tv, "host");
   const code = await tv.locator(".invite strong").textContent();
   await phone.goto(base + "/?room=" + code);
@@ -63,12 +68,14 @@ try {
     { timeout: 48000 },
   );
   await phone.waitForSelector("#pad");
-  const target = await tv.locator(".answer").getAttribute("src");
+  const suspect = tv.locator("img.answer, .answer img:not(.puff)");
+  const target = await suspect.getAttribute("src");
+  if (!process.env.THEME) await tv.waitForSelector(".answer .puff");
   const count = await tv.locator('.piece[src$="-a.webp"]').count();
   assert.ok(count > 0 && count <= 36);
-  console.log("Animals loaded with", count, "animated positions");
+  console.log(process.env.THEME || "Who farted?", count, "animated positions");
   await tv.waitForFunction(() =>
-    Array.from(document.querySelectorAll(".piece")).every(
+    Array.from(document.querySelectorAll("img.piece, .piece img")).every(
       (img) => img.naturalWidth > 0,
     ),
   );
@@ -87,7 +94,7 @@ try {
       () => !document.querySelector("#toast").textContent,
     );
     await phone.waitForSelector("#pad");
-    assert.equal(await tv.locator(".answer").getAttribute("src"), target);
+    assert.equal(await suspect.getAttribute("src"), target);
     assert.ok(await board.evaluate((el) => el.isConnected));
     const after = Number(await tv.locator("#clock").textContent());
     assert.ok(
@@ -119,7 +126,7 @@ try {
   await phone.waitForSelector(".title");
   assert.deepEqual(errors, []);
   console.log(
-    "PASS: solo game reached Food with both interruptions and no manual resume",
+    "PASS: solo game reached round three with both interruptions and no manual resume",
   );
 } finally {
   await browser.close();

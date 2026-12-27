@@ -1,5 +1,10 @@
 // Start a production build with npm start before running this check.
-import { illustrations, waldoCount } from "../src/themes.js";
+import {
+  illustrations,
+  waldoCount,
+  roundTheme,
+  whodunit,
+} from "../src/themes.js";
 import { chromium } from "playwright-core";
 import { io } from "socket.io-client";
 import assert from "node:assert/strict";
@@ -8,6 +13,7 @@ const root = process.env.CAPTURE;
 const rounds = Number(process.env.ROUNDS || 3);
 const mode = process.env.MODE || "Shuffle";
 const drawn = waldoCount({ mode, rounds });
+const theme = process.env.THEME || "Shuffle";
 const folders = Object.values(illustrations).map(({ folder }) => folder);
 const seen = new Set();
 const errors = [];
@@ -49,6 +55,7 @@ try {
   await screenshot(host, "Title");
   await click(host, "settings");
   await host.selectOption("#rounds", String(rounds));
+  if (mode !== "Waldo") await host.selectOption("#theme", theme);
   await host.selectOption("#seconds", "15");
   await click(host, "close");
   await click(host, "host");
@@ -94,8 +101,32 @@ try {
   await host.waitForSelector(".frontPage", { state: "detached" });
   await screenshot(host, "Dossier");
   for (let round = 1; round <= rounds; round++) {
+    const mystery = roundTheme({ mode, rounds, theme }, round) === whodunit;
+    if (mystery) {
+      await phone.waitForSelector(".assignment h1:text('Find the farter!')");
+      if (root) {
+        await phone.waitForTimeout(450);
+        await screenshot(phone, "Whodunit");
+      }
+    }
     await phone.waitForSelector("#pad");
     await host.waitForSelector(".sight");
+    if (mystery) {
+      assert.equal(await host.locator(".field .puff").count(), 1);
+      assert.equal(
+        await phone.locator("#pad .target").getAttribute("src"),
+        "/emoji/puff.svg",
+      );
+      assert.match(
+        await phone.locator("#pad .photoLabel").textContent(),
+        /Who farted/,
+      );
+      assert.equal(await phone.locator(".suspect").count(), 0);
+      await Promise.all([
+        screenshot(host, "Suspects"),
+        screenshot(phone, "Puff"),
+      ]);
+    }
     assert.equal(await host.locator(".sight").count(), 8);
     const folder = (
       await host.locator(".find .target").getAttribute("src")
@@ -282,7 +313,18 @@ try {
       ]);
     }
     await host.waitForSelector(".result");
-    assert.match(await host.locator(".result").innerText(), /Waffles found it/);
+    assert.match(
+      await host.locator(".result").innerText(),
+      mystery ? /Busted by Waffles/ : /Waffles found it/,
+    );
+    if (mystery) {
+      await phone.waitForSelector(".report .suspect");
+      assert.equal(
+        await phone.locator(".report .suspect img").first().getAttribute("src"),
+        await host.locator(".answer img").first().getAttribute("src"),
+      );
+      await screenshot(phone, "Busted");
+    }
     await second.waitForSelector(".report");
     assert.doesNotMatch(await second.locator(".report h2").textContent(), /\+/);
     if (round === 2) await screenshot(host, "Found");

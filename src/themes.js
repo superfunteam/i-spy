@@ -47,7 +47,8 @@ export const illustrations = {
   },
 };
 export const waldoThemes = Object.keys(illustrations);
-const emojiThemes = Object.keys(themes);
+export const whodunit = "Who farted?";
+export const emojiThemes = ["Faces", whodunit, "Animals", "Food", "Stuff"];
 export const options = {
   mode: ["Emoji", "Waldo", "Shuffle"],
   rounds: [3, 5, 10],

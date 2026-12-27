@@ -33,7 +33,7 @@ After the last round the TV opens the leading agent’s file and each phone open
 
 Pick a mode above **Host game**. The host’s browser remembers the selection. Change it for everyone from the gear in the TV lobby. The lobby shows the round counts before you start.
 
-- **Emoji** uses only emoji boards. Choose **All** for Faces, Animals, Food and Stuff in rotation, or choose one emoji theme in settings.
+- **Emoji** uses only emoji boards. Choose **All** for Faces, Who farted?, Animals, Food and Stuff in rotation, or choose one emoji theme in settings.
 - **Waldo** uses only illustrated scenes. Each match draws the scenes in a random order and plays every available scene before repeating one. Repeated scenes get fresh layouts and clues.
 - **Shuffle** is the default. It starts with emoji and finishes with illustrated scenes, splitting the rounds evenly. An odd round goes to Waldo if there’s another distinct scene available, otherwise it goes to Emoji.
 
@@ -44,6 +44,12 @@ Chill has 200 emoji, Classic has 378 and Chaos has 630. Toggle animated emoji, m
 The opening briefing adds 2.3 seconds before the first countdown. The TV and phones use the same server deadline, including when reduced motion is on. Drag anywhere over the clue photo to aim. The sound effects switch controls the paper flips, stamp and spy fanfare.
 
 The two ElevenLabs instrumental tracks alternate during play. A Web Audio speed curve follows the timer from 0.82× to 1.38×. The lobby has its own loop. After a host refresh, browsers may require a tap to enable audio.
+
+## Who farted? · The Silent Stinker
+
+Find the one suspect with a small green puff in a crowd of faces and animals. Aim at the puff or its owner. The puff stays visible with animation off. The phones show the culprit only once the scramble ends.
+
+This case is second in the **All** emoji rotation, including the default five-round Shuffle match. To play it every round, choose **Emoji** and set **Emoji theme** to **Who farted?** in settings.
 
 ## Beach · The Great Sausage Escape
 
@@ -89,7 +95,7 @@ Rooms and scores live in memory on that single instance. A redeploy or server re
 
 - `npm test` runs board, asset, scoring, seat and multiplayer tests.
 - `npm run smoke` runs a three-round browser test against a running server with Chrome installed. It uses one TV browser, two emulated touch phones and six Socket.IO players. It checks the saved mode, lobby preview, round types and shared picture clues. Set MODE to Emoji, Waldo or Shuffle, ROUNDS to 5 or 10 for longer matches and GAME_URL to change the origin.
-- `node scripts/recovery.js` tests a laptop and one controller through two full rounds. It interrupts each connection during Animals and checks automatic recovery. Set GAME_URL to the running site.
+- `node scripts/recovery.js` tests a laptop and one controller through two full rounds. It interrupts each connection during Who farted? and checks automatic recovery. Set THEME=Animals to repeat the test on an animal board. Set GAME_URL to the running site.
 - For a local Netlify check, run `npm run build`, then `npx netlify-cli@27.33.0 dev --offline --no-open --framework '#static' --dir dist --port 8896`. In another terminal run `GAME_URL=http://localhost:8896 npm run smoke`.
 
 ## Assets

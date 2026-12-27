@@ -1302,7 +1302,9 @@ dialog .credits {
   font-size: clamp(18px, 3.8dvh, 28px);
   font-weight: 880;
 }
+.report .identity,
 .secured .identity {
+  gap: 0.3em;
   font-size: clamp(15px, 4.7vw, 22px);
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -1330,4 +1332,55 @@ dialog .credits {
   .secured .passPhoto {
     width: 18dvh;
   }
+}
+
+/* The cloud stays on its suspect from the first frame to the reveal. */
+.suspect {
+  display: inline-block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  vertical-align: middle;
+}
+.suspect img {
+  width: 100%;
+  display: block;
+}
+.suspect .puff {
+  position: absolute;
+  width: 62%;
+  left: 48%;
+  top: 45%;
+  transform-origin: 10% 56%;
+}
+.farter {
+  z-index: 1;
+  line-height: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.still) .farter .puff {
+    animation: waft 1.65s ease-in-out alternate infinite;
+  }
+}
+@keyframes waft {
+  from {
+    transform: rotate(5deg) scale(0.94);
+  }
+  to {
+    transform: rotate(-8deg) scale(1.05);
+  }
+}
+.game .find.mystery {
+  font-size: min(3.4dvh, 2.6vw);
+}
+.result .suspect {
+  width: 1.75em;
+  margin: -0.16em 0.32em -0.12em -0.32em;
+}
+.result:has(.suspect) {
+  font-size: min(5dvh, 3.4vw);
+}
+.evidence .photo .suspect {
+  width: 7.7em;
+  margin: 0.45em;
 }

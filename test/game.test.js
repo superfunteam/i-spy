@@ -8,6 +8,8 @@ import { makeServer } from "../src/server.js";
 import {
   defaults,
   themes,
+  emojiThemes,
+  whodunit,
   options,
   waldoThemes,
   waldoCount,
@@ -47,9 +49,7 @@ test("all match lengths respect mode, emoji selection and scene rotation", () =>
           roundTheme(config, i + 1),
         );
         const emoji = order.slice(0, rounds - drawn);
-        const cycle = Object.hasOwn(themes, theme)
-          ? [theme]
-          : Object.keys(themes);
+        const cycle = emojiThemes.includes(theme) ? [theme] : emojiThemes;
         assert.deepEqual(
           emoji,
           emoji.map((_, i) => cycle[i % cycle.length]),
@@ -63,6 +63,74 @@ test("all match lengths respect mode, emoji selection and scene rotation", () =>
     }
   }
 });
+test("the default second round is a whodunit, with one visible puff and innocent lookalikes", async () => {
+  const { pieces } = await import("../src/board.js");
+  assert.equal(roundTheme(defaults, 2), whodunit);
+  assert.ok(existsSync("public/emoji/puff.svg"));
+  for (const density of options.density) {
+    const board = boardFor({ ...defaults, density }, 2);
+    assert.equal(board.items.filter((p) => p.suspect).length, 1);
+    assert.ok(board.items.some((p) => p.id === board.answer.suspect));
+    assert.ok(existsSync("public/emoji/" + board.answer.suspect + ".webp"));
+    for (const animate of [false, true]) {
+      const html = pieces(board, animate);
+      assert.equal(html.match(/puff\.svg/g)?.length, 1);
+      assert.equal(html.match(/piece answer/g)?.length, 1);
+      if (!animate) assert.doesNotMatch(html, /-a\.webp/);
+    }
+  }
+});
+
+test("only the guilty emoji and puff score, and controllers see the culprit after the scramble", (t) => {
+  const room = new Room(
+    "283",
+    { emit() {} },
+    { mode: "Emoji", theme: whodunit },
+    () => {},
+  );
+  t.after(() => room.destroy());
+  let phone;
+  const a = room.add("Ace"),
+    b = room.add("Bee"),
+    c = room.add("Cat");
+  a.socket =
+    b.socket =
+    c.socket =
+      {
+        emit(event, data) {
+          if (event === "state") phone = data;
+        },
+      };
+  room.start();
+  room.advance();
+  const { answer, items, cols, rows } = room.board;
+  assert.equal(phone.target, "puff");
+  assert.equal(phone.culprit, undefined);
+  assert.equal(phone.board, undefined);
+  room.aim(
+    c,
+    { ...items.find((p) => p.id === answer.suspect), round: 1 },
+    true,
+  );
+  assert.equal(c.score, 0);
+  assert.ok(c.locked);
+  room.aim(
+    a,
+    { x: answer.x + 0.5 / cols, y: answer.y + 0.38 / rows, round: 1 },
+    true,
+  );
+  assert.equal(room.winner.id, a.id);
+  room.aim(b, { ...answer, round: 1 }, true);
+  assert.equal(room.finishes[1].id, b.id);
+  assert.equal(phone.phase, "hunt");
+  assert.equal(phone.culprit, undefined);
+  room.advance();
+  assert.equal(phone.culprit, answer.suspect);
+  room.advance();
+  assert.equal(phone.culprit, undefined);
+  assert.notEqual(room.board.answer.suspect, answer.suspect);
+});
+
 test("every board has one visible target and no repeat targets across a match", () => {
   for (const [mode, theme] of [
     ...options.theme.map((theme) => ["Emoji", theme]),
