@@ -3,7 +3,7 @@ import beach from "./beach/scene.json" with { type: "json" };
 import beachMasks from "./beach/masks.json" with { type: "json" };
 import airport from "./airport/scene.json" with { type: "json" };
 import airportMasks from "./airport/masks.json" with { type: "json" };
-import { themes, defaults, options, spies } from "./themes.js";
+import { themes, defaults, options, spies, roundTheme } from "./themes.js";
 const scenes = {
   Beach: { ...beach, masks: beachMasks },
   Airport: { ...airport, masks: airportMasks },
@@ -49,13 +49,8 @@ export function sceneHit(theme, { id, x, y, w, h }, player) {
   return false;
 }
 
-const rotation = options.theme.filter((t) => t !== "Shuffle");
-// Use staggered rows with bounded jitter so no target can be buried.
 export function boardFor(config, round, used = []) {
-  const theme =
-    config.theme === "Shuffle"
-      ? rotation[(round - 1) % rotation.length]
-      : config.theme;
+  const theme = roundTheme(config, round);
   if (scenes[theme]) {
     const { items, atlasWidth, atlasHeight } = scenes[theme];
     // The cast stays together. Difficulty changes the scale of the clues.
@@ -78,6 +73,7 @@ export function boardFor(config, round, used = []) {
       target: answer.id,
     };
   }
+  // Use staggered rows with bounded jitter so no target can be buried.
   const pool = themes[theme];
   const target = pick(pool.filter((id) => !used.includes(id)));
   const distractors = pool.filter((id) => id !== target);

@@ -18,12 +18,32 @@ test("all emoji assets exist and game options reject invalid values", () => {
     defaults,
   );
 });
+test("every match starts with emoji and ends with Beach then Airport", () => {
+  const shuffle = ["Faces", "Animals", "Food", "Stuff"];
+  for (const rounds of options.rounds) {
+    for (const theme of [...options.theme, "Beach", "Airport"]) {
+      const config = settings({ rounds, theme });
+      const expected = Array.from({ length: rounds - 2 }, (_, i) =>
+        Object.hasOwn(themes, theme) ? theme : shuffle[i % shuffle.length],
+      );
+      expected.push("Beach", "Airport");
+      assert.deepEqual(
+        Array.from({ length: rounds }, (_, i) => boardFor(config, i + 1).theme),
+        expected,
+      );
+    }
+  }
+});
 test("every board has one visible target and no repeat targets across a match", () => {
   for (const theme of options.theme)
     for (const density of options.density) {
       const used = [];
       for (let round = 1; round <= 10; round++) {
-        const board = boardFor({ ...defaults, theme, density }, round, used);
+        const board = boardFor(
+          { ...defaults, rounds: 10, theme, density },
+          round,
+          used,
+        );
         assert.equal(
           board.items.length,
           { Beach: 152, Airport: 172 }[board.theme] ??
@@ -42,8 +62,8 @@ test("every board has one visible target and no repeat targets across a match", 
     }
 });
 for (const [name, round, count] of [
-  ["Beach", 5, 152],
-  ["Airport", 6, 172],
+  ["Beach", 4, 152],
+  ["Airport", 5, 172],
 ]) {
   test(
     name +
@@ -169,6 +189,7 @@ test(
           "state",
           (s) => s.phase === "hunt" && s.round === round,
         );
+      assert.equal(state.theme, ["Faces", "Beach", "Airport"][round - 1]);
       const data = { ...state.board.answer, round };
       returning.emit("move", data);
       assert.equal((await waitFor(host, "cursor")).x, data.x);
@@ -181,6 +202,7 @@ test(
     host.emit("act", "start");
     const again = await waitFor(host, "state", (s) => s.phase === "ready");
     assert.equal(again.players[0].score, 0);
+    assert.equal(again.theme, "Faces");
     host.emit("act", "leave");
     await waitFor(b, "closed");
   },

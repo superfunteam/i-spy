@@ -4,9 +4,7 @@ import { io } from "socket.io-client";
 import assert from "node:assert/strict";
 const base = process.env.GAME_URL || "http://localhost:4173";
 const root = process.env.CAPTURE;
-const scene = ["airport", "beach"].find((name) =>
-  process.argv.includes("--" + name),
-);
+const rounds = Number(process.env.ROUNDS || 3);
 const errors = [];
 const browser = await chromium.launch({ channel: "chrome" });
 const connections = [];
@@ -39,16 +37,17 @@ try {
     phone = await view(390, 844, true);
   await screenshot(host, "Title");
   await click(host, "settings");
-  await host.selectOption("#rounds", "3");
+  await host.selectOption("#rounds", String(rounds));
   await host.selectOption("#seconds", "15");
   await click(host, "close");
   await click(host, "host");
   await host.mouse.move(2, 2);
   const code = await host.locator(".invite strong").textContent();
-  if (scene) {
-    await click(host, scene);
-    await host.waitForSelector(`[data-do="${scene}"][aria-pressed=true]`);
-  }
+  assert.deepEqual(await host.locator(".roundOrder span").allTextContents(), [
+    `${rounds - 2} × Emoji`,
+    "Beach",
+    "Airport",
+  ]);
   await phone.goto(base + "/?room=" + code);
   await phone.fill("#name", "Waffles");
   await phone.locator('[data-index="3"]').click();
@@ -56,27 +55,25 @@ try {
   await screenshot(phone, "Pick-a-spy");
   await click(phone, "submit");
   await phone.waitForSelector(".phoneWaiting");
-  let second;
-  if (scene) {
-    second = await view(360, 720, true);
-    await second.goto(base + "/?room=" + code);
-    await second.fill("#name", "Dash");
-    await second.locator('[data-index="0"]').click();
-    await click(second, "submit");
-    await second.waitForSelector(".phoneWaiting");
-  }
-  const names = ["Dash", "Pip", "Zoe", "Agent K", "Nova", "Sly", "Boom"];
-  for (const [i, avatar] of [0, 2, 7, 9, 5, 4, 6].entries()) {
-    if (scene && i === 0) continue;
+  const second = await view(360, 720, true);
+  await second.goto(base + "/?room=" + code);
+  await second.fill("#name", "Dash");
+  await second.locator('[data-index="0"]').click();
+  await click(second, "submit");
+  await second.waitForSelector(".phoneWaiting");
+  const names = ["Pip", "Zoe", "Agent K", "Nova", "Sly", "Boom"];
+  for (const [i, avatar] of [2, 7, 9, 5, 4, 6].entries()) {
     const player = io(base, { transports: ["websocket"], forceNew: true });
     connections.push(player);
     player.emit("join", { code, name: names[i], avatar });
-    await host.waitForSelector(".agent:nth-child(" + (i + 2) + ")");
+    await host.waitForSelector(".agent:nth-child(" + (i + 3) + ")");
     if (i === 3) await screenshot(host, "Briefing");
   }
   await screenshot(host, "Full-room");
   await click(phone, "start");
-  for (let round = 1; round <= 3; round++) {
+  for (let round = 1; round <= rounds; round++) {
+    const scene =
+      round === rounds ? "airport" : round === rounds - 1 ? "beach" : null;
     await phone.waitForSelector("#pad");
     await host.waitForSelector(".sight");
     assert.equal(await host.locator(".sight").count(), 8);
@@ -102,9 +99,9 @@ try {
           "/" + scene + "/" + id + ".webp",
         );
       }
-      if (round === 1 && root) {
+      if (root) {
         await host.locator(".field").screenshot({
-          path: root + "/field.png",
+          path: root + "/" + scene + "-field.png",
           style: ".markers{visibility:hidden}",
         });
       }
@@ -174,7 +171,7 @@ try {
   await host.waitForSelector(".countdown");
   assert.deepEqual(errors, []);
   console.log(
-    "Passed three rounds with eight spies, phone drag, pause, reconnect, scoring and rematch.",
+    `Passed ${rounds} rounds ending in Beach and Airport with eight spies, phone drag, pause, reconnect, scoring and rematch.`,
   );
 } finally {
   connections.forEach((s) => s.disconnect());

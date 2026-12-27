@@ -33,13 +33,23 @@ export const illustrations = {
     title: "Last Call for Ham",
   },
 };
+export const finale = ["Beach", "Airport"];
+const emojiThemes = Object.keys(themes);
 export const options = {
   rounds: [3, 5, 10],
   seconds: [15, 30, 60],
-  theme: ["Shuffle", ...Object.keys(themes), ...Object.keys(illustrations)],
+  theme: ["Shuffle", ...emojiThemes],
   density: ["Chill", "Classic", "Chaos"],
   animate: [true, false],
 };
+export function roundTheme({ rounds, theme }, round) {
+  const emojiRounds = rounds - finale.length;
+  if (round > emojiRounds) return finale[round - emojiRounds - 1];
+  return theme === "Shuffle"
+    ? emojiThemes[(round - 1) % emojiThemes.length]
+    : theme;
+}
+
 export const spies = [
   "Fox",
   "Frog",

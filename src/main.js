@@ -3,7 +3,7 @@ import "./decor.js";
 import { io } from "socket.io-client";
 import QRCode from "qrcode";
 import confetti from "canvas-confetti";
-import { defaults, options, spies, illustrations } from "./themes.js";
+import { defaults, options, spies, illustrations, finale } from "./themes.js";
 import { pieces } from "./board.js";
 import { icon } from "./icons.js";
 import { audio, sound, syncMusic, unlock, roundMusic } from "./audio.js";
@@ -31,11 +31,17 @@ const target = () =>
 const countdown = () =>
   `<div class="countdown"><h2>Round ${state.round}${illustration()?.title ? " · " + illustration().title : ""}</h2>${target()}<h1>${illustration()?.prompt || "Find this emoji!"}</h1><strong id="count"></strong></div>`;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let config = {
-  ...defaults,
-  animate: !reduced,
-  ...JSON.parse(localStorage.gameOptions || "{}"),
-};
+function savedConfig() {
+  const saved = JSON.parse(localStorage.gameOptions || "{}");
+  // Older hosts may have saved Beach or Airport as a single-scene game.
+  return {
+    ...defaults,
+    animate: !reduced,
+    ...saved,
+    theme: options.theme.includes(saved.theme) ? saved.theme : defaults.theme,
+  };
+}
+let config = savedConfig();
 let session = JSON.parse(sessionStorage.spy || "null"),
   state = null,
   host = false,
@@ -101,14 +107,19 @@ function picker(taken = []) {
     "</div>"
   );
 }
+function ensureConnection() {
+  // A page restore can fire while the initial Socket.IO handshake is in flight.
+  // Repeating connect() then sends a second CONNECT and invalidates the session.
+  if (!socket.active) socket.connect();
+}
 function watch() {
   const code = $("#code")?.value;
   if (!code || code.length !== 3) {
     if ($(".picker")) $(".picker").outerHTML = picker();
     return;
   }
-  if (!socket.connected) socket.connect();
-  else socket.emit("watch", code);
+  if (socket.connected) socket.emit("watch", code);
+  else ensureConnection();
 }
 socket.on("taken", (code, ids) => {
   if ($("#code")?.value === code && $(".picker"))
@@ -164,7 +175,7 @@ function settings() {
   const labels = {
     rounds: "Rounds",
     seconds: "Round time",
-    theme: "Scene",
+    theme: "Emoji theme",
     density: "Difficulty",
     animate: "Animated emoji",
     music: "Music",
@@ -212,11 +223,8 @@ function refreshAudio() {
 }
 const cachedArt = new Map();
 function lobby() {
-  for (const [theme, { folder, plate }] of Object.entries(illustrations)) {
-    const inRotation =
-      config.theme === "Shuffle" &&
-      options.theme.indexOf(theme) <= config.rounds;
-    if (config.theme !== theme && !inRotation) continue;
+  for (const theme of finale) {
+    const { folder, plate } = illustrations[theme];
     for (const asset of [plate, "cast"]) {
       const src = "/" + folder + "/" + asset + ".webp";
       if (cachedArt.has(src)) continue;
@@ -225,12 +233,15 @@ function lobby() {
       cachedArt.set(src, img);
     }
   }
-  const choices = Object.entries(illustrations)
-    .map(
-      ([theme, { folder, icon }]) =>
-        `<button data-do="${folder}" data-scene="${theme}" class="sceneChoice" aria-pressed="${config.theme === theme}"><img alt="" src="/${folder}/${icon}.webp">${theme}${config.theme === theme ? " ✓" : ""}</button>`,
-    )
-    .join("");
+  const stages = [
+    ["/emoji/1f60e.webp", `${config.rounds - finale.length} × Emoji`],
+    ...finale.map((theme) => {
+      const { folder, icon } = illustrations[theme];
+      return [`/${folder}/${icon}.webp`, theme];
+    }),
+  ]
+    .map(([src, label]) => `<span><img alt="" src="${src}">${label}</span>`)
+    .join("→");
   const online = state.players.filter((p) => p.online).length;
   const slots = Array.from({ length: 8 }, (_, i) => {
     const p = state.players[i];
@@ -256,8 +267,8 @@ function lobby() {
       <header><h2>Spy squad <small>${online}/8</small></h2>${!me && state.players.length < 8 ? '<button data-do="local" class="link">' + icon("tv") + " Join on TV</button>" : ""}</header>
       <div class="agents">${slots}</div>
       <div class="matchOptions">
-        ${choices}
-        <button data-do="settings" class="summary">${icon("settings")} ${config.rounds} rounds · ${config.seconds}s · ${illustrations[config.theme] ? "" : config.theme + " · "}${config.density}</button>
+        <div class="roundOrder">${stages}</div>
+        <button data-do="settings" class="summary">${icon("settings")} ${config.rounds} rounds · ${config.seconds}s · ${config.theme} · ${config.density}</button>
       </div>
       ${online ? button("start", "Start game", "play") : '<div class="standby"><i></i>Waiting for spies…</div>'}
     </div>
@@ -612,7 +623,7 @@ function connect(event, data) {
     socket.once("connect", () => {
       if (entering) socket.emit(event, data);
     });
-    socket.connect();
+    ensureConnection();
   }
 }
 async function wake() {
@@ -629,7 +640,7 @@ async function wake() {
 function restoreConnection() {
   if (!session || document.visibilityState !== "visible") return;
   wake();
-  if (!socket.connected) socket.connect();
+  ensureConnection();
 }
 document.addEventListener("visibilitychange", restoreConnection);
 window.addEventListener("online", restoreConnection);
@@ -711,11 +722,7 @@ function reset() {
   roundMusic(null, 0);
   modal.close();
   history.replaceState(null, "", "/");
-  config = {
-    ...defaults,
-    animate: !reduced,
-    ...JSON.parse(localStorage.gameOptions || "{}"),
-  };
+  config = savedConfig();
   home();
 }
 document.addEventListener("fullscreenchange", () => {
@@ -742,11 +749,6 @@ document.addEventListener("click", async (e) => {
     b.setAttribute("aria-checked", value);
     changePref(b.dataset.pref, value);
   }
-  if (b.dataset.scene)
-    return changePref(
-      "theme",
-      config.theme === b.dataset.scene ? "Shuffle" : b.dataset.scene,
-    );
   switch (key) {
     case "host":
       syncMusic(true);

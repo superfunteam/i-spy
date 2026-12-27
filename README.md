@@ -25,19 +25,29 @@ npm start
 
 ## Configure a match
 
-Use the gear on the title screen or in the lobby. Choose 3, 5 or 10 rounds, 15, 30 or 60 seconds each, and Faces, Animals, Food, Stuff, Beach, Airport or Shuffle. Shuffle cycles through those six scenes. Airport appears in round six of a 10-round Shuffle match. Chill has 200 emoji, Classic has 378 and Chaos has 630. Toggle animated emoji, music and sound effects independently. Motion starts off if your browser requests reduced motion. In animated mode, a maximum of 36 pieces move at once, with up to three copies of each clip. The asset builder checks that the subject remains visible throughout each loop.
+Use the gear on the title screen or in the lobby. Choose 3, 5 or 10 rounds and 15, 30 or 60 seconds per round. Every match and rematch starts with emoji and saves the last two rounds for **Beach** and **Airport**, in that order. The TV lobby previews the lineup.
+
+| Rounds | Emoji rounds | Beach | Airport |
+| --- | --- | --- | --- |
+| 3 | 1 | 2 | 3 |
+| 5 (default) | 1–3 | 4 | 5 |
+| 10 | 1–8 | 9 | 10 |
+
+The **Emoji theme** setting applies to the opening rounds. Shuffle cycles through Faces, Animals, Food and Stuff. Pick one theme to use it for every emoji round.
+
+Chill has 200 emoji, Classic has 378 and Chaos has 630. Toggle animated emoji, music and sound effects independently. Motion starts off if your browser requests reduced motion. In animated mode, a maximum of 36 pieces move at once, with up to three copies of each clip. The asset builder checks that the subject remains visible throughout each loop.
 
 The two ElevenLabs instrumental tracks alternate during play. A Web Audio speed curve follows the timer from 0.82× to 1.38×. The lobby has its own loop. After a host refresh, browsers may require a tap to enable audio.
 
 ## Beach · The Great Sausage Escape
 
-Tap **Beach** in the TV lobby to play the illustrated beach for every round. Tap it again to return to Shuffle. Each phone shows a large copy of the target on the touchpad throughout the hunt. The beach stays still, even with animated emoji enabled. Chill chooses larger clues, Classic draws from all 152 pieces and Chaos picks smaller ones.
+The beach is the second-to-last round. Each phone shows a large copy of the target on the touchpad throughout the hunt. The beach stays still, even with animated emoji enabled. Chill chooses larger clues, Classic draws from all 152 pieces and Chaos picks smaller ones.
 
 The cookout starts on the left where D12 steals a sausage. Follow the loose leash past the volleyball court to the spilled lemonade and the band. Offshore, a regatta and a dog on a surfboard compete for attention.
 
 ## Airport · Last Call for Ham
 
-Choose **Airport** in the lobby to play only the holiday terminal. The family in matching striped pajamas has lost its dinner at security. Track the empty suitcase, the emotional support pig and the skateboarding ham through the crowd. All 172 airport pieces can be clues in Classic. As with Beach, Chill draws larger clues and Chaos focuses on small details. The picture stays still and every phone keeps the same cutout on its pad during the hunt.
+The match ends at the holiday terminal. The family in matching striped pajamas has lost its dinner at security. Track the empty suitcase, the emotional support pig and the skateboarding ham through the crowd. All 172 airport pieces can be clues in Classic. As with Beach, Chill draws larger clues and Chaos focuses on small details. The picture stays still and every phone keeps the same cutout on its pad during the hunt.
 
 ## Editing illustrated scenes
 
@@ -56,8 +66,7 @@ Rooms and scores live in memory on that single instance. A redeploy or server re
 ## Verification
 
 - `npm test` runs board, asset, scoring, seat and multiplayer tests.
-- `npm run smoke` runs a three-round browser test against a running server with Chrome installed. It uses one TV browser, one emulated touch phone and seven Socket.IO players. Override the origin with GAME_URL for a different local port.
-- `npm run smoke -- --airport` or `npm run smoke -- --beach` plays the chosen scene and compares two touch controllers with the TV.
+- `npm run smoke` runs a three-round browser test against a running server with Chrome installed. It uses one TV browser, two emulated touch phones and six Socket.IO players. It checks the lobby order and compares both phones’ clues with the TV for Beach and Airport. Set ROUNDS to 5 or 10 for longer matches and GAME_URL to change the origin.
 - `node scripts/recovery.js` tests a laptop and one controller through two full rounds. It interrupts each connection during Animals and checks automatic recovery. Set GAME_URL to the running site.
 - For a local Netlify check, run `npm run build`, then `npx netlify-cli@27.33.0 dev --offline --no-open --framework '#static' --dir dist --port 8896`. In another terminal run `GAME_URL=http://localhost:8896 npm run smoke`.
 
