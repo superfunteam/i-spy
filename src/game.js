@@ -4,7 +4,14 @@ import beach from "./beach/scene.json" with { type: "json" };
 import beachMasks from "./beach/masks.json" with { type: "json" };
 import airport from "./airport/scene.json" with { type: "json" };
 import airportMasks from "./airport/masks.json" with { type: "json" };
-import { themes, defaults, options, spies, roundTheme } from "./themes.js";
+import {
+  themes,
+  defaults,
+  options,
+  spies,
+  roundTheme,
+  waldoThemes,
+} from "./themes.js";
 const scenes = {
   Beach: { ...beach, masks: beachMasks },
   Airport: { ...airport, masks: airportMasks },
@@ -50,8 +57,8 @@ export function sceneHit(theme, { id, x, y, w, h, flip }, player) {
   return false;
 }
 
-export function boardFor(config, round, used = []) {
-  const theme = roundTheme(config, round);
+export function boardFor(config, round, used = [], pictures = waldoThemes) {
+  const theme = roundTheme(config, round, pictures);
   if (scenes[theme]) {
     const { atlasWidth, atlasHeight } = scenes[theme];
     const { items, mirror, obscured } = arrange(theme, scenes[theme]);
@@ -221,6 +228,15 @@ export class Room {
       return;
     this.players = this.active;
     for (const p of this.players) p.score = 0;
+    // Choose the scene order once per match so reconnects keep the same draw.
+    this.pictures = [...waldoThemes];
+    for (let i = this.pictures.length - 1; i > 0; i--) {
+      const j = randomInt(i + 1);
+      [this.pictures[i], this.pictures[j]] = [
+        this.pictures[j],
+        this.pictures[i],
+      ];
+    }
     this.used = [];
     this.round = 0;
     this.next();
@@ -241,7 +257,7 @@ export class Room {
     this.send();
   }
   next() {
-    this.board = boardFor(this.config, ++this.round, this.used);
+    this.board = boardFor(this.config, ++this.round, this.used, this.pictures);
     this.used.push(this.board.target);
     this.phase = "ready";
     this.winner = null;

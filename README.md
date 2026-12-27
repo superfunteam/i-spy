@@ -25,15 +25,13 @@ npm start
 
 ## Configure a match
 
-Use the gear on the title screen or in the lobby. Choose 3, 5 or 10 rounds and 15, 30 or 60 seconds per round. Every match and rematch starts with emoji and saves the last two rounds for **Beach** and **Airport**, in that order. The TV lobby previews the lineup.
+Pick a mode above **Host game**. The host’s browser remembers the selection. Change it for everyone from the gear in the TV lobby. The lobby shows the round counts before you start.
 
-| Rounds | Emoji rounds | Beach | Airport |
-| --- | --- | --- | --- |
-| 3 | 1 | 2 | 3 |
-| 5 (default) | 1–3 | 4 | 5 |
-| 10 | 1–8 | 9 | 10 |
+- **Emoji** uses only emoji boards. Choose **All** for Faces, Animals, Food and Stuff in rotation, or choose one emoji theme in settings.
+- **Waldo** uses only illustrated scenes. Each match draws the scenes in a random order and plays every available scene before repeating one. Repeated scenes get fresh layouts and clues.
+- **Shuffle** is the default. It starts with emoji and finishes with illustrated scenes, splitting the rounds evenly. An odd round goes to Waldo if there’s another distinct scene available, otherwise it goes to Emoji.
 
-The **Emoji theme** setting applies to the opening rounds. Shuffle cycles through Faces, Animals, Food and Stuff. Pick one theme to use it for every emoji round.
+Choose 3, 5 or 10 rounds and 15, 30 or 60 seconds per round in settings. Rematches keep the mode and draw a new scene order.
 
 Chill has 200 emoji, Classic has 378 and Chaos has 630. Toggle animated emoji, music and sound effects independently. Motion starts off if your browser requests reduced motion. In animated mode, a maximum of 36 pieces move at once, with up to three copies of each clip. The asset builder checks that the subject remains visible throughout each loop.
 
@@ -41,13 +39,13 @@ The two ElevenLabs instrumental tracks alternate during play. A Web Audio speed 
 
 ## Beach · The Great Sausage Escape
 
-The beach is the second-to-last round. Each phone shows a large copy of the target on the touchpad throughout the hunt. Each round places 152 pieces from a pool of 176. The jetty can move to the other side of the shore. Boats, surfers and swimmers stay in the water.
+Each phone shows a large copy of the target on the touchpad throughout the hunt. Each round places 152 pieces from a pool of 176. The jetty can move to the other side of the shore. Boats, surfers and swimmers stay in the water.
 
 The cookout starts when D12 steals a sausage. Follow the loose leash past the volleyball court to the spilled lemonade and the band. Offshore, a regatta and a dog on a surfboard compete for attention.
 
 ## Airport · Last Call for Ham
 
-The match ends at the holiday terminal. The family in matching striped pajamas has lost its dinner at security. Track the empty suitcase, the emotional support pig and the skateboarding ham through the crowd. Each round places 172 pieces from a pool of 196. Security, boarding and the coffee kiosk move around the concourse.
+The family in matching striped pajamas has lost its dinner at security. Track the empty suitcase, the emotional support pig and the skateboarding ham through the crowd. Each round places 172 pieces from a pool of 196. Security, boarding and the coffee kiosk move around the concourse.
 
 ## How the scenes shuffle
 
@@ -56,6 +54,8 @@ The server builds one layout per illustrated round. Story groups stay together, 
 Chill chooses larger clues, Classic draws from the visible cast and Chaos favors small details. The server checks visibility from front to back, retries crowded layouts and excludes clues estimated below 92% visible. Hits use the same mirrored outline as the clue.
 
 ## Editing illustrated scenes
+
+Waldo and Shuffle use the keys in `illustrations` in [themes.js](src/themes.js). Register each playable picture there once its server scene, layout and client art are ready. The mode picker and round counts update automatically.
 
 The [airport plan](src/airport/plan.txt) and [beach plan](src/beach/plan.txt) list the cast. The first two columns are original storyboard coordinates or dashes for new art. The next two specify maximum dimensions in a 2200 × 1000 world. Change group locations and placement rules in [scene-layout.js](src/scene-layout.js). Letters follow the sheet order, with numbers starting at 1 within each group. Keep the order stable to preserve IDs. Replace individual transparent WebPs in the corresponding public folder or import a full sheet with `node scripts/split-scene.js airport chase /path/to/chase.png` or `node scripts/split-scene.js beach party /path/to/party.png`.
 
@@ -72,7 +72,7 @@ Rooms and scores live in memory on that single instance. A redeploy or server re
 ## Verification
 
 - `npm test` runs board, asset, scoring, seat and multiplayer tests.
-- `npm run smoke` runs a three-round browser test against a running server with Chrome installed. It uses one TV browser, two emulated touch phones and six Socket.IO players. It checks the lobby order and compares both phones’ clues with the TV for Beach and Airport. Set ROUNDS to 5 or 10 for longer matches and GAME_URL to change the origin.
+- `npm run smoke` runs a three-round browser test against a running server with Chrome installed. It uses one TV browser, two emulated touch phones and six Socket.IO players. It checks the saved mode, lobby preview, round types and shared picture clues. Set MODE to Emoji, Waldo or Shuffle, ROUNDS to 5 or 10 for longer matches and GAME_URL to change the origin.
 - `node scripts/recovery.js` tests a laptop and one controller through two full rounds. It interrupts each connection during Animals and checks automatic recovery. Set GAME_URL to the running site.
 - For a local Netlify check, run `npm run build`, then `npx netlify-cli@27.33.0 dev --offline --no-open --framework '#static' --dir dist --port 8896`. In another terminal run `GAME_URL=http://localhost:8896 npm run smoke`.
 

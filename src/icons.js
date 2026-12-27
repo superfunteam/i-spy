@@ -16,7 +16,13 @@ import link from "heroicons/24/outline/link.svg?raw";
 import user from "heroicons/24/solid/user.svg?raw";
 import clock from "heroicons/24/outline/clock.svg?raw";
 import check from "heroicons/24/solid/check-circle.svg?raw";
+import smile from "heroicons/24/outline/face-smile.svg?raw";
+import search from "heroicons/24/outline/magnifying-glass.svg?raw";
+const shuffle = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h2c5 0 9 12 14 12h2m-3-3 3 3-3 3M3 18h2c2 0 3-1 5-3.4M14 9.4C16 7 17 6 19 6h2m-3-3 3 3-3 3"/></svg>`;
 const glyphs = {
+  smile,
+  search,
+  shuffle,
   tv,
   phone,
   audio,

@@ -1,10 +1,15 @@
 // Start a production build with npm start before running this check.
+import { illustrations, waldoCount } from "../src/themes.js";
 import { chromium } from "playwright-core";
 import { io } from "socket.io-client";
 import assert from "node:assert/strict";
 const base = process.env.GAME_URL || "http://localhost:4173";
 const root = process.env.CAPTURE;
 const rounds = Number(process.env.ROUNDS || 3);
+const mode = process.env.MODE || "Shuffle";
+const drawn = waldoCount({ mode, rounds });
+const folders = Object.values(illustrations).map(({ folder }) => folder);
+const seen = new Set();
 const errors = [];
 const browser = await chromium.launch({ channel: "chrome" });
 const connections = [];
@@ -35,6 +40,12 @@ const click = (p, k) =>
 try {
   const host = await view(1536, 864),
     phone = await view(390, 844, true);
+  await host.locator(".modePicker label").filter({ hasText: mode }).click();
+  await host.reload();
+  assert.equal(
+    await host.locator(".modePicker input:checked").inputValue(),
+    mode,
+  );
   await screenshot(host, "Title");
   await click(host, "settings");
   await host.selectOption("#rounds", String(rounds));
@@ -43,11 +54,15 @@ try {
   await click(host, "host");
   await host.mouse.move(2, 2);
   const code = await host.locator(".invite strong").textContent();
-  assert.deepEqual(await host.locator(".roundOrder span").allTextContents(), [
-    `${rounds - 2} × Emoji`,
-    "Beach",
-    "Airport",
-  ]);
+  assert.deepEqual(
+    (await host.locator(".roundOrder span").allTextContents()).map((s) =>
+      s.trim(),
+    ),
+    [
+      ...(rounds > drawn ? [`${rounds - drawn} × Emoji`] : []),
+      ...(drawn ? [`${drawn} × Waldo`] : []),
+    ],
+  );
   await phone.goto(base + "/?room=" + code);
   await phone.fill("#name", "Waffles");
   await phone.locator('[data-index="3"]').click();
@@ -72,16 +87,21 @@ try {
   await screenshot(host, "Full-room");
   await click(phone, "start");
   for (let round = 1; round <= rounds; round++) {
-    const scene =
-      round === rounds ? "airport" : round === rounds - 1 ? "beach" : null;
     await phone.waitForSelector("#pad");
     await host.waitForSelector(".sight");
     assert.equal(await host.locator(".sight").count(), 8);
-    assert.equal(
-      await host.locator(".piece").count(),
-      { beach: 152, airport: 172 }[scene] ?? 378,
-    );
+    const folder = (
+      await host.locator(".find .target").getAttribute("src")
+    ).split("/")[1];
+    const scene = round > rounds - drawn ? folder : null;
+    if (!scene) assert.equal(folder, "emoji");
+    const count = { beach: 152, airport: 172, emoji: 378 }[folder];
+    if (count) assert.equal(await host.locator(".piece").count(), count);
     if (scene) {
+      assert.ok(folders.includes(scene));
+      if (seen.size === folders.length) seen.clear();
+      assert.ok(!seen.has(scene), "use each scene before repeating one");
+      seen.add(scene);
       const answer = host.locator(".answer");
       const id = await answer.getAttribute("data-art");
       const mirrored = await answer.evaluate((el) =>
@@ -202,7 +222,7 @@ try {
   await host.waitForSelector(".countdown");
   assert.deepEqual(errors, []);
   console.log(
-    `Passed ${rounds} rounds ending in Beach and Airport with eight spies, phone drag, pause, reconnect, scoring and rematch.`,
+    `Passed ${rounds} ${mode} rounds with eight spies, phone drag, pause, reconnect, scoring and rematch.`,
   );
 } finally {
   connections.forEach((s) => s.disconnect());

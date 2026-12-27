@@ -12,6 +12,7 @@ for (const key in themes)
     .split(" ")
     .map((s) => s.codePointAt(0).toString(16));
 export const defaults = {
+  mode: "Shuffle",
   rounds: 5,
   seconds: 30,
   theme: "Shuffle",
@@ -33,21 +34,33 @@ export const illustrations = {
     title: "Last Call for Ham",
   },
 };
-export const finale = ["Beach", "Airport"];
+export const waldoThemes = Object.keys(illustrations);
 const emojiThemes = Object.keys(themes);
 export const options = {
+  mode: ["Emoji", "Waldo", "Shuffle"],
   rounds: [3, 5, 10],
   seconds: [15, 30, 60],
   theme: ["Shuffle", ...emojiThemes],
   density: ["Chill", "Classic", "Chaos"],
   animate: [true, false],
 };
-export function roundTheme({ rounds, theme }, round) {
-  const emojiRounds = rounds - finale.length;
-  if (round > emojiRounds) return finale[round - emojiRounds - 1];
-  return theme === "Shuffle"
+// Keep Shuffle balanced. Give an odd round to Waldo when there is another
+// distinct picture to play, otherwise use it for emoji.
+export function waldoCount({ mode, rounds }) {
+  if (mode === "Emoji") return 0;
+  if (mode === "Waldo") return rounds;
+  return waldoThemes.length > Math.floor(rounds / 2)
+    ? Math.ceil(rounds / 2)
+    : Math.floor(rounds / 2);
+}
+
+export function roundTheme(config, round, pictures = waldoThemes) {
+  const emojiRounds = config.rounds - waldoCount(config);
+  if (round > emojiRounds)
+    return pictures[(round - emojiRounds - 1) % pictures.length];
+  return config.theme === "Shuffle"
     ? emojiThemes[(round - 1) % emojiThemes.length]
-    : theme;
+    : config.theme;
 }
 
 export const spies = [

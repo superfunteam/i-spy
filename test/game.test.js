@@ -5,7 +5,14 @@ import { existsSync } from "node:fs";
 import { io } from "socket.io-client";
 import { Room, boardFor, settings, sceneHit } from "../src/game.js";
 import { makeServer } from "../src/server.js";
-import { defaults, themes, options } from "../src/themes.js";
+import {
+  defaults,
+  themes,
+  options,
+  waldoThemes,
+  waldoCount,
+  roundTheme,
+} from "../src/themes.js";
 import animated from "../src/animated.json" with { type: "json" };
 
 test("all emoji assets exist and game options reject invalid values", () => {
@@ -14,41 +21,72 @@ test("all emoji assets exist and game options reject invalid values", () => {
   for (const id of animated)
     assert.ok(existsSync("public/emoji/" + id + "-a.webp"));
   assert.deepEqual(
-    settings({ rounds: 500, seconds: -2, theme: "nope", animate: "true" }),
+    settings({
+      mode: "nope",
+      rounds: 500,
+      seconds: -2,
+      theme: "nope",
+      animate: "true",
+    }),
     defaults,
   );
 });
-test("every match starts with emoji and ends with Beach then Airport", () => {
-  const shuffle = ["Faces", "Animals", "Food", "Stuff"];
+test("all match lengths respect mode, emoji selection and scene rotation", () => {
   for (const rounds of options.rounds) {
-    for (const theme of [...options.theme, "Beach", "Airport"]) {
-      const config = settings({ rounds, theme });
-      const expected = Array.from({ length: rounds - 2 }, (_, i) =>
-        Object.hasOwn(themes, theme) ? theme : shuffle[i % shuffle.length],
-      );
-      expected.push("Beach", "Airport");
-      assert.deepEqual(
-        Array.from({ length: rounds }, (_, i) => boardFor(config, i + 1).theme),
-        expected,
-      );
+    for (const mode of options.mode) {
+      for (const theme of [...options.theme, "Beach", "Airport"]) {
+        const config = settings({ rounds, mode, theme });
+        const drawn = waldoCount(config);
+        if (mode === "Emoji") assert.equal(drawn, 0);
+        if (mode === "Waldo") assert.equal(drawn, rounds);
+        if (mode === "Shuffle") {
+          assert.ok(Math.abs(rounds - 2 * drawn) <= 1);
+          assert.equal(waldoCount({ ...config, rounds: 3 }), 2);
+        }
+        const order = Array.from({ length: rounds }, (_, i) =>
+          roundTheme(config, i + 1),
+        );
+        const emoji = order.slice(0, rounds - drawn);
+        const cycle = Object.hasOwn(themes, theme)
+          ? [theme]
+          : Object.keys(themes);
+        assert.deepEqual(
+          emoji,
+          emoji.map((_, i) => cycle[i % cycle.length]),
+        );
+        const scenes = order.slice(rounds - drawn);
+        assert.deepEqual(
+          scenes,
+          scenes.map((_, i) => waldoThemes[i % waldoThemes.length]),
+        );
+      }
     }
   }
 });
 test("every board has one visible target and no repeat targets across a match", () => {
-  for (const theme of options.theme)
+  for (const [mode, theme] of [
+    ...options.theme.map((theme) => ["Emoji", theme]),
+    ["Waldo", "Shuffle"],
+    ["Shuffle", "Shuffle"],
+  ])
     for (const density of options.density) {
       const used = [];
       for (let round = 1; round <= 10; round++) {
         const board = boardFor(
-          { ...defaults, rounds: 10, theme, density },
+          { ...defaults, rounds: 10, mode, theme, density },
           round,
           used,
         );
-        assert.equal(
-          board.items.length,
-          { Beach: 152, Airport: 172 }[board.theme] ??
+        if (waldoThemes.includes(board.theme)) {
+          assert.ok(
+            board.items.length > 0 && board.atlasWidth && board.atlasHeight,
+          );
+        } else {
+          assert.equal(
+            board.items.length,
             { Chill: 200, Classic: 378, Chaos: 630 }[density],
-        );
+          );
+        }
         assert.equal(
           board.items.filter((p) => p.id === board.target).length,
           1,
@@ -61,15 +99,18 @@ test("every board has one visible target and no repeat targets across a match", 
       }
     }
 });
-for (const [name, round, count] of [
-  ["Beach", 4, 152],
-  ["Airport", 5, 172],
+for (const [name, count] of [
+  ["Beach", 152],
+  ["Airport", 172],
 ]) {
   test(
     name +
       " cutouts match the map, every center scores, and distant shots miss",
     () => {
-      const board = boardFor({ ...defaults, theme: "Shuffle" }, round);
+      const board = boardFor(
+        { ...defaults, mode: "Waldo" },
+        waldoThemes.indexOf(name) + 1,
+      );
       assert.equal(board.theme, name);
       assert.equal(new Set(board.items.map((p) => p.id)).size, count);
       for (const p of board.items) {
@@ -182,6 +223,7 @@ test(
     const returning = open("polling");
     returning.emit("join", session);
     assert.equal((await waitFor(returning, "session")).id, session.id);
+    const pictures = new Set();
     for (let round = 1; round <= 3; round++) {
       if (round !== 1)
         state = await waitFor(
@@ -189,7 +231,12 @@ test(
           "state",
           (s) => s.phase === "hunt" && s.round === round,
         );
-      assert.equal(state.theme, ["Faces", "Beach", "Airport"][round - 1]);
+      if (round === 1) assert.equal(state.theme, "Faces");
+      else {
+        assert.ok(waldoThemes.includes(state.theme));
+        assert.ok(!pictures.has(state.theme));
+        pictures.add(state.theme);
+      }
       const data = { ...state.board.answer, round };
       returning.emit("move", data);
       assert.equal((await waitFor(host, "cursor")).x, data.x);

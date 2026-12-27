@@ -3,7 +3,14 @@ import "./decor.js";
 import { io } from "socket.io-client";
 import QRCode from "qrcode";
 import confetti from "canvas-confetti";
-import { defaults, options, spies, illustrations, finale } from "./themes.js";
+import {
+  defaults,
+  options,
+  spies,
+  illustrations,
+  waldoThemes,
+  waldoCount,
+} from "./themes.js";
 import { pieces } from "./board.js";
 import { icon } from "./icons.js";
 import { audio, sound, syncMusic, unlock, roundMusic } from "./audio.js";
@@ -38,6 +45,7 @@ function savedConfig() {
     ...defaults,
     animate: !reduced,
     ...saved,
+    mode: options.mode.includes(saved.mode) ? saved.mode : defaults.mode,
     theme: options.theme.includes(saved.theme) ? saved.theme : defaults.theme,
   };
 }
@@ -81,11 +89,25 @@ function screen(mode, html) {
   document.body.className = mode + (config.animate ? "" : " still");
   app.innerHTML = html;
 }
+const modeIcons = { Emoji: "smile", Waldo: "search", Shuffle: "shuffle" };
+function modePicker() {
+  return `<fieldset class="modePicker"><legend class="sr-only">Game mode</legend>
+    ${options.mode
+      .map(
+        (mode) => `<label>
+      <input class="sr-only" type="radio" name="mode" value="${mode}" ${config.mode === mode ? "checked" : ""}>
+      <span>${icon(modeIcons[mode])}${mode}</span>
+    </label>`,
+      )
+      .join("")}
+  </fieldset>`;
+}
 function home() {
   screen(
     "home",
     tools() +
       `<section class="title pop">${logo}
+    ${modePicker()}
     <div class="actions">${button("host", "Host game", "tv")}${button("join", "Join game", "phone", "light")}</div>
     <button data-do="help" class="link help">${icon("help")} How to play</button></section>`,
   );
@@ -173,6 +195,7 @@ function help() {
 }
 function settings() {
   const labels = {
+    mode: "Game mode",
     rounds: "Rounds",
     seconds: "Round time",
     theme: "Emoji theme",
@@ -185,11 +208,15 @@ function settings() {
     `<div class="setting"><label for="${key}">${labels[key]}</label>${
       typeof selected === "boolean"
         ? `<button id="${key}" data-pref="${key}" role="switch" aria-checked="${selected}" class="toggle"></button>`
-        : `<select id="${key}" data-pref="${key}">${values.map((value) => `<option ${selected === value ? "selected" : ""} value="${value}">${value}${key === "seconds" ? " sec" : ""}</option>`).join("")}</select>`
+        : `<select id="${key}" data-pref="${key}">${values.map((value) => `<option ${selected === value ? "selected" : ""} value="${value}">${key === "theme" && value === "Shuffle" ? "All" : value}${key === "seconds" ? " sec" : ""}</option>`).join("")}</select>`
     }</div>`;
   openModal(
     "Game settings",
     Object.keys(options)
+      .filter((key) => key !== "mode" || host)
+      .filter(
+        (key) => config.mode !== "Waldo" || !["theme", "animate"].includes(key),
+      )
       .map((k) => row(k, options[k], config[k]))
       .join("") +
       Object.keys(audio)
@@ -210,6 +237,10 @@ function changePref(key, value) {
     localStorage.gameOptions = JSON.stringify(config);
     document.body.classList.toggle("still", !config.animate);
     if (host) act("set", config);
+    if (key === "mode" && modal.open) {
+      settings();
+      $("#mode").focus();
+    }
   }
 }
 function refreshAudio() {
@@ -223,7 +254,8 @@ function refreshAudio() {
 }
 const cachedArt = new Map();
 function lobby() {
-  for (const theme of finale) {
+  const drawn = waldoCount(config);
+  for (const theme of drawn ? waldoThemes : []) {
     const { folder, plate } = illustrations[theme];
     for (const asset of [plate, "cast"]) {
       const src = "/" + folder + "/" + asset + ".webp";
@@ -234,13 +266,14 @@ function lobby() {
     }
   }
   const stages = [
-    ["/emoji/1f60e.webp", `${config.rounds - finale.length} × Emoji`],
-    ...finale.map((theme) => {
-      const { folder, icon } = illustrations[theme];
-      return [`/${folder}/${icon}.webp`, theme];
-    }),
+    [config.rounds - drawn, "Emoji"],
+    [drawn, "Waldo"],
   ]
-    .map(([src, label]) => `<span><img alt="" src="${src}">${label}</span>`)
+    .filter(([count]) => count)
+    .map(
+      ([count, mode]) =>
+        `<span>${icon(modeIcons[mode])}${count} × ${mode}</span>`,
+    )
     .join("→");
   const online = state.players.filter((p) => p.online).length;
   const slots = Array.from({ length: 8 }, (_, i) => {
@@ -268,7 +301,7 @@ function lobby() {
       <div class="agents">${slots}</div>
       <div class="matchOptions">
         <div class="roundOrder">${stages}</div>
-        <button data-do="settings" class="summary">${icon("settings")} ${config.rounds} rounds · ${config.seconds}s · ${config.theme} · ${config.density}</button>
+        <button data-do="settings" class="summary">${icon("settings")} ${config.rounds} rounds · ${config.seconds}s · ${config.mode} · ${config.density}</button>
       </div>
       ${online ? button("start", "Start game", "play") : '<div class="standby"><i></i>Waiting for spies…</div>'}
     </div>
@@ -359,7 +392,7 @@ function controller() {
       <div class="myAim" style="--color:${me.color}"><div class="sight"><i></i><b>${state.players.indexOf(me) + 1}</b></div></div>
       <p>Look for this sight on the TV.<br>Drag to aim, then tap Found it!</p>
       ${canRun ? button("start", "Start game", "play") : "<b>Waiting for the host…</b>"}
-      <small>Room ${state.code} · ${state.players.filter((p) => p.online).length} joined</small></section>`;
+      <small>${config.mode} · Room ${state.code} · ${state.players.filter((p) => p.online).length} joined</small></section>`;
   } else if (state.phase === "ready") {
     content = countdown();
   } else if (state.phase === "final") content = scoreboard();
@@ -733,6 +766,10 @@ document.addEventListener("pointerdown", () => {
   if (!session || host) unlock();
 });
 document.addEventListener("change", (e) => {
+  if (e.target.matches(".modePicker input")) {
+    changePref("mode", e.target.value);
+    sound("pop");
+  }
   if (e.target.matches("select[data-pref]"))
     changePref(e.target.dataset.pref, Number(e.target.value) || e.target.value);
 });
