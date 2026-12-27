@@ -1230,3 +1230,104 @@ dialog .credits {
     display: none;
   }
 }
+
+/* Keep scramble announcements in the console so no part of the clue is covered. */
+.scrambleCall {
+  display: none;
+}
+.game .hud.scrambling {
+  background: linear-gradient(#85165f, #410d48);
+}
+.scrambling .roundLabel {
+  color: #ffdf42;
+  max-width: 35%;
+  font-weight: 900;
+}
+.scrambling .roundLabel span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: white;
+}
+.scrambling .scrambleCall {
+  display: block;
+  color: white;
+  margin-right: 0.25em;
+}
+.scrambling .time b,
+.secured #clock {
+  background: #ffda37;
+  color: var(--ink);
+  min-width: 1.8em;
+  text-align: center;
+  border-radius: 0.36em;
+  padding: 0.12em 0.2em;
+  box-shadow:
+    inset 0 -0.09em #ffa624,
+    0 0.1em #1f0a34;
+}
+.scrambling .time > svg {
+  display: none;
+}
+.scrambling + .bar #progress {
+  background: #ff346f;
+}
+.strip .placed b {
+  width: auto;
+  padding: 0.2em 0.35em;
+  aspect-ratio: auto;
+  border-radius: 0.42em;
+  background: #ffda37;
+  box-shadow: 0 0.12em #ed8318;
+}
+.strip .placed {
+  color: #ffda37;
+}
+.padScreen:has(.scrambling) #pad {
+  border-color: #ffda37;
+}
+.padScreen:has(.scrambling) .dragHint {
+  color: #ffda37;
+}
+.secured .fileHeading .circle {
+  width: 40px;
+}
+.secured h1 {
+  color: #bf0a4b;
+  font-size: min(10vw, 5.7dvh);
+}
+.secured p {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  font-size: clamp(18px, 3.8dvh, 28px);
+  font-weight: 880;
+}
+.secured .identity {
+  font-size: clamp(15px, 4.7vw, 22px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.still) .scrambling .roundLabel,
+  body:not(.still) .scrambling .scrambleCall {
+    animation: pressStamp 0.28s both;
+  }
+}
+@media (max-aspect-ratio: 6/5) {
+  .scrambling .scrambleCall {
+    font-size: 0.78em;
+  }
+  .scrambling .time .circle {
+    width: 6vw;
+  }
+}
+@media (max-height: 500px) {
+  .secured {
+    gap: 6px;
+    padding: 10px 16px;
+  }
+  .secured .identity {
+    display: none;
+  }
+  .secured .passPhoto {
+    width: 18dvh;
+  }
+}

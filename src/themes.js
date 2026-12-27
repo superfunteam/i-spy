@@ -14,6 +14,8 @@ for (const key in themes)
 // The extra opening time belongs to the briefing, never to the hunt.
 export const readyMs = 3200;
 export const openingMs = 2300;
+export const scrambleMs = 5000;
+export const victoryMs = 1100;
 export const defaults = {
   mode: "Shuffle",
   rounds: 5,

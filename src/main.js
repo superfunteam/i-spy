@@ -16,6 +16,7 @@ import {
   waldoCount,
   readyMs,
   openingMs,
+  scrambleMs,
 } from "./themes.js";
 import { pieces } from "./board.js";
 import { icon } from "./icons.js";
@@ -205,7 +206,7 @@ function help() {
     <p>${icon("tv")}<span>Host on the big screen. Scan the QR code or tap Join game and enter the room code. Pick your agent and code name.</span></p>
     <p>${icon("target")}<span>Find the picture shown on your phone. Drag anywhere on your phone’s pad to aim your colored sight on the TV.</span></p>
     <p>${icon("phone")}<span>Tap <b>Found it!</b> to claim it. A miss locks your button for 1.35 seconds.</span></p>
-    <p>${icon("trophy")}<span>First hit wins 100 points plus up to 100 for speed. Highest total wins!</span></p>
+    <p>${icon("trophy")}<span>First earns 100 points plus up to 100 for speed. Keep looking! After the fanfare, you have <b>5 seconds</b> to score. Earlier finishes earn more.</span></p>
     </div>${button("close", "Got it")}`,
   );
 }
@@ -410,9 +411,19 @@ function toggleStandings(open) {
     ? icon("folder") + " Card"
     : icon("trophy") + " Scores";
 }
+const ordinal = (n) => n + (["", "st", "nd", "rd"][n] || "th");
+const finishFor = (player) => state.finishes?.find((f) => f.id === player?.id);
+const scrambling = () => state.phase === "hunt" && !!state.winner;
+function roundLabel() {
+  if (!scrambling())
+    return `${icon("folder")}Round ${state.round}<small> / ${config.rounds}</small>`;
+  if (!host) return "Scramble!";
+  const w = state.winner;
+  return `${portrait(w)}<span>${escape(w.name)}</span> <strong>1st!</strong>`;
+}
 function hud() {
-  return `<div class="hud"><div class="roundLabel">${icon("folder")}Round ${state.round}<small> / ${config.rounds}</small></div><div class="find">${icon("search")} Find ${target()}</div>
-  <div class="time">${icon("clock")}<b id="clock"></b>${host ? circle("pause", "Pause game") : canRun ? circle("pause", "Pause game") : ""}</div></div>`;
+  return `<div class="hud"><div class="roundLabel">${roundLabel()}</div><div class="find">${icon("search")} Find ${target()}</div>
+  <div class="time">${host ? '<strong class="scrambleCall">Scramble!</strong>' : ""}${icon("clock")}<b id="clock"></b>${host ? circle("pause", "Pause game") : canRun ? circle("pause", "Pause game") : ""}</div></div>`;
 }
 function hostGame() {
   const { cols, rows, answer } = state.board;
@@ -429,7 +440,7 @@ function hostGame() {
   const winner = state.winner;
   const pos = (p) => "left:" + p.x * 100 + "%;top:" + p.y * 100 + "%";
   const cursors = state.players
-    .filter((p) => p.online)
+    .filter((p) => p.online && !finishFor(p))
     .map(
       (p) =>
         `<div class="sight" id="p${p.id}" style="${pos(p)};--color:${p.color}"><i></i><b>${state.players.indexOf(p) + 1}</b></div>`,
@@ -455,22 +466,23 @@ function hostGame() {
        <div class="result ${answer.y > 0.5 ? "above" : ""} pop">${winner ? portrait(winner) : ""}${title} ${winner ? "<span>+" + winner.points + "</span>" : ""}</div>`
     : cursors;
   $(".strip").innerHTML = state.players
-    .map(
-      (p, i) =>
-        `<div style="--color:${p.color}" class="${p.online ? "" : "away"}"><b>${i + 1}</b>${portrait(p)}<span>${escape(p.name)}</span>${p.score}</div>`,
-    )
+    .map((p, i) => {
+      const result = finishFor(p);
+      const tag = result ? ordinal(result.place) : i + 1;
+      return `<div style="--color:${p.color}" class="${p.online ? "" : "away"} ${result ? "placed" : ""}"><b>${tag}</b>${portrait(p)}<span>${escape(p.name)}</span>${result ? "+" + result.points : p.score}</div>`;
+    })
     .join("");
   if (state.phase === "ready" && !$(".countdown")) {
     app.insertAdjacentHTML("beforeend", countdown());
   }
   if (state.phase !== "ready") $(".countdown")?.remove();
-  if (state.phase !== "hunt") {
+  if (state.phase !== "hunt" || finishFor(me)) {
     field.onpointermove = field.onpointerdown = null;
     field.style.cursor = "";
-  }
-  if (me && state.phase === "hunt") mouseControl();
+  } else if (me) mouseControl();
 }
 function controller(fresh) {
+  const result = finishFor(me);
   const info = `<div class="identity" style="--color:${me.color}"><b>${state.players.indexOf(me) + 1}</b>${portrait(me)}<span>${escape(me.name)}</span>${me.score} pts</div>`;
   let content;
   if (state.phase === "lobby") {
@@ -485,7 +497,15 @@ function controller(fresh) {
   } else if (state.phase === "ready") {
     content = countdown();
   } else if (state.phase === "final") content = scoreboard(fresh);
-  else if (state.phase === "hunt") {
+  else if (state.phase === "hunt" && result) {
+    content = `<section class="paper phoneWaiting agentPass secured pop">
+      <div class="fileHeading">${badge}<b>Clue secured</b>${canRun ? circle("pause", "Pause game") : '<i class="barcode"></i>'}</div>
+      <div class="passPhoto" style="--color:${me.color}">${portrait(me)}${stamp(ordinal(result.place) + " place")}</div>
+      <h1>+${result.points} points</h1>
+      ${info}
+      <p>Scramble! <b id="clock"></b></p>
+      </section>`;
+  } else if (state.phase === "hunt") {
     content = `<div class="padScreen" style="--color:${me.color}">${hud()}${info}
       <div id="pad">
         <div class="scope" aria-hidden="true"></div>
@@ -497,14 +517,14 @@ function controller(fresh) {
       </div>`;
   } else {
     const w = state.winner;
-    content = `<section class="paper phoneWaiting report pop">${stamp(w ? "Clue found" : "Time’s up")}${evidence(target(), state.round)}<h2>${w ? (w.id === me.id ? "Sharp eyes, agent!" : escape(w.name) + " got it!") : "Time’s up!"}</h2>
-      ${w ? "<h2>+" + w.points + "</h2>" : ""}${info}<p>${state.round === config.rounds ? "Final scores" : "Next round"} in <b id="clock"></b></p></section>`;
+    content = `<section class="paper phoneWaiting report pop">${stamp(result ? ordinal(result.place) + " place" : "Time’s up")}${evidence(target(), state.round)}<h2>${result ? "+" + result.points + " points" : w ? escape(w.name) + " got it!" : "No clues found"}</h2>
+      ${info}<p>${state.round === config.rounds ? "Final scores" : "Next round"} in <b id="clock"></b></p></section>`;
   }
   const leave = ["lobby", "final"].includes(state.phase)
     ? '<div class="left">' + circle("leave", "Leave room", "back") + "</div>"
     : "";
   screen("phone " + state.phase, leave + content);
-  if (state.phase === "hunt") touchControl();
+  if ($("#pad")) touchControl();
 }
 function render(prev) {
   $(".cover")?.remove();
@@ -534,6 +554,10 @@ function render(prev) {
     state.phase === "final" &&
     !!$(".printout") &&
     !!$("[data-do=start]") === canRun;
+  const newFinish =
+    prev?.phase === "hunt" &&
+    prev.round === state.round &&
+    state.finishes?.length > (prev.finishes?.length ?? 0);
   if (host) {
     syncMusic(!state.paused && ["lobby", "final"].includes(state.phase), 0.3);
     roundMusic(state, offset);
@@ -547,21 +571,43 @@ function render(prev) {
     } else if (state.phase === "final") {
       if (!keepReport) screen("final", tools(false) + scoreboard(fresh));
     } else hostGame();
+    if (newFinish) sound(prev.winner ? "join" : "win");
     if (fresh && !state.paused) {
-      if (state.phase === "hunt") sound("go");
+      if (state.phase === "hunt" && !state.winner) sound("go");
       if (state.phase === "reveal" || state.phase === "final") {
         const final = state.phase === "final";
         if (final ? state.players.some((p) => p.score) : state.winner) {
-          sound(final ? "final" : "win");
+          if (final) sound("final");
           if (!reduced) celebrate(final);
         } else sound("timeout");
       }
     }
   } else {
-    if (!keepReport && (fresh || state.phase !== "ready" || !$(".countdown")))
+    // Preserve pointer capture when another player finishes mid-drag.
+    const keepController =
+      !fresh &&
+      state.phase === "hunt" &&
+      prev.captain === state.captain &&
+      !prev.paused &&
+      !state.paused &&
+      (finishFor(me) ? $(".secured") : $("#pad"));
+    if (
+      !keepController &&
+      !keepReport &&
+      (fresh || state.phase !== "ready" || !$(".countdown"))
+    )
       controller(fresh);
-    if (fresh && state.winner?.id === me.id && state.phase === "reveal")
+    if (newFinish && state.finishes.at(-1).id === me.id)
       navigator.vibrate?.([100, 70, 130]);
+  }
+  const hudEl = $(".hud");
+  if (hudEl && hudEl.classList.contains("scrambling") !== scrambling()) {
+    hudEl.classList.toggle("scrambling", scrambling());
+    $(".roundLabel").innerHTML = roundLabel();
+  }
+  if (scrambling() && $("#pad")) {
+    $(".dragHint").innerHTML =
+      icon("trophy") + "Go for " + ordinal(state.finishes.length + 1) + "!";
   }
   if (state.phase === "final") {
     if (!keepReport) showReport(selectedAgent);
@@ -599,11 +645,19 @@ function tick() {
   const timer = $("#clock"),
     count = $("#count"),
     progress = $("#progress");
-  if (timer) timer.textContent = state.phase === "ready" ? config.seconds : sec;
+  const sprint = scrambling();
+  const sting = sprint && left > scrambleMs;
+  if (timer)
+    timer.textContent =
+      state.phase === "ready" ? config.seconds : sting ? "+5" : sec;
   if (progress)
     progress.style.transform =
       "scaleX(" +
-      (state.phase === "hunt" ? left / (config.seconds * 1000) : 1) +
+      (sprint
+        ? Math.min(1, left / scrambleMs)
+        : state.phase === "hunt"
+          ? left / (config.seconds * 1000)
+          : 1) +
       ")";
   if (count) {
     // Keep the cover until the same instant on static and animated devices.
@@ -739,6 +793,7 @@ document.addEventListener("keydown", (e) => {
   if (
     !me ||
     state?.phase !== "hunt" ||
+    finishFor(me) ||
     modal.open ||
     state.paused ||
     e.target.matches("input")

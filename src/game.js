@@ -15,6 +15,8 @@ import {
   roundTheme,
   readyMs,
   openingMs,
+  scrambleMs,
+  victoryMs,
   waldoThemes,
 } from "./themes.js";
 const scenes = {
@@ -145,6 +147,7 @@ export class Room {
     this.close = close;
     this.timing = timing;
     this.players = [];
+    this.finishes = [];
     this.phase = "lobby";
     this.round = 0;
     this.deadline = 0;
@@ -179,6 +182,12 @@ export class Room {
     this.players.push(player);
     return player;
   }
+  get winner() {
+    return this.finishes[0] ?? null;
+  }
+  finished(id) {
+    return this.finishes.some((f) => f.id === id);
+  }
   get captain() {
     return this.players.find((p) => p.socket && !p.local);
   }
@@ -205,6 +214,7 @@ export class Room {
       angle: this.board?.ride ? this.board.answer.angle : undefined,
       theme: this.board?.theme,
       winner: this.winner,
+      finishes: this.finishes,
       report: this.phase === "final" ? this.report : undefined,
       players: this.players.map(
         ({ id, name, color, x, y, score, socket, locked, local, avatar }) => ({
@@ -212,8 +222,7 @@ export class Room {
           id,
           name,
           color,
-          x,
-          y,
+          ...(this.phase === "hunt" && this.finished(id) ? {} : { x, y }),
           score,
           online: !!socket,
           locked,
@@ -237,7 +246,7 @@ export class Room {
         this.phase = "hunt";
         return this.schedule(this.config.seconds * 1000);
       case "hunt":
-        return this.reveal(null);
+        return this.reveal();
       case "reveal":
         if (this.round < this.config.rounds) return this.next();
         // Freeze the roster before players can leave or join for a rematch.
@@ -296,7 +305,7 @@ export class Room {
       phase: "lobby",
       board: null,
       round: 0,
-      winner: null,
+      finishes: [],
       deadline: 0,
       paused: null,
       recovering: false,
@@ -323,7 +332,7 @@ export class Room {
     );
     this.used.push(this.board.target);
     this.phase = "ready";
-    this.winner = null;
+    this.finishes = [];
     for (const [i, p] of this.players.entries()) {
       p.x = (i + 1) / (this.players.length + 1);
       p.y = 0.5;
@@ -347,42 +356,64 @@ export class Room {
     this.recovering = false;
     this.schedule(ms);
   }
-  reveal(p) {
+  reveal() {
     this.phase = "reveal";
-    if (p) {
-      const points =
-        100 +
-        Math.ceil(
-          100 *
-            clamp((this.deadline - Date.now()) / (this.config.seconds * 1000)),
-        );
-      p.score += points;
-      // A resume sets a new deadline from the remaining time, excluding pauses.
-      const elapsed = this.config.seconds * 1000 - (this.deadline - Date.now());
-      p.finds.push({ round: this.round, ms: Math.max(0, elapsed) });
-      this.winner = {
-        id: p.id,
-        name: p.name,
-        points,
-        avatar: p.avatar,
-        color: p.color,
-      };
-    }
     this.schedule(this.timing.reveal);
   }
+  finish(player, remaining) {
+    const first = this.winner;
+    const place = this.finishes.length + 1;
+    const duration = this.config.seconds * 1000;
+    const sprint = victoryMs + scrambleMs;
+    // Each deadline is restored from time remaining on resume. Anchor later
+    // finds to the first find so pauses never inflate a player's search time.
+    const ms = first
+      ? first.ms + sprint - remaining
+      : Math.max(0, duration - remaining);
+    const points = first
+      ? Math.round((first.points * (10 - place)) / 10)
+      : 100 + Math.ceil(100 * clamp(remaining / duration));
+    player.score += points;
+    player.finds.push({ round: this.round, ms, place });
+    const { id, name, avatar, color } = player;
+    this.finishes.push({ id, name, avatar, color, place, points, ms });
+    if (this.active.every((p) => this.finished(p.id))) return this.reveal();
+    if (!first) return this.schedule(sprint);
+    this.send();
+  }
   aim(player, data, fire = false) {
+    const now = Date.now();
     if (
       !player ||
       this.phase !== "hunt" ||
       this.paused ||
       data?.round !== this.round ||
-      Date.now() >= this.deadline ||
+      now >= this.deadline ||
+      this.finished(player.id) ||
       !Number.isFinite(data.x) ||
       !Number.isFinite(data.y)
     )
       return;
     player.x = clamp(data.x);
     player.y = clamp(data.y);
+    if (fire && player.locked <= now) {
+      player.attempts++;
+      const { answer, cols, rows } = this.board;
+      const distance = Math.hypot(
+        (player.x - answer.x) * cols,
+        (player.y - answer.y) * rows,
+      );
+      if (
+        scenes[this.board.theme]
+          ? sceneHit(this.board.theme, answer, player)
+          : distance <= 0.54
+      )
+        return this.finish(player, this.deadline - now);
+      player.locked = Date.now() + 1350;
+      const miss = { id: player.id, until: player.locked };
+      this.host.socket?.emit("miss", miss);
+      if (!player.local) player.socket?.emit("miss", miss);
+    }
     // Long polling has gaps between requests. Queue the last position for the
     // next response so the sight does not get stuck when a thumb stops moving.
     const tv = this.host.socket;
@@ -392,23 +423,6 @@ export class Room {
       x: player.x,
       y: player.y,
     });
-    if (!fire || player.locked > Date.now()) return;
-    player.attempts++;
-    const { answer, cols, rows } = this.board;
-    const distance = Math.hypot(
-      (player.x - answer.x) * cols,
-      (player.y - answer.y) * rows,
-    );
-    if (
-      scenes[this.board.theme]
-        ? sceneHit(this.board.theme, answer, player)
-        : distance <= 0.54
-    )
-      return this.reveal(player);
-    player.locked = Date.now() + 1350;
-    const miss = { id: player.id, until: player.locked };
-    this.host.socket?.emit("miss", miss);
-    if (!player.local) player.socket?.emit("miss", miss);
   }
   remove(p) {
     if (!p) return;

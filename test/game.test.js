@@ -132,7 +132,7 @@ for (const [name, count] of [
     },
   );
 }
-test("misses lock shooting, stale guesses cannot win, and the first correct guess ends the round", () => {
+test("misses lock shooting, stale guesses cannot win, and each agent can only score once", () => {
   const room = new Room(
     "999",
     { emit() {}, volatile: { emit() {} } },
@@ -153,6 +153,9 @@ test("misses lock shooting, stale guesses cannot win, and the first correct gues
     assert.ok(a.locked > Date.now());
     room.aim(b, hit, true);
     room.aim(b, hit, true);
+    assert.equal(room.phase, "hunt");
+    assert.equal(room.finishes.length, 1);
+    room.advance();
     assert.equal(room.phase, "reveal");
     assert.equal(room.winner.name, "B");
     assert.equal(b.score, 200);
@@ -172,6 +175,84 @@ test("misses lock shooting, stale guesses cannot win, and the first correct gues
   } finally {
     room.destroy();
   }
+});
+
+test("eight agents share a single scramble including after pause and reconnect", (t) => {
+  const socket = { emit() {}, volatile: { emit() {} } };
+  const room = new Room(
+    "524",
+    socket,
+    { mode: "Emoji", seconds: 15 },
+    () => {},
+  );
+  t.after(() => room.destroy());
+  const players = Array.from({ length: 8 }, (_, i) => {
+    const player = room.add("Spy " + i, i === 0);
+    player.socket = socket;
+    return player;
+  });
+  room.start();
+  room.advance();
+  const hit = { ...room.board.answer, round: room.round };
+  room.deadline = Date.now() + 100;
+  room.aim(players[0], hit, true);
+  assert.equal(room.phase, "hunt");
+  assert.ok(room.deadline - Date.now() > 6000);
+  assert.equal(players[0].score, 101);
+  room.pause();
+  room.aim(players[1], hit, true);
+  assert.equal(players[1].attempts, 0);
+  room.paused = 3200;
+  room.resume();
+  const deadline = room.deadline;
+  room.disconnect(players[0]);
+  room.connected(players[0], socket);
+  room.aim(players[0], hit, true);
+  assert.equal(players[0].attempts, 1);
+  for (const p of players.slice(1)) {
+    assert.equal(room.phase, "hunt");
+    assert.equal(room.deadline, deadline);
+    room.aim(p, hit, true);
+  }
+  assert.equal(room.phase, "reveal");
+  assert.deepEqual(
+    players.map((p) => p.score),
+    [101, 81, 71, 61, 51, 40, 30, 20],
+  );
+  assert.deepEqual(
+    room.finishes.map((f) => f.place),
+    [1, 2, 3, 4, 5, 6, 7, 8],
+  );
+  assert.equal(room.winner.id, players[0].id);
+  const delay = players[1].finds[0].ms - players[0].finds[0].ms;
+  assert.ok(delay >= 2900 && delay < 3000);
+  room.advance();
+  assert.deepEqual(room.finishes, []);
+});
+
+test("a late shot misses the cutoff and solo finds reveal immediately", (t) => {
+  const socket = { emit() {} };
+  const room = new Room("325", socket, defaults, () => {});
+  t.after(() => room.destroy());
+  const a = room.add("Solo");
+  a.socket = socket;
+  room.start();
+  room.advance();
+  room.aim(a, { ...room.board.answer, round: 1 }, true);
+  assert.equal(room.phase, "reveal");
+  room.lobby();
+  const b = room.add("Bee");
+  b.socket = socket;
+  room.start();
+  room.advance();
+  const hit = { ...room.board.answer, round: 1 };
+  room.aim(a, hit, true);
+  room.deadline = Date.now();
+  room.aim(b, hit, true);
+  room.advance();
+  assert.equal(b.score, 0);
+  assert.equal(room.finishes.length, 1);
+  assert.equal(room.winner.id, a.id);
 });
 
 function waitFor(socket, event, predicate = () => true) {
@@ -243,7 +324,12 @@ test(
       const data = { ...state.board.answer, round };
       returning.emit("move", data);
       assert.equal((await waitFor(host, "cursor")).x, data.x);
+      const sprint = waitFor(b, "state", (s) => s.phase === "hunt" && s.winner);
       returning.emit("fire", data);
+      const snapshot = await sprint;
+      assert.equal(snapshot.players[0].x, undefined);
+      assert.equal(snapshot.board, undefined);
+      b.emit("fire", data);
       const result = await waitFor(host, "state", (s) => s.phase === "reveal");
       assert.equal(result.winner.name, "One");
     }
@@ -254,7 +340,12 @@ test(
       [1, 2, 3],
     );
     assert.equal(final.report[0].attempts, 3);
-    assert.equal(final.report[1].attempts, 0);
+    assert.equal(final.report[1].attempts, 3);
+    assert.deepEqual(
+      final.report[1].finds.map((f) => f.place),
+      [2, 2, 2],
+    );
+    assert.equal(final.report[1].place, 2);
     assert.equal(final.report[0].place, 1);
     host.emit("act", "start");
     const again = await waitFor(host, "state", (s) => s.phase === "ready");
@@ -375,6 +466,7 @@ test("reports retain shared places and active search time, then reset on rematch
       room.paused = room.config.seconds * 1000 - 1100;
       room.resume();
       room.aim(p, { round: room.round, ...room.board.answer }, true);
+      room.advance();
       room.advance();
     }
     room.advance();

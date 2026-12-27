@@ -243,9 +243,48 @@ try {
       await phone.waitForTimeout(140);
     }
     await cdp.detach();
+    const pad = await second.waitForSelector("#pad");
+    const board = await host.waitForSelector(".field");
     await phone.tap("[data-do=fire]");
+    await host.waitForSelector(".scrambling");
+    await phone.waitForSelector(".secured");
+    assert.equal(await host.locator(".sight").count(), 7);
+    assert.equal(await phone.locator("#pad").count(), 0);
+    assert.match(
+      await phone.locator(".secured .inkStamp").textContent(),
+      /1st/,
+    );
+    const shot = await host.locator(".answer").evaluate((el) => ({
+      x: parseFloat(el.style.left) / 100,
+      y: parseFloat(el.style.top) / 100,
+    }));
+    for (let i = 0; i < 3; i++) {
+      connections[i].emit("fire", { ...shot, round });
+      await host.waitForSelector(`.strip .placed:nth-child(${i + 3})`);
+    }
+    await second.waitForSelector(".dragHint:text('Go for 5th!')");
+    assert.equal(await pad.evaluate((el) => el.isConnected), true);
+    assert.equal(await board.evaluate((el) => el.isConnected), true);
+    assert.equal(await host.locator(".result,.halo").count(), 0);
+    assert.equal(await host.locator(".sight").count(), 4);
+    assert.deepEqual(await host.locator(".placed b").allTextContents(), [
+      "1st",
+      "2nd",
+      "3rd",
+      "4th",
+    ]);
+    if (round === 1) {
+      await second.waitForSelector("#clock:text-is('5')");
+      await Promise.all([
+        screenshot(host, "Scramble"),
+        screenshot(phone, "Secured"),
+        screenshot(second, "Chasing"),
+      ]);
+    }
     await host.waitForSelector(".result");
     assert.match(await host.locator(".result").innerText(), /Waffles found it/);
+    await second.waitForSelector(".report");
+    assert.doesNotMatch(await second.locator(".report h2").textContent(), /\+/);
     if (round === 2) await screenshot(host, "Found");
   }
   await host.waitForSelector(".scores");
