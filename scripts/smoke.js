@@ -46,6 +46,17 @@ const click = (p, k) =>
 try {
   const host = await view(1536, 864),
     phone = await view(390, 844, true);
+  await click(host, "help");
+  await host.waitForSelector(".guide .demoRoom");
+  for (let i = 1; i <= 4; i++) {
+    await host.locator(".guide .button").click();
+    await host.waitForSelector(`.guide[data-page="${i}"]`);
+  }
+  await host.locator(".guide .previous").click();
+  await host.waitForSelector('.guide[data-page="3"]');
+  await host.locator(".guide .button").click();
+  await host.locator(".guide .button").click();
+  await host.waitForSelector(".guide", { state: "detached" });
   await host.locator(".modePicker label").filter({ hasText: mode }).click();
   await host.reload();
   assert.equal(
@@ -78,6 +89,26 @@ try {
   await click(phone, "submit");
   await phone.waitForSelector(".agentPass .passPhoto");
   assert.equal(await phone.locator(".agentPass h1").textContent(), "Waffles");
+  await phone.tap(".drillFire");
+  await phone.waitForSelector(".lesson.offTarget");
+  const pad = await phone.locator(".drillPad").boundingBox();
+  const touch = await phone.context().newCDPSession(phone);
+  const slide = (type, fraction) =>
+    touch.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: fraction
+        ? [{ x: pad.x + fraction * pad.width, y: pad.y + pad.height * 0.6 }]
+        : [],
+    });
+  await slide("touchStart", 0.77);
+  await slide("touchMove", 0.33);
+  await slide("touchEnd");
+  await touch.detach();
+  await phone.waitForSelector(".lesson.lockedOn");
+  await host.waitForSelector(".range .drillCursor:visible");
+  await phone.tap(".drillFire");
+  await host.waitForSelector(".agent.trained");
+  await phone.waitForSelector(".lesson.complete");
   const second = await view(360, 720, true);
   await second.goto(base + "/?room=" + code);
   await second.fill("#name", "Dash");
@@ -92,9 +123,24 @@ try {
     await host.waitForSelector(".agent:nth-child(" + (i + 3) + ")");
     if (i === 3) await screenshot(host, "Briefing");
   }
+  assert.equal(await phone.locator(".lesson.complete").count(), 1);
+  assert.equal(await host.locator(".trained").count(), 1);
+  await phone.tap(".drillFire");
+  await host.waitForSelector(".trained", { state: "detached" });
+  await click(second, "help");
+  await second.waitForSelector(".guide canvas");
+  assert.ok(
+    await second.locator(".guide canvas").evaluate((el) => {
+      const qr = el.getBoundingClientRect(),
+        tv = el.closest(".demoTV").getBoundingClientRect();
+      return qr.bottom <= tv.bottom && qr.right <= tv.right;
+    }),
+    "Guide QR must fit the miniature TV",
+  );
   await screenshot(host, "Full-room");
   await click(phone, "start");
   await host.waitForSelector(".frontPage .rollCall");
+  await second.waitForSelector(".guide", { state: "detached" });
   assert.equal(await host.locator(".rollCall img").count(), 8);
   if (root) await host.waitForTimeout(850);
   await screenshot(host, "Squad");

@@ -1,6 +1,17 @@
 import "./style.css";
 import "./agency.css";
 import "./report.css";
+import "./training.css";
+import { trackPad } from "./drag.js";
+import {
+  guide,
+  tvTraining,
+  showPractice,
+  trainLocal,
+  trainingCard,
+  trainPhone,
+  hand,
+} from "./training.js";
 import { metrics, printReport, shareReport } from "./report.js";
 import { badge, briefing, stamp, evidence } from "./dossier.js";
 import "./decor.js";
@@ -141,8 +152,9 @@ const portrait = (p) =>
   `<img class="portrait" src="/spies/${p.avatar}.webp" alt="${spies[p.avatar]}">`;
 let chosen = Number(localStorage.avatar || 0);
 function picker(taken = []) {
-  if (taken.includes(chosen))
+  if (!spies[chosen] || taken.includes(chosen))
     chosen = spies.findIndex((_, i) => !taken.includes(i));
+  if ($("#name")) $("#name").placeholder = spies[chosen] || "Agent";
   return (
     '<div class="picker" role="group" aria-label="Select your agent">' +
     spies
@@ -172,14 +184,15 @@ socket.on("taken", (code, ids) => {
   if ($("#code")?.value === code && $(".picker"))
     $(".picker").outerHTML = picker(ids);
 });
+const school = () => circle("help", "How to play");
 function join(code = "") {
   screen(
     "joining",
-    `<div class="left">${circle("home", "Back", "back")}</div><form class="paper join pop" id="join">
+    `<div class="left">${circle("home", "Back", "back")}</div><div class="tools">${school()}</div><form class="paper join pop" id="join">
     <div class="fileHeading">${badge}<b>Agent file</b><i class="barcode"></i></div>
     <h1>Select your agent</h1>
     <div class="details"><label>Room code<input id="code" required inputmode="numeric" pattern="[0-9]{3}" autocomplete="off" placeholder="000" maxlength="3" value="${escape(code)}"></label>
-    <label>Code name<input id="name" required maxlength="14" autocomplete="nickname" placeholder="Agent name" value="${escape(localStorage.player || "")}"></label></div>
+    <label>Code name<input id="name" maxlength="14" autocomplete="nickname" placeholder="${spies[chosen] || "Agent"}" value="${escape(localStorage.player || "")}"></label></div>
     ${picker()}
     <div role="alert" id="error"></div>${button("submit", "Join the squad", "verified")}</form>`,
   );
@@ -191,14 +204,15 @@ function join(code = "") {
   $("#join").onsubmit = (e) => {
     e.preventDefault();
     localStorage.player = $("#name").value.trim();
-    if (!localStorage.player) {
-      $("#error").textContent = "Enter your code name.";
+    if (chosen < 0) {
+      $("#error").textContent = "Room full. Up to eight agents can join.";
       return;
     }
     localStorage.avatar = chosen;
     connect("join", {
       code: $("#code").value,
-      name: localStorage.player,
+      name: localStorage.player || spies[chosen],
+      autoName: !localStorage.player,
       avatar: chosen,
     });
   };
@@ -208,17 +222,16 @@ function openModal(title, contents) {
     circle("close", "Close") + "<h2>" + title + "</h2>" + contents;
   if (!modal.open) modal.showModal();
 }
-function help() {
-  openModal(
-    "How to play",
-    `<div class="steps">
-    <p>${icon("folder")}<span><b>Your mission</b> is to spot each clue before the other agents do!</span></p>
-    <p>${icon("tv")}<span>Host on the big screen. Scan the QR code or tap Join game and enter the room code. Pick your agent and code name.</span></p>
-    <p>${icon("target")}<span>Find the picture shown on your phone. Drag anywhere on your phone’s pad to aim your colored sight on the TV.</span></p>
-    <p>${icon("phone")}<span>Tap <b>Found it!</b> to claim it. A miss locks your button for 1.35 seconds.</span></p>
-    <p>${icon("trophy")}<span>First earns 100 points plus up to 100 for speed. Keep looking! After the fanfare, you have <b>5 seconds</b> to score. Earlier finishes earn more.</span></p>
-    </div>${button("close", "Got it")}`,
-  );
+modal.addEventListener("close", () => {
+  if (!modal.open && modal.querySelector(".guide")) modal.replaceChildren();
+});
+function help(step = 0) {
+  const code = state?.code;
+  modal.innerHTML = circle("close", "Close") + guide(step, code);
+  const qr = modal.querySelector("canvas");
+  if (qr) drawRoomCode(qr);
+  if (!modal.open) modal.showModal();
+  modal.querySelector("footer .button").focus();
 }
 function settings() {
   const labels = {
@@ -310,7 +323,7 @@ function lobby(arriving) {
   }).join("");
   screen(
     arriving ? "lobby briefing arriving" : "lobby briefing",
-    `<div class="left">${circle("leave", "Close room", "back")}</div>${tools()}
+    `<div class="left">${circle("leave", "Close room", "back")}${school()}</div>${tools()}
   <div class="radar" aria-hidden="true"></div>
   <section class="brief">
   ${logo}
@@ -326,6 +339,7 @@ function lobby(arriving) {
     <div class="team">
       <header><h2>Spy squad <small>${online}/8</small></h2>${!me && state.players.length < 8 ? '<button data-do="local" class="link">' + icon("tv") + " Join on TV</button>" : ""}</header>
       <div class="agents">${slots}</div>
+      ${tvTraining(state.players, me)}
       <div class="matchOptions">
         <div class="roundOrder">${stages}</div>
         <button data-do="settings" class="summary">${icon("settings")} ${config.rounds} rounds · ${config.seconds}s · ${config.mode} · ${config.density}</button>
@@ -334,7 +348,12 @@ function lobby(arriving) {
     </div>
   </div></section>`,
   );
-  QRCode.toCanvas($("#qr"), origin + "/?room=" + state.code, {
+  for (const p of state.players) showPractice(p, p.practice);
+  if (me) trainLocal(me, sendPractice);
+  drawRoomCode($("#qr"));
+}
+function drawRoomCode(canvas) {
+  QRCode.toCanvas(canvas, origin + "/?room=" + state.code, {
     width: 512,
     margin: 2,
     color: { dark: "#210c43" },
@@ -495,20 +514,52 @@ function hostGame() {
     field.style.cursor = "";
   } else if (me) mouseControl();
 }
+function sendPractice(data, volatile = false) {
+  if (state?.phase !== "lobby" || !socket.connected) return;
+  (volatile ? socket.volatile : socket).emit("practice", data);
+}
+
+socket.on("practice", (data) => {
+  if (!host || state?.phase !== "lobby") return;
+  const player = state.players.find((p) => p.id === data.id);
+  if (!player) return;
+  if (data.done && !player.practice?.done) sound("join");
+  else if (data.miss) sound("miss");
+  player.practice = data;
+  showPractice(player, data);
+});
+
+function phoneLobby() {
+  const number = state.players.indexOf(me) + 1;
+  const start = canRun
+    ? button("start", "Start mission", "play", "light")
+    : `<b>${icon("tv")} Waiting for the host…</b>`;
+  const footer = `${start}<small>Room ${state.code} · ${state.players.filter((p) => p.online).length} joined</small>`;
+  // Another agent joining must not interrupt a drag or reset a completed drill.
+  const card = $(".lesson");
+  if (card) {
+    card.querySelector(".sight b").textContent = number;
+    card.querySelector(".drillLabel span").innerHTML = icon("target") + number;
+    $(".trainingFooter").innerHTML = footer;
+    return;
+  }
+  screen(
+    "phone lobby training",
+    `<div class="left">${circle("leave", "Leave room", "back")}</div><div class="tools">${school()}</div>
+      <section class="phoneWaiting agentPass trainee pop" style="--color:${me.color}">
+        <header><div class="passPhoto">${portrait(me)}</div><h1>${escape(me.name)}</h1>${badge}</header>
+        ${trainingCard(me, number)}
+        <footer class="trainingFooter">${footer}</footer>
+      </section>`,
+  );
+  trainPhone(me, () => sensitivity, sendPractice);
+}
 function controller(fresh) {
   const result = finishFor(me);
   const info = `<div class="identity" style="--color:${me.color}"><b>${state.players.indexOf(me) + 1}</b>${portrait(me)}<span>${escape(me.name)}</span>${me.score} pts</div>`;
   let content;
-  if (state.phase === "lobby") {
-    content = `<section class="paper phoneWaiting agentPass ${fresh ? "pop" : ""}">
-      <div class="fileHeading">${badge}<b>Agent ID</b><i class="barcode"></i></div>
-      <div class="passPhoto" style="--color:${me.color}">${portrait(me)}${stamp("Cleared")}</div>
-      <h1>${escape(me.name)}</h1>
-      <div class="myAim" style="--color:${me.color}"><div class="sight"><i></i><b>${state.players.indexOf(me) + 1}</b></div></div>
-      <p>This is your sight on the TV.<br>Drag to aim, then tap <b>Found it!</b></p>
-      ${canRun ? button("start", "Start mission", "play") : "<b>Waiting for the host…</b>"}
-      <small>${config.mode} · Room ${state.code} · ${state.players.filter((p) => p.online).length} joined</small></section>`;
-  } else if (state.phase === "ready") {
+  if (state.phase === "lobby") return phoneLobby();
+  if (state.phase === "ready") {
     content = countdown();
   } else if (state.phase === "final") content = scoreboard(fresh);
   else if (state.phase === "hunt" && result) {
@@ -524,7 +575,7 @@ function controller(fresh) {
       <div id="pad">
         <div class="scope" aria-hidden="true"></div>
         ${evidence(target(), state.round, mystery() ? whodunit : undefined)}
-        <span class="dragHint">${icon("target")}Drag to aim</span><i></i>
+        <span class="dragHint">${icon("target")}Drag to aim${state.round === 1 ? hand : ""}</span><i></i>
       </div>
       <label class="speed">Aim speed <input aria-label="Aim speed" type="range" min=".5" max="2" value="${sensitivity}" step=".1" id="speed"></label>
       ${button("fire", "Found it!", "target")}
@@ -537,9 +588,10 @@ function controller(fresh) {
     content = `<section class="paper phoneWaiting report pop">${stamp(result ? ordinal(result.place) + " place" : "Time’s up")}${photo}<h2>${result ? "+" + result.points + " points" : w ? escape(w.name) + " got it!" : "No clues found"}</h2>
       ${info}<p>${state.round === config.rounds ? "Final scores" : "Next round"} in <b id="clock"></b></p></section>`;
   }
-  const leave = ["lobby", "final"].includes(state.phase)
-    ? '<div class="left">' + circle("leave", "Leave room", "back") + "</div>"
-    : "";
+  const leave =
+    state.phase === "final"
+      ? '<div class="left">' + circle("leave", "Leave room", "back") + "</div>"
+      : "";
   screen("phone " + state.phase, leave + content);
   if ($("#pad")) touchControl();
 }
@@ -764,40 +816,14 @@ function mouseControl() {
 }
 function touchControl() {
   const pad = $("#pad");
-  let drag = null;
-  function track(e) {
-    const box = pad.getBoundingClientRect();
-    const x = e.clientX - box.left,
-      y = e.clientY - box.top;
-    pad.style.setProperty("--dx", x + "px");
-    pad.style.setProperty("--dy", y + "px");
-    if (drag) {
-      const dx = x - drag.x,
-        dy = y - drag.y;
-      const speed = Math.hypot(dx, dy) / Math.max(4, e.timeStamp - drag.t);
-      const gain = sensitivity * (0.65 + Math.min(1, speed * 1.35));
-      move(
-        aim.x + (dx * gain) / box.width,
-        aim.y + (dy * gain) / (box.width * 0.65),
-      );
-    }
-    drag = { x, y, t: e.timeStamp, id: e.pointerId };
-  }
-  pad.onpointerdown = (e) => {
-    if (drag) return;
-    pad.setPointerCapture(e.pointerId);
-    pad.classList.add("drag");
-    track(e);
-  };
-  pad.onpointermove = (e) => {
-    if (drag?.id === e.pointerId) track(e);
-  };
-  pad.onlostpointercapture = pad.onpointercancel = (e) => {
-    if (e.pointerId === drag?.id) {
-      pad.classList.remove("drag");
-      drag = null;
-    }
-  };
+  trackPad(
+    pad,
+    () => sensitivity,
+    (dx, dy) => {
+      pad.classList.add("learned");
+      move(aim.x + dx, aim.y + dy);
+    },
+  );
   $("#speed").oninput = (e) => {
     sensitivity = Number(e.target.value);
     localStorage.speed = sensitivity;
@@ -1008,8 +1034,9 @@ document.addEventListener("click", async (e) => {
     case "join":
       join();
       break;
+    case "lesson":
     case "help":
-      help();
+      help(Number(b.dataset.step || 0));
       break;
     case "settings":
       settings();
@@ -1078,6 +1105,7 @@ document.addEventListener("click", async (e) => {
       break;
     case "pick":
       chosen = Number(b.dataset.index);
+      if ($("#name")) $("#name").placeholder = spies[chosen];
       document
         .querySelectorAll(".picker button")
         .forEach((el) => el.setAttribute("aria-pressed", String(el === b)));

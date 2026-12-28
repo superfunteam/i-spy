@@ -1,3 +1,4 @@
+import { initial, onClue } from "./practice.js";
 import { randomInt, randomUUID } from "node:crypto";
 import { arrange } from "./scene-layout.js";
 import { coasters } from "./park/coasters.js";
@@ -214,6 +215,27 @@ export class Room {
   get active() {
     return this.players.filter((p) => p.socket);
   }
+  practice(player, data) {
+    if (
+      this.phase !== "lobby" ||
+      !player?.socket ||
+      !Number.isFinite(data?.x) ||
+      !Number.isFinite(data.y)
+    )
+      return;
+    const previous = player.practice;
+    if (previous?.done && !data.reset) return;
+    const pos = data.reset
+      ? initial(player.avatar)
+      : { x: clamp(data.x), y: clamp(data.y) };
+    const done = !!data.fire && onClue(player.avatar, pos);
+    player.practice = { ...pos, done };
+    this.host.socket?.emit("practice", {
+      id: player.id,
+      ...player.practice,
+      miss: !!data.fire && !done,
+    });
+  }
   send() {
     const state = {
       code: this.code,
@@ -235,7 +257,20 @@ export class Room {
       finishes: this.finishes,
       report: this.phase === "final" ? this.report : undefined,
       players: this.players.map(
-        ({ id, name, color, x, y, score, socket, locked, local, avatar }) => ({
+        ({
+          id,
+          name,
+          color,
+          x,
+          y,
+          score,
+          socket,
+          locked,
+          local,
+          avatar,
+          practice,
+        }) => ({
+          practice: this.phase === "lobby" ? practice : undefined,
           avatar,
           id,
           name,
@@ -299,6 +334,7 @@ export class Room {
     this.report = null;
     for (const p of this.players) {
       p.score = 0;
+      delete p.practice;
       p.attempts = 0;
       p.finds = [];
     }

@@ -1,3 +1,4 @@
+import qr from "heroicons/24/outline/qr-code.svg?raw";
 import tv from "heroicons/24/outline/tv.svg?raw";
 import phone from "heroicons/24/outline/device-phone-mobile.svg?raw";
 import audio from "heroicons/24/outline/speaker-wave.svg?raw";
@@ -25,6 +26,7 @@ import verified from "heroicons/24/solid/check-badge.svg?raw";
 import down from "heroicons/24/solid/chevron-down.svg?raw";
 import share from "heroicons/24/solid/share.svg?raw";
 const glyphs = {
+  qr,
   share,
   folder,
   fingerprint,

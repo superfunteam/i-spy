@@ -34,7 +34,7 @@ export function makeServer(handler, timing) {
       tokens = Math.min(150, tokens + (Date.now() - last) * 0.08);
       last = Date.now();
       // Drop superseded pointer samples before exhausting the command budget.
-      if (event === "move" && tokens < 8) return;
+      if ((event === "move" || event === "practice") && tokens < 8) return;
       if (--tokens >= 0) next();
       else socket.disconnect();
     });
@@ -82,7 +82,7 @@ export function makeServer(handler, timing) {
         );
         return p ? attach(r, p) : fail("Your seat expired. Join again.");
       }
-      const name =
+      let name =
         typeof data.name === "string"
           ? data.name
               .replace(/[\p{Cc}\p{Cf}]/gu, "")
@@ -92,8 +92,13 @@ export function makeServer(handler, timing) {
       if (!name) return fail("Enter your player name.");
       if (!["lobby", "final"].includes(r.phase))
         return fail("Game in progress. Join after the final round.");
-      if (r.players.some((p) => p.name.toLowerCase() === name.toLowerCase()))
-        return fail("That name is taken. Try another.");
+      const taken = (candidate) =>
+        r.players.some((p) => p.name.toLowerCase() === candidate.toLowerCase());
+      if (taken(name)) {
+        if (!data.autoName) return fail("That name is taken. Try another.");
+        const base = name.slice(0, 12);
+        for (let n = 2; taken(name); n++) name = base + " " + n;
+      }
       if (r.players.some((p) => p.avatar === data.avatar))
         return fail("That spy is taken. Pick another.");
       const p = r.add(name, false, data.avatar);
@@ -136,6 +141,9 @@ export function makeServer(handler, timing) {
         if (p) p.socket = socket;
       }
       room.send();
+    });
+    socket.on("practice", (data) => {
+      if (owns()) room.practice(actor === room.host ? room.local : actor, data);
     });
     for (const event of ["move", "fire"])
       socket.on(event, (data) => {

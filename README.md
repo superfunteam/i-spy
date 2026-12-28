@@ -17,11 +17,19 @@ npm start
 
 1. Open [localhost:4173](http://localhost:4173) on the computer connected to the TV. Click **Host game** and use the fullscreen control.
 2. On the same Wi-Fi, scan the QR code with a phone. Alternatively, visit the address beneath it, select **Join game**, and enter the three digits. A phone on a guest network may be unable to reach the host. If you have a VPN or multiple network adapters, open the site on the TV using the computer’s Wi-Fi IP address to force that address for the QR code.
-3. Each player enters a code name and picks a spy. The first connected phone or the TV can start, pause, resume and launch a rematch.
+3. Pick a spy. Leave the name blank to use the spy’s name. The first connected phone or the TV can start, pause, resume and launch a rematch.
 4. Find the picture shown in the countdown. Drag a thumb on the phone to move the matching numbered sight. Lift and drag again to keep traveling. Tap **Found it!** with the center on the target. A miss locks the button for 1.35 seconds. You can still aim.
 5. First earns 100 points plus up to 100 for time remaining. In multiplayer the other agents can keep playing through the fanfare and a five-second scramble. Second earns 80% of first’s points, third 70%, fourth 60%, down to 20% for eighth. The answer appears when everyone finishes or time runs out. Highest total wins, with shared wins for ties.
 
 **Join on TV** adds an optional player who uses a mouse or touchscreen directly on the TV board. Arrow keys aim, Shift makes smaller moves and Space fires. This also works for solo practice. A direct pointer can be faster than a thumb pad, so use only phones for a level playing field.
+
+## Spy school
+
+**How to play** opens a five-picture guide. The **?** buttons on the join screen, TV lobby and phones replay it. The lobby guide uses the real room code.
+
+Practice starts as soon as you join. Match the picture on your pad to the small TV board. Follow the pointing hand and drag to move your numbered sight, then tap **Found it!** The TV shows everyone’s sights and puts a check on each trained agent. **Practice again** resets just your sight. If you joined on the TV, click the matching picture in the practice area.
+
+There’s no timer or scoring in practice. The host or first phone can start at any time, even if someone is still practicing or reading the guide.
 
 ## Mission reports
 

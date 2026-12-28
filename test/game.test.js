@@ -15,8 +15,49 @@ import {
   waldoCount,
   roundTheme,
 } from "../src/themes.js";
+import { goal, initial, onClue } from "../src/practice.js";
 import animated from "../src/animated.json" with { type: "json" };
 
+test("every agent gets a different, reachable practice clue", () => {
+  const ids = new Set();
+  for (let avatar = 0; avatar < 12; avatar++) {
+    const target = goal(avatar);
+    assert.ok(existsSync("public/emoji/" + target.id + ".webp"));
+    assert.ok(!onClue(avatar, initial(avatar)));
+    assert.ok(onClue(avatar, target));
+    ids.add(target.id);
+  }
+  assert.equal(ids.size, 12);
+});
+
+test("practice stays in the lobby, survives reconnects and never scores", (t) => {
+  const events = [];
+  const socket = { emit: (event, data) => events.push({ event, data }) };
+  const room = new Room("711", socket, defaults, () => {});
+  t.after(() => room.destroy());
+  const player = room.add("Fox");
+  room.connected(player, socket);
+  room.practice(player, { x: NaN, y: Infinity, fire: true });
+  assert.equal(player.practice, undefined);
+  room.practice(player, { ...initial(0), fire: true });
+  assert.equal(events.at(-1).data.miss, true);
+  const shot = { ...goal(0), fire: true };
+  room.practice(player, shot);
+  assert.equal(events.at(-1).data.done, true);
+  assert.equal(player.score, 0);
+  room.disconnect(player);
+  room.connected(player, socket);
+  assert.equal(events.at(-1).data.players[0].practice.done, true);
+  room.practice(player, { ...shot, reset: true, fire: false });
+  assert.deepEqual(player.practice, initial(0));
+  room.start();
+  room.advance();
+  room.practice(player, shot);
+  assert.equal(player.practice, undefined);
+  assert.equal(player.attempts, 0);
+  assert.equal(player.score, 0);
+  assert.equal(room.phase, "hunt");
+});
 test("all emoji assets exist and game options reject invalid values", () => {
   for (const id of Object.values(themes).flat())
     assert.ok(existsSync("public/emoji/" + id + ".webp"));
