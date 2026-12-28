@@ -73,7 +73,15 @@ The family in matching striped pajamas has lost its dinner at security. Track th
 
 The popcorn mascot has bolted. The vendor gives chase, a gull snatches a bag and a whole tub takes a seat on the coaster. Find 156 pieces drawn from 180, including 14–16 passengers, 18 airborne prizes and animals, ten midway stalls and a six-person ticket line.
 
-Play three Waldo rounds or five Shuffle rounds to visit every scene. Stay in the same room to ride all three coasters across games. Crimson Comet has a central loop, Gold Rush plunges through wooden trestles and Sea Serpent has two inversions. Riders, their phone clues and their scoring outlines all follow the same track angle.
+Stay in the same room to ride all three coasters across games. Crimson Comet has a central loop, Gold Rush plunges through wooden trestles and Sea Serpent has two inversions. Riders, their phone clues and their scoring outlines all follow the same track angle.
+
+## School · The Great Goose Chase
+
+A goose has stolen the talent show trophy. The principal and a teacher with a butterfly net are in pursuit while the school band plays on. The chase can cross the stage or cut through the audience in either direction.
+
+Each round draws 168 of 216 individual pieces. Eighty seated students fill four rows. The stairs and carpet runners move with the seating blocks, the band swaps sides with the other performers, and flying props fill the space around the marquee. The castle, space and undersea sets rotate independently of the park coasters across rematches.
+
+Play five Waldo rounds or ten Shuffle rounds to visit all four scenes.
 
 ## How the scenes shuffle
 
@@ -85,7 +93,9 @@ Chill chooses larger clues, Classic draws from the visible cast and Chaos favors
 
 Waldo and Shuffle use the keys in `illustrations` in [themes.js](src/themes.js). Register each playable picture there once its server scene, layout and client art are ready. The mode picker and round counts update automatically.
 
-The [park plan](src/park/plan.txt), [airport plan](src/airport/plan.txt) and [beach plan](src/beach/plan.txt) list the cast. The first two columns are original storyboard coordinates or dashes for new art. The next two specify maximum dimensions in a 2200 × 1000 world. Change group locations and placement rules in [scene-layout.js](src/scene-layout.js). Letters follow the sheet order, with numbers starting at 1 within each group. Keep the order stable to preserve IDs. Replace individual transparent WebPs in the corresponding public folder or import a full sheet with `node scripts/split-scene.js airport chase /path/to/chase.png` or `node scripts/split-scene.js beach party /path/to/party.png`.
+The [school plan](src/school/plan.txt), [park plan](src/park/plan.txt), [airport plan](src/airport/plan.txt) and [beach plan](src/beach/plan.txt) list the cast. The first two columns are original storyboard coordinates or dashes for new art. The next two specify maximum dimensions in a 2200 × 1000 world. Change group locations and placement rules in [scene-layout.js](src/scene-layout.js). Letters follow the sheet order, with numbers starting at 1 within each group. Keep the order stable to preserve IDs. Replace individual transparent WebPs in the corresponding public folder or import a full sheet with `node scripts/split-scene.js airport chase /path/to/chase.png` or `node scripts/split-scene.js beach party /path/to/party.png`.
+
+School seating and stage positions live in [school/layout.js](src/school/layout.js). Run `node scripts/school-plates.js /path/to/originals` with castle.png, cosmos.png and reef.png to rebuild the scenery. Run `node scripts/map-scene.js school` after updating the cutouts.
 
 The park uses [shared rail geometry](src/park/coasters.js) for the track art and passenger positions. Run `node scripts/park-plates.js /path/to/originals` with comet.png, rush.png and serpent.png to repaint the three plates after a track edit.
 

@@ -4,9 +4,9 @@
 import sharp from "sharp";
 import { readFileSync } from "node:fs";
 const [, , scene, name, file] = process.argv;
-if (!["airport", "beach", "park"].includes(scene))
+if (!["airport", "beach", "park", "school"].includes(scene))
   throw Error(
-    "Usage: node scripts/split-scene.js airport|beach|park sheet file",
+    "Usage: node scripts/split-scene.js airport|beach|park|school sheet file",
   );
 const plan = readFileSync("src/" + scene + "/plan.txt", "utf8");
 const sections = [...plan.matchAll(/\[(\w+) (\d+) (\d+)\]/g)];

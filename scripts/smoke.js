@@ -199,7 +199,13 @@ try {
       "The agent's clue and button must fit the controller",
     );
     if (!scene) assert.equal(folder, "emoji");
-    const count = { beach: 152, airport: 172, park: 156, emoji: 378 }[folder];
+    const count = {
+      beach: 152,
+      airport: 172,
+      park: 156,
+      school: 168,
+      emoji: 378,
+    }[folder];
     if (count) assert.equal(await host.locator(".piece").count(), count);
     if (scene) {
       assert.ok(folders.includes(scene));
@@ -225,7 +231,7 @@ try {
           );
       const snapshot = await layout();
       assert.ok(snapshot.some((p) => p[3]) && snapshot.some((p) => !p[3]));
-      if (scene === "beach" || scene === "park") {
+      if (["beach", "park", "school"].includes(scene)) {
         await second.reload();
         await second.waitForSelector("#pad .clue");
         assert.deepEqual(await layout(), snapshot);

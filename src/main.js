@@ -463,7 +463,7 @@ function hostGame() {
     ";--rows:" +
     rows +
     (art
-      ? `;--plate:url('/${art.folder}/${state.board.ride || art.plate}.webp');--cast:url('/${art.folder}/cast.webp')`
+      ? `;--plate:url('/${art.folder}/${state.board.plate || state.board.ride || art.plate}.webp');--cast:url('/${art.folder}/cast.webp')`
       : "");
   const reveal = state.phase === "reveal";
   const winner = state.winner;

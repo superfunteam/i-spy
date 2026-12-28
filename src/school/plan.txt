@@ -1,0 +1,233 @@
+# My Spies • The Great Goose Chase
+# 2200 x 1000. Each group is a separate sheet read left to right.
+# A–D seated audience, four curved rows below the stage, with side aisles and a cross aisle.
+# E orchestra on upstage risers trades sides with F talent acts. A goose has stolen the trophy.
+# G1–5 chase across the apron or through the audience. G6 conducts. G7–24 staff try to intervene.
+# H students roam the aisles. I1–18 fly over the stage, I19–24 are props on the floor.
+# Sets alternate between a cardboard castle, an underwater reef and outer space.
+# Coordinates are dynamic. The two numbers before the label are the width and height limits.
+[pranks 6 4]
+- - 85 92 | Freckled boy about to launch paper plane
+- - 85 92 | Girl in green jumper blowing pink bubblegum
+- - 85 92 | Boy in glasses reading comic book
+- - 85 92 | Girl in pigtails laughing behind hand
+- - 85 92 | Boy wearing big headphones
+- - 85 92 | Girl with braid tossing a popcorn kernel
+- - 85 92 | Student in red cap with slingshot of paper balls
+- - 85 92 | Boy in striped shirt using binoculars
+- - 85 92 | Girl with giant pencil
+- - 85 92 | Boy hiding under open book
+- - 85 92 | Girl in yellow sweater with maracas
+- - 85 92 | Boy eating apple
+- - 85 92 | Girl in purple hoodie holding a frog
+- - 85 92 | Boy with curly hair sticking out tongue
+- - 85 92 | Boy in blue sweater making a sock puppet talk
+- - 85 92 | Girl wearing star sunglasses
+- - 85 92 | Boy with green cap yawning
+- - 85 92 | Girl with colorful stack of books
+- - 85 92 | Girl with a red balloon dog
+- - 85 92 | Boy with bowl cut playing handheld game
+- - 85 92 | Girl with space buns sipping juice box
+- - 85 92 | Boy with foam finger
+- - 85 92 | Boy with finger mustache
+- - 85 92 | Girl with headphones drawing in notebook
+[snacks 6 4]
+- - 85 92 | Girl in heart glasses eating a pretzel
+- - 85 92 | Boy in red hoodie with giant sandwich
+- - 85 92 | Boy in yellow cap balancing spoon on nose
+- - 85 92 | Girl in polka dots with lunchbox
+- - 85 92 | Boy catching flying pizza slice
+- - 85 92 | Girl in denim eating watermelon
+- - 85 92 | Blond boy with a box of popcorn
+- - 85 92 | Girl with long braids waving hot dog
+- - 85 92 | Boy wearing a colander as hat
+- - 85 92 | Girl with green glasses and cookie
+- - 85 92 | Student hugging big water bottle
+- - 85 92 | Boy with curly hair and cotton candy
+- - 85 92 | Girl holding donut like a monocle
+- - 85 92 | Boy with bag of chips
+- - 85 92 | Girl with pink hairband licking ice cream
+- - 85 92 | Boy in glasses clutching carrot
+- - 85 92 | Girl in red sweater with cake
+- - 85 92 | Boy holding a giant lollipop
+- - 85 92 | Boy in blue hoodie carrying bowl of noodles
+- - 85 92 | Girl with giant bow and banana
+- - 85 92 | Boy in cowboy hat with milk carton
+- - 85 92 | Girl with curly hair eating cupcake
+- - 85 92 | Boy proudly holding a pineapple
+- - 85 92 | Girl in orange with spilled soda
+[fans 6 4]
+- - 85 92 | Girl with huge hair bow applauding
+- - 85 92 | Boy with a megaphone
+- - 85 92 | Girl holding bouquet
+- - 85 92 | Student in paper crown
+- - 85 92 | Boy with spiky hair covering ears
+- - 85 92 | Girl in glasses waving pennant
+- - 85 92 | Girl with two pink pompoms
+- - 85 92 | Boy wearing headphones filming on phone
+- - 85 92 | Boy in green hoodie with toy dinosaur
+- - 85 92 | Redhead girl in floppy sunhat
+- - 85 92 | Boy with bandana banging cymbals
+- - 85 92 | Girl in blue with star wand
+- - 85 92 | Boy waving school scarf
+- - 85 92 | Girl with rainbow wig
+- - 85 92 | Student wearing a chicken hat
+- - 85 92 | Boy taking a photo with vintage camera
+- - 85 92 | Girl with flower crown holding daisy
+- - 85 92 | Girl in blue headscarf applauding
+- - 85 92 | Boy waving pennant with lightning bolt
+- - 85 92 | Girl hugging a soccer ball
+- - 85 92 | Boy with big foam hand
+- - 85 92 | Girl with star sticker on cheek
+- - 85 92 | Boy waving a checker flag
+- - 85 92 | Girl waving a tiny tambourine
+[friends 6 4]
+- - 85 92 | Girl with round glasses knitting
+- - 85 92 | Boy with pet hamster
+- - 85 92 | Girl dressed as a pirate
+- - 85 92 | Boy with curly hair solving color cube
+- - 85 92 | Student in football helmet
+- - 85 92 | Girl with giant purple headphones
+- - 85 92 | Boy with big backpack
+- - 85 92 | Girl with giant stuffed rabbit
+- - 85 92 | Girl with a gold star medal
+- - 85 92 | Boy reading newspaper
+- - 85 92 | Girl in green with origami swan
+- - 85 92 | Boy in yellow hoodie peering through fingers
+- - 85 92 | Girl with a teddy bear
+- - 85 92 | Boy balancing books on head
+- - 85 92 | Girl hugging tennis racket
+- - 85 92 | Boy with binocular goggles
+- - 85 92 | Girl wearing pink earmuffs
+- - 85 92 | Student in blue wizard hat
+- - 85 92 | Girl with red hair holding a violin case
+- - 85 92 | Boy doing magic trick with cards
+- - 85 92 | Boy with striped beanie waving
+- - 85 92 | Girl with a toy rocket
+- - 85 92 | Boy in green shirt sleeping with pillow
+- - 85 92 | Girl with a big blue ribbon sneezing
+[band 6 4]
+- - 103 112 | Boy playing huge brass sousaphone
+- - 103 112 | Girl in band cap playing trumpet
+- - 103 112 | Boy in red blazer playing flute
+- - 103 112 | Girl banging bass drum
+- - 103 112 | Boy with shaggy hair playing triangle
+- - 103 112 | Girl in glasses playing cello
+- - 103 112 | Girl in blue playing saxophone
+- - 103 112 | Boy in yellow with banjo
+- - 103 112 | Boy with marching snare drum
+- - 103 112 | Girl with cymbals crashing
+- - 103 112 | Boy in green with trombone
+- - 103 112 | Girl in purple strumming electric guitar
+- - 103 112 | Little boy at upright piano
+- - 103 112 | Girl with red electric keytar
+- - 103 112 | Choir boy in blue robe singing wildly
+- - 103 112 | Choir girl with open songbook
+- - 103 112 | Boy playing bagpipes
+- - 103 112 | Girl playing violin
+- - 103 112 | Boy in band hat holding upright bass
+- - 103 112 | Girl playing clarinet
+- - 103 112 | Boy with xylophone
+- - 103 112 | Choir girl hitting a high note
+- - 103 112 | Girl with harmonica
+- - 103 112 | Boy playing accordion
+[talent 6 4]
+- - 103 112 | Boy wearing cardboard robot costume
+- - 103 112 | Girl tap dancing in top hat
+- - 103 112 | Boy dressed as a tree
+- - 103 112 | Girl in red cape with cardboard sword
+- - 103 112 | Boy in green dragon suit
+- - 103 112 | Girl dressed as golden sun
+- - 103 112 | Young magician with rabbit in hat
+- - 103 112 | Girl hula hooping
+- - 103 112 | Boy juggling oranges
+- - 103 112 | Girl singing into microphone
+- - 103 112 | Boy dressed as moon
+- - 103 112 | Girl in full astronaut costume
+- - 103 112 | Boy with ventriloquist dummy
+- - 103 112 | Girl wearing butterfly wings
+- - 103 112 | Boy wearing cardboard castle
+- - 103 112 | Girl dressed as sunflower
+- - 103 112 | Boy in lobster costume
+- - 103 112 | Girl in rainbow costume
+- - 103 112 | Boy in purple wizard costume
+- - 103 112 | Girl spinning plates
+- - 103 112 | Boy wearing cardboard rocket
+- - 103 112 | Girl in crown and flowing purple ball gown
+- - 103 112 | Boy doing breakdance on one hand
+- - 103 112 | Girl waving colorful ribbon baton
+[staff 6 4]
+- - 96 115 | White goose sprinting RIGHT holding a giant golden trophy in its beak
+- - 96 115 | Bald principal in navy suit with red tie sprinting RIGHT after goose
+- - 96 115 | Frazzled woman teacher in glasses running RIGHT with a butterfly net
+- - 96 115 | Small white gosling running RIGHT with a medal around its neck
+- - 96 115 | Boy in purple blazer running RIGHT holding empty trophy base
+- - 96 115 | Panicked male music director in tails waving baton
+- - 96 115 | Lady headmistress shouting through red megaphone
+- - 96 115 | Bearded teacher with glasses raising both arms in panic
+- - 96 115 | Coach in tracksuit blowing whistle
+- - 96 115 | Librarian in purple shushing
+- - 96 115 | Man in bowtie buried in stack of books
+- - 96 115 | Teacher with hair bun dodging paper plane
+- - 96 115 | Janitor in overalls with mop
+- - 96 115 | Woman in yellow blazer angrily pointing
+- - 96 115 | Male teacher tearing his hair out
+- - 96 115 | Science teacher in lab coat with smoking flask
+- - 96 115 | PE teacher chasing with a basketball
+- - 96 115 | Drama teacher in scarf fainting theatrically
+- - 96 115 | Woman teacher covering ears
+- - 96 115 | Man in green vest catching papers
+- - 96 115 | School nurse rushing with first aid kit
+- - 96 115 | Frantic woman holding ringing school bell
+- - 96 115 | Man in orange blazer tangled in microphone cable
+- - 96 115 | Art teacher in paint stained apron carrying brushes
+[aisles 6 4]
+- - 89 100 | Student sliding on skateboard
+- - 89 100 | Girl sprinting with stolen microphone
+- - 89 100 | Boy in red with water squirter
+- - 89 100 | Girl running with open umbrella
+- - 89 100 | Boy rushing with stack of books
+- - 89 100 | Girl on roller skates
+- - 89 100 | Girl running with kite
+- - 89 100 | Boy dribbling basketball
+- - 89 100 | Student in bird mascot suit
+- - 89 100 | Girl taking a selfie
+- - 89 100 | Boy racing with toilet roll streaming
+- - 89 100 | Girl in yellow doing cartwheel
+- - 89 100 | Boy with jumping frog in jar
+- - 89 100 | Girl in denim overalls with giant paintbrush
+- - 89 100 | Boy with a paper plane poised to throw
+- - 89 100 | Girl with backpack chasing a butterfly
+- - 89 100 | Boy walking on hands
+- - 89 100 | Girl with ponytail racing with a lunch tray
+- - 89 100 | Girl rushing with video camera
+- - 89 100 | Boy bouncing on pogo stick
+- - 89 100 | Girl running with backpack open
+- - 89 100 | Boy in green climbing out of a cardboard box
+- - 89 100 | Girl tiptoeing with a huge wrapped present
+- - 89 100 | Boy in blue dashing with toy racecar
+[chaos 6 4]
+- - 72 65 | Airborne white paper airplane with blue stripe
+- - 72 65 | Flying white goose wearing red bow tie
+- - 72 65 | Floating helium star balloon
+- - 72 65 | Airborne yellow rubber chicken
+- - 72 65 | Flying open book with loose pages
+- - 72 65 | Paper airplane made of red polka dot paper
+- - 72 65 | Flying striped sneaker
+- - 72 65 | Floating green helium balloon shaped like dinosaur
+- - 72 65 | Airborne propeller beanie
+- - 72 65 | Toy drone carrying pencil
+- - 72 65 | Flying pink eraser with cartoon motion marks
+- - 72 65 | Flying school tie
+- - 72 65 | Gliding paper airplane made of music manuscript
+- - 72 65 | Airborne flying sandwich
+- - 72 65 | Tumbling yellow pencil case spilling crayons
+- - 72 65 | Flying white dove with a playing card
+- - 72 65 | Flying orange basketball
+- - 72 65 | Flying red magician cape
+- - 63 56 | Open purple backpack
+- - 63 56 | Stack of colorful school books
+- - 63 56 | Fallen microphone on stand
+- - 63 56 | Lost green lunchbox
+- - 63 56 | Spilled bag of marbles
+- - 63 56 | Small white gosling hiding in top hat

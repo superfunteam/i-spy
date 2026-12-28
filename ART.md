@@ -27,3 +27,9 @@ The sprites are ordered left to right, top to bottom. Only the cherries, doughnu
 ## Popcorn Panic
 
 ImageGen drew the eight transparent sheets and three empty park backgrounds. The [scene plan](src/park/plan.txt) lists every sprite in sheet order with its size and role. The park uses the Beach party sheet as a style reference. Cutouts are in public/park/A1.webp through H24.webp. The [plate painter](scripts/park-plates.js) adds original track geometry, beams, lights and pennants before exporting comet.webp, rush.webp and serpent.webp. The same curves guide passenger placement and orientation.
+
+## The Great Goose Chase
+
+OpenAI ImageGen produced nine transparent sheets of 24 cutouts using the Beach party sheet as the style reference. The [auditorium plan](src/school/plan.txt) lists the cast from A1 through I24 in reading order. Seated students include their theater chairs. Performers, teachers, props and the trophy-snatching goose all have independent silhouettes.
+
+The three painted stage sets are in public/school/{castle,cosmos,reef}.webp. The [plate builder](scripts/school-plates.js) adds the fixed stage apron, footlights and tiled auditorium floor. The [auditorium renderer](src/school/ground.js) draws the marquee, shadows, steps and aisles to match the server's seating chart.

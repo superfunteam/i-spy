@@ -1,4 +1,5 @@
-import { coasters } from "./park/coasters.js";
+import { illustrations } from "./themes.js";
+import { stageSchool } from "./school/layout.js";
 import { stagePark, parkDestination } from "./park/layout.js";
 // Stage coordinates are in design pixels. Only the finished board is normalized
 // and sent over the wire. A reconnect never reruns the layout.
@@ -52,20 +53,21 @@ function shuffle(list, random) {
   return list;
 }
 
-export function arrange(theme, scene, random = Math.random, ride) {
-  if (theme === "Park" && !ride)
-    ride = coasters[Math.floor(random() * coasters.length)];
+export function arrange(theme, scene, random = Math.random, variant) {
+  const plates = illustrations[theme]?.plates;
+  if (plates && !variant)
+    variant = plates[Math.floor(random() * plates.length)];
   // Resample an unlucky layout before publishing it. A bounded retry keeps
   // round startup predictable even for a new, tightly packed set of artwork.
   let best;
   for (let attempt = 0; attempt < 5; attempt++) {
-    const board = layout(theme, scene, random, ride);
+    const board = layout(theme, scene, random, variant);
     if (!best || board.visibility > best.visibility) best = board;
     if (best.visibility >= 0.92) break;
   }
   return best;
 }
-function layout(theme, scene, random, ride) {
+function layout(theme, scene, random, variant) {
   const park = theme === "Park";
   const beach = theme === "Beach";
   const between = (lo, hi) => lo + (hi - lo) * random();
@@ -109,10 +111,20 @@ function layout(theme, scene, random, ride) {
       add(id, x + dx * scale, y + dy + between(-10, 10), reverse);
   }
 
+  if (theme === "School") {
+    const aisles = stageSchool({
+      pool,
+      add,
+      coin,
+      between,
+      draw: (list) => shuffle(list, random),
+    });
+    return { ...finish(), plate: variant, aisles };
+  }
   let security, gate;
   if (park) {
     stagePark({
-      ride,
+      ride: variant,
       pool,
       add,
       group,
@@ -342,24 +354,28 @@ function layout(theme, scene, random, ride) {
     }
     add(id, bx, by, flip);
   }
-  items.sort((a, b) => (a.y - b.y) * H + (a.h - b.h) / 2);
-  // Walk from foreground to background and measure how much of each
-  // silhouette remains visible after all nearer sprites are in place.
-  occupied.fill(0);
-  let visibility = 1;
-  const obscured = new Set();
-  for (let i = items.length - 1; i >= 0; i--) {
-    const p = items[i],
-      origin = center(p.x * W, p.y * H);
-    const offsets = shape(p, p.flip);
-    let covered = 0;
-    for (const offset of offsets) {
-      covered += occupied[origin + offset] || 0;
-      occupied[origin + offset] = 1;
+  return { ...finish(), ride: park ? variant : undefined };
+
+  function finish() {
+    items.sort((a, b) => (a.y - b.y) * H + (a.h - b.h) / 2);
+    // Walk from foreground to background and measure how much of each
+    // silhouette remains visible after all nearer sprites are in place.
+    occupied.fill(0);
+    let visibility = 1;
+    const obscured = new Set();
+    for (let i = items.length - 1; i >= 0; i--) {
+      const p = items[i],
+        origin = center(p.x * W, p.y * H);
+      const offsets = shape(p, p.flip);
+      let covered = 0;
+      for (const offset of offsets) {
+        covered += occupied[origin + offset] || 0;
+        occupied[origin + offset] = 1;
+      }
+      const fraction = 1 - covered / offsets.length;
+      visibility = Math.min(visibility, fraction);
+      if (fraction < 0.92) obscured.add(p.id);
     }
-    const fraction = 1 - covered / offsets.length;
-    visibility = Math.min(visibility, fraction);
-    if (fraction < 0.92) obscured.add(p.id);
+    return { items, mirror, visibility, obscured };
   }
-  return { items, mirror, visibility, obscured, ride };
 }

@@ -45,6 +45,13 @@ export const illustrations = {
     title: "Popcorn Panic",
     prompt: "Find this at the park!",
   },
+  School: {
+    folder: "school",
+    plates: ["castle", "cosmos", "reef"],
+    icon: "G1",
+    title: "The Great Goose Chase",
+    prompt: "Find this at the talent show!",
+  },
 };
 export const waldoThemes = Object.keys(illustrations);
 export const whodunit = "Who farted?";

@@ -1,7 +1,8 @@
 import { initial, onClue } from "./practice.js";
 import { randomInt, randomUUID } from "node:crypto";
 import { arrange } from "./scene-layout.js";
-import { coasters } from "./park/coasters.js";
+import school from "./school/scene.json" with { type: "json" };
+import schoolMasks from "./school/masks.json" with { type: "json" };
 import park from "./park/scene.json" with { type: "json" };
 import parkMasks from "./park/masks.json" with { type: "json" };
 import beach from "./beach/scene.json" with { type: "json" };
@@ -20,8 +21,10 @@ import {
   scrambleMs,
   victoryMs,
   waldoThemes,
+  illustrations,
 } from "./themes.js";
 const scenes = {
+  School: { ...school, masks: schoolMasks },
   Park: { ...park, masks: parkMasks },
   Beach: { ...beach, masks: beachMasks },
   Airport: { ...airport, masks: airportMasks },
@@ -75,20 +78,21 @@ export function boardFor(
   round,
   used = [],
   pictures = waldoThemes,
-  coaster,
+  variant,
 ) {
   const theme = roundTheme(config, round, pictures);
   if (scenes[theme]) {
     const { atlasWidth, atlasHeight } = scenes[theme];
-    const { items, mirror, obscured, ride } = arrange(
+    const { items, mirror, obscured, ride, plate, aisles } = arrange(
       theme,
       scenes[theme],
       Math.random,
-      coaster,
+      variant,
     );
     const eligible = items.filter(({ id, w, h }) => {
       if (used.includes(id) || obscured.has(id)) return false;
-      if (config.density === "Chill") return w * h >= (ride ? 5800 : 12000);
+      if (config.density === "Chill")
+        return w * h >= (theme === "School" ? 6800 : ride ? 5800 : 12000);
       if (config.density === "Chaos") return w * h <= 7200;
       return true;
     });
@@ -100,6 +104,8 @@ export function boardFor(
     return {
       theme,
       ride,
+      plate,
+      aisles,
       items,
       mirror,
       atlasWidth,
@@ -170,7 +176,7 @@ export class Room {
     this.round = 0;
     this.deadline = 0;
     this.used = [];
-    this.rides = [];
+    this.backdrops = new Map();
     this.recovering = false;
   }
   add(name, local = false, avatar) {
@@ -367,22 +373,27 @@ export class Room {
     this.send();
   }
   next() {
-    // Keep the coaster draw across rematches. Exhaust all three before
-    // refilling and avoid a repeat on the boundary between draws.
     this.round++;
-    let ride;
-    if (roundTheme(this.config, this.round, this.pictures) === "Park") {
-      if (!this.rides.length) this.rides = [...coasters];
-      ride = pick(this.rides.filter((id) => id !== this.lastRide));
-      this.rides.splice(this.rides.indexOf(ride), 1);
-      this.lastRide = ride;
+    const theme = roundTheme(this.config, this.round, this.pictures);
+    const plates = illustrations[theme]?.plates;
+    let variant;
+    if (plates) {
+      // Each scene exhausts its own sets across rematches. Avoid an
+      // immediate repeat even when starting a fresh draw.
+      const bag = this.backdrops.get(theme) || { left: [] };
+      if (!bag.left.length) bag.left = [...plates];
+      const choices = bag.left.filter((id) => id !== bag.last);
+      variant = pick(choices.length ? choices : bag.left);
+      bag.left.splice(bag.left.indexOf(variant), 1);
+      bag.last = variant;
+      this.backdrops.set(theme, bag);
     }
     this.board = boardFor(
       this.config,
       this.round,
       this.used,
       this.pictures,
-      ride,
+      variant,
     );
     this.used.push(this.board.target);
     this.phase = "ready";
