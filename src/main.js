@@ -97,6 +97,7 @@ let origin = location.origin,
   offset = 0,
   toastTimer,
   entering = false,
+  synced = false,
   missUntil = 0,
   lastTick = 0;
 let aim = { x: 0.5, y: 0.5 },
@@ -113,7 +114,10 @@ const socket = io({
   autoConnect: false,
 });
 const now = () => Date.now() + offset;
-const act = (action, value) => socket.emit("act", action, value);
+// Never replay stale taps (especially Leave and Pause) after reconnection.
+function act(action, value) {
+  if (synced && socket.connected) socket.emit("act", action, value);
+}
 const muted = () => !audio.music && !audio.effects;
 function toast(text, ms = 2500) {
   clearTimeout(toastTimer);
@@ -619,7 +623,7 @@ function controller(fresh) {
   screen("phone " + state.phase, leave + content);
   if ($("#pad")) touchControl();
 }
-function render(prev) {
+function render(prev, restored) {
   $(".cover")?.remove();
   const fresh = prev?.round !== state.round || prev?.phase !== state.phase;
   host = session.id === "host";
@@ -629,9 +633,12 @@ function render(prev) {
   config = state.config;
   if (
     fresh ||
+    restored ||
     prev?.paused !== state.paused ||
     prev?.hostOnline !== state.hostOnline
   ) {
+    clearTimeout(pendingMove);
+    pendingMove = null;
     modal.close();
     lastTick = 0;
     missUntil = me?.locked || 0;
@@ -677,14 +684,25 @@ function render(prev) {
       }
     }
   } else {
-    // Preserve pointer capture when another player finishes mid-drag.
+    // Keep a thumb down through other players finishing or changing captain.
+    // Only the pause control needs to change on an active touchpad.
     const keepController =
       !fresh &&
       state.phase === "hunt" &&
-      prev.captain === state.captain &&
       !prev.paused &&
       !state.paused &&
-      (finishFor(me) ? $(".secured") : $("#pad"));
+      (finishFor(me)
+        ? prev.captain === state.captain && $(".secured")
+        : $("#pad"));
+    if (keepController && prev.captain !== state.captain) {
+      const pause = $(".hud [data-do=pause]");
+      if (!canRun) pause?.remove();
+      else if (!pause)
+        $(".hud .time").insertAdjacentHTML(
+          "beforeend",
+          circle("pause", "Pause game"),
+        );
+    }
     if (
       !keepController &&
       !keepReport &&
@@ -802,7 +820,7 @@ function move(x, y) {
   if (host) place({ id: me.id, ...aim });
   if (state.compass) refreshBearing();
   // Coalesce high-refresh pointer streams. Fire always includes the final aim.
-  if (!pendingMove && socket.connected) {
+  if (!pendingMove && synced && socket.connected) {
     const polling = socket.io.engine.transport.name === "polling";
     pendingMove = setTimeout(
       () => {
@@ -820,6 +838,7 @@ function fire() {
   if (
     state?.phase !== "hunt" ||
     state.paused ||
+    !synced ||
     now() < missUntil ||
     !socket.connected
   )
@@ -857,6 +876,21 @@ function touchControl() {
       move(aim.x + dx, aim.y + dy);
     },
   );
+  // Intermediate motion may be dropped under load. Deliver the resting
+  // position reliably even if the last sample was still being throttled.
+  pad.addEventListener("lostpointercapture", () => {
+    if (
+      !synced ||
+      !socket.connected ||
+      state?.phase !== "hunt" ||
+      state.paused ||
+      finishFor(me)
+    )
+      return;
+    clearTimeout(pendingMove);
+    pendingMove = null;
+    socket.emit("move", { ...aim, round: state.round, settled: true });
+  });
   $("#speed").oninput = (e) => {
     sensitivity = Number(e.target.value);
     localStorage.speed = sensitivity;
@@ -940,7 +974,9 @@ socket.on("state", (data) => {
   const prev = state;
   state = data;
   offset = data.now - Date.now();
-  render(prev);
+  const restored = !synced;
+  synced = true;
+  render(prev, restored);
 });
 socket.on("cursor", (data) => {
   if (data.id !== me?.id) place(data);
@@ -962,7 +998,8 @@ socket.on("miss", ({ id, until }) => {
 });
 socket.on("problem", (message) => {
   entering = false;
-  if (!session) socket.disconnect();
+  if (!session && $("#code")) watch();
+  else if (!session) socket.disconnect();
   if (
     session &&
     (!state ||
@@ -978,6 +1015,13 @@ socket.on("closed", () => {
   toast("You left the room.");
 });
 socket.on("disconnect", (reason) => {
+  synced = false;
+  clearTimeout(pendingMove);
+  pendingMove = null;
+  if (entering && !session) {
+    entering = false;
+    toast("Connection interrupted. Please try again.");
+  }
   if (session) {
     toast(
       host ? "Reconnecting the host screen…" : "Reconnecting this controller…",
@@ -1118,7 +1162,7 @@ document.addEventListener("click", async (e) => {
       break;
     case "confirm":
       act("leave");
-      if (!socket.connected) reset();
+      if (!socket.connected || !synced) reset();
       break;
     case "remove": {
       const player = state.players.find((p) => p.id === b.dataset.id);

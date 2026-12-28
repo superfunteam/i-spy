@@ -491,7 +491,10 @@ export class Room {
     // Long polling has gaps between requests. Queue the last position for the
     // next response so the sight does not get stuck when a thumb stops moving.
     const tv = this.host.socket;
-    const channel = tv?.conn?.transport.name === "polling" ? tv : tv?.volatile;
+    const channel =
+      fire || data.settled === true || tv?.conn?.transport.name === "polling"
+        ? tv
+        : tv?.volatile;
     channel?.emit("cursor", {
       id: player.id,
       x: player.x,

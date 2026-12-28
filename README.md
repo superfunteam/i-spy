@@ -123,6 +123,7 @@ Rooms and scores live in memory on that single instance. A redeploy or server re
 
 - `npm test` runs board, asset, scoring, seat and multiplayer tests.
 - `npm run smoke` runs a three-round browser test against a running server with Chrome installed. It uses one TV browser, two emulated touch phones and six Socket.IO players. It checks the saved mode, lobby preview, round types and shared picture clues. Set MODE to Emoji, Waldo or Shuffle, ROUNDS to 5 or 10 for longer matches and GAME_URL to change the origin.
+- `node scripts/party.js` runs a five-round Shuffle game in Chrome with a TV and four emulated touch phones. It checks a captain handoff mid-swipe, TV reload, scrambles, placements, report availability and a rematch. Set GAME_URL for a running deployment or ROUNDS for a shorter match.
 - `node scripts/recovery.js` tests a laptop and one controller through two full rounds. It interrupts each connection during Who farted? and checks automatic recovery. Set THEME=Animals to repeat the test on an animal board. Set GAME_URL to the running site.
 - For a local Netlify check, run `npm run build`, then `npx netlify-cli@27.33.0 dev --offline --no-open --framework '#static' --dir dist --port 8896`. In another terminal run `GAME_URL=http://localhost:8896 npm run smoke`.
 
