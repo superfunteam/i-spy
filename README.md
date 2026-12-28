@@ -87,7 +87,7 @@ Each round draws 168 of 216 individual pieces. Eighty seated students fill four 
 
 Free samples at Bean There have caused a two-story emergency. The crowned bean mascot is on the run, with a chef and a perfume rep in pursuit. Upstairs, the air freshener counters are doing brisk business. Downstairs, the food court is still handing out chili dogs.
 
-Each visit places 156 of 204 cutouts. Galleria, Plaza and Palms rotate through twelve storefronts with eight open at a time. The escalator and the crowd share a floor plan, so each rider lands on a real tread. Riders, shop workers, shoppers, airborne props and entire food carts can all be clues.
+Each visit places 156 of 204 cutouts. Galleria, Plaza and Palms rotate through twelve storefronts with eight open at a time. Look for a sale banner, a clock with balloons or a floral arch above the escalator. The escalator and the crowd share a floor plan, so each rider lands on a real tread. Riders, shop workers, shoppers, airborne props and entire food carts can all be clues.
 
 Play five Waldo rounds or ten Shuffle rounds to visit all five scenes.
 
@@ -103,7 +103,7 @@ Waldo and Shuffle use the keys in `illustrations` in [themes.js](src/themes.js).
 
 The [mall plan](src/mall/plan.txt), [school plan](src/school/plan.txt), [park plan](src/park/plan.txt), [airport plan](src/airport/plan.txt) and [beach plan](src/beach/plan.txt) list the cast. The first two columns are original storyboard coordinates or dashes for new art. The next two specify maximum dimensions in a 2200 × 1000 world. Change group locations and placement rules in [scene-layout.js](src/scene-layout.js). Letters follow the sheet order, with numbers starting at 1 within each group. Keep the order stable to preserve IDs. Replace individual transparent WebPs in the corresponding public folder or import a full sheet with `node scripts/split-scene.js airport chase /path/to/chase.png` or `node scripts/split-scene.js beach party /path/to/party.png`.
 
-The [mall floor plans](src/mall/architecture.js) drive both the baked backgrounds and the shop signs, escalator and passenger positions. Run `node scripts/mall-plates.js /path/to/originals` with shops.png, court.png and atrium.png to rebuild the three shopping centers. Run `node scripts/map-scene.js mall` after updating the cutouts.
+The [mall floor plans](src/mall/architecture.js) drive both the baked backgrounds and the shop signs, escalator and passenger positions. Run `node scripts/mall-plates.js /path/to/originals` with shops.png, court.png and arcade.png to rebuild the three shopping centers. Run `node scripts/map-scene.js mall` after updating the cutouts.
 
 School seating and stage positions live in [school/layout.js](src/school/layout.js). Run `node scripts/school-plates.js /path/to/originals` with castle.png, cosmos.png and reef.png to rebuild the scenery. Run `node scripts/map-scene.js school` after updating the cutouts.
 

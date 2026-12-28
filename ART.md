@@ -38,4 +38,4 @@ The three painted stage sets are in public/school/{castle,cosmos,reef}.webp. The
 
 Nine ImageGen sheets supply 204 original cutouts. The first eight sheets have six columns by four rows. The kiosk sheet has four columns by three rows. See the [mall plan](src/mall/plan.txt) for the individual characters and props. The same Beach party sheet used for the other scenes supplied the style reference.
 
-ImageGen also drew the central atrium and two sheets of six shop interiors. [Mall plates](scripts/mall-plates.js) combines these paintings with custom tiles, galleries and awnings. The [mall renderer](src/mall/ground.js) adds the handrails, treads, storefront lettering and comic sound effects. The artwork is served from public/mall/.
+ImageGen painted twelve hand-lettered storefronts on two sheets, plus three skylights and a fountain arcade on one sheet. [Mall plates](scripts/mall-plates.js) joins those paintings with continuous tiled galleries and a balcony. The [mall renderer](src/mall/ground.js) adds the reversible escalator, restroom sign, shadows and comic lettering. The artwork is served from public/mall/.

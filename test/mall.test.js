@@ -16,6 +16,8 @@ import {
   storefronts,
   stair,
   atriumWidth,
+  galleryEdge,
+  floorHeight,
 } from "../src/mall/architecture.js";
 
 test("Mall keeps passengers on treads, kiosks on their floors and the chase together", () => {
@@ -55,6 +57,7 @@ test("Mall keeps passengers on treads, kiosks on their floors and the chase toge
       }
       assert.ok(find("I1").y > 0.5 && find("I4").y < 0.5 && find("I8").y < 0.5);
       const steps = [];
+      let pets = 0;
       for (const p of items) {
         seen.add(p.id);
         assert.ok(Math.min(p.x, 1 - p.x) * 2200 >= p.w / 2 - 0.001, p.id);
@@ -69,16 +72,32 @@ test("Mall keeps passengers on treads, kiosks on their floors and the chase toge
           y = p.y * 1000 + p.h / 2;
         if (dx <= 0 || dx >= atriumWidth) {
           assert.ok(
-            y <= 465 || y - p.h >= 570,
-            p.id + " crossed the floor edge",
+            y <= galleryEdge || y - p.h >= floorHeight + 95,
+            p.id + " crossed the balcony or store lettering",
           );
-        } else if (y > 353 && y < 839) {
+        } else {
           const x = plan.reverse ? atriumWidth - dx : dx;
           const tread = Math.floor((x - stair.x) / stair.dx);
-          assert.ok(Math.abs(y - (stair.y + tread * stair.dy)) < 0.001);
-          steps.push(tread);
+          if (Math.abs(y - (stair.y + tread * stair.dy)) < 0.001) {
+            assert.ok(
+              Math.abs(x - (stair.x + (tread + 0.5) * stair.dx)) < 0.001,
+            );
+            steps.push(tread);
+          } else if (y > galleryEdge) {
+            assert.ok(
+              y - p.h >= floorHeight + 95 ||
+                (p.id.startsWith("B") && x > 440 && y >= 651),
+            );
+            if (x > 400 && y > 980) {
+              assert.match(p.id, /^G([1-9]|1[0-2])$/);
+              pets++;
+            }
+          } else {
+            assert.ok(y - p.h >= 107);
+          }
         }
       }
+      assert.equal(pets, 2);
       assert.deepEqual(steps, [1, 4, 7, 10, 13, 16]);
     }
   }
