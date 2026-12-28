@@ -1,0 +1,130 @@
+/* Keep the compass above the thumb and leave the whole pad draggable. */
+.compass {
+  position: relative;
+  aspect-ratio: 1;
+  flex: none;
+  pointer-events: none;
+  --signal: #38ebff;
+  filter: drop-shadow(0 0.18em 0 #150831);
+}
+.compass.onTarget {
+  --signal: #75ffac;
+}
+.compass .distanceRing {
+  stroke: var(--signal);
+  stroke-dashoffset: var(--away);
+}
+.compass .needle {
+  transform-origin: 100px 100px;
+  transform: rotate(var(--bearing));
+}
+.compass .lockCheck,
+.compass.onTarget .needle {
+  display: none;
+}
+.compass.onTarget .lockCheck {
+  display: block;
+}
+#pad .compass svg,
+.strip .compass svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 1;
+}
+#pad.tracking {
+  display: grid;
+  grid-template-columns: 42% 58%;
+  grid-template-rows: 60% 36%;
+  gap: 2% 0;
+  place-items: center;
+  align-content: center;
+}
+#pad.tracking .compass {
+  grid-column: 1 / -1;
+  height: min(52cqh, 64cqw);
+  margin-bottom: 4cqh;
+}
+.rangeReadout {
+  position: absolute;
+  bottom: -0.45em;
+  left: 50%;
+  translate: -50% 0;
+  line-height: 1.1;
+  white-space: nowrap;
+  color: #1d0d3c;
+  background: var(--signal);
+  font-size: min(6cqw, 5.3cqh);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  padding: 0.24em 0.62em;
+  border: 0.15em solid #170928;
+  border-radius: 2em;
+  box-shadow:
+    inset 0 0.1em #fff8,
+    inset 0 -0.14em #14005229;
+}
+#pad.tracking .evidence {
+  font-size: min(3.35cqw, 2.74cqh);
+  justify-self: end;
+}
+#pad.tracking .dragHint {
+  font-size: min(6cqh, 5.55cqw);
+  opacity: 1;
+}
+#pad.tracking .dragHint svg {
+  opacity: 1;
+}
+#pad.tracking .scope {
+  opacity: 0.15;
+}
+#pad.tracking:has(.onTarget) {
+  border-color: #75ffac;
+}
+.padScreen:has(.onTarget) [data-do="fire"]:enabled {
+  color: #170c38;
+  background: linear-gradient(#adffac, #39f698);
+  box-shadow:
+    inset 0 0.1em #edffdb,
+    inset 0 -0.16em #16b17d,
+    0 0.15em #140832;
+  text-shadow: none;
+}
+.strip .compass {
+  width: min(5.7dvh, 2.6em);
+}
+.strip .rangeReadout {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #pad.tracking .compass {
+    animation: scanIn 0.2s ease-out;
+  }
+  .onTarget .lockCheck {
+    transform-origin: center;
+    animation: badgePop 0.22s both;
+  }
+}
+@container (aspect-ratio > 1/1) {
+  #pad.tracking .compass {
+    grid-column: 1;
+    grid-row: 1/3;
+    height: min(67cqh, 38cqw);
+    justify-self: end;
+  }
+  #pad.tracking .rangeReadout {
+    font-size: min(4cqw, 6.5cqh);
+  }
+  #pad.tracking .evidence {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: center;
+    align-self: end;
+    font-size: min(4cqw, 4.55cqh);
+  }
+  #pad.tracking .dragHint {
+    grid-column: 2;
+    align-self: start;
+    margin-top: 4cqh;
+  }
+}

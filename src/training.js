@@ -167,7 +167,7 @@ const pages = [
   ["Drag to aim", "Slide a thumb on your phone. Your sight moves on the TV."],
   [
     "Tap Found it!",
-    "First earns the most points. Keep looking during the five-second scramble!",
+    "First scores the most. Follow the compass in the five-second scramble!",
   ],
 ];
 export function guide(index, code) {

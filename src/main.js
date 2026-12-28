@@ -2,6 +2,8 @@ import "./style.css";
 import "./agency.css";
 import "./report.css";
 import "./training.css";
+import "./compass.css";
+import { compass, pointCompass } from "./compass.js";
 import { trackPad } from "./drag.js";
 import {
   guide,
@@ -454,6 +456,27 @@ function hud() {
   return `<div class="hud"><div class="roundLabel">${roundLabel()}</div><div class="find${mystery() ? " mystery" : ""}">${icon("search")} ${mystery() ? whodunit : "Find"} ${target()}</div>
   <div class="time">${host ? '<strong class="scrambleCall">Scramble!</strong>' : ""}${icon("clock")}<b id="clock"></b>${host ? circle("pause", "Pause game") : canRun ? circle("pause", "Pause game") : ""}</div></div>`;
 }
+function measureField() {
+  if (!host || !["ready", "hunt"].includes(state?.phase)) return;
+  const box = $(".field")?.getBoundingClientRect();
+  if (!box?.height) return;
+  const aspect = box.width / box.height;
+  if (state.compass) {
+    state.compass.aspect = aspect;
+    refreshBearing();
+  }
+  if (socket.connected) socket.emit("aspect", { round: state.round, aspect });
+}
+window.addEventListener("resize", measureField);
+socket.on("aspect", ({ round, aspect }) => {
+  if (state?.round !== round || !state.compass) return;
+  state.compass.aspect = aspect;
+  refreshBearing();
+});
+function refreshBearing() {
+  const dial = $(".compass");
+  if (dial && state?.compass) pointCompass(dial, state.compass, aim);
+}
 function hostGame() {
   const { cols, rows, answer } = state.board;
   const art = illustration();
@@ -492,6 +515,7 @@ function hostGame() {
       <div class="strip"></div>`,
     );
     field = $(".field");
+    measureField();
   }
   field.classList.toggle("revealed", reveal);
   field.querySelector(".markers").innerHTML = reveal
@@ -502,7 +526,7 @@ function hostGame() {
     .map((p, i) => {
       const result = finishFor(p);
       const tag = result ? ordinal(result.place) : i + 1;
-      return `<div style="--color:${p.color}" class="${p.online ? "" : "away"} ${result ? "placed" : ""}"><b>${tag}</b>${portrait(p)}<span>${escape(p.name)}</span>${result ? "+" + result.points : p.score}</div>`;
+      return `<div style="--color:${p.color}" class="${p.online ? "" : "away"} ${result ? "placed" : ""}"><b>${tag}</b>${p.local && state.compass ? compass : portrait(p)}<span>${escape(p.name)}</span>${result ? "+" + result.points : p.score}</div>`;
     })
     .join("");
   if (state.phase === "ready" && !$(".countdown")) {
@@ -679,6 +703,14 @@ function render(prev) {
     $(".dragHint").innerHTML =
       icon("trophy") + "Go for " + ordinal(state.finishes.length + 1) + "!";
   }
+  // Add the instrument in place so mid-swipe pointer capture survives.
+  if (state.compass) {
+    if (!host && !$(".compass")) {
+      $("#pad").classList.add("tracking");
+      $(".scope").insertAdjacentHTML("afterend", compass);
+    }
+    refreshBearing();
+  }
   if (state.phase === "final") {
     if (!keepReport) showReport(selectedAgent);
     if (fresh && host) sound("print");
@@ -768,6 +800,7 @@ function move(x, y) {
   aim.x = Math.max(0, Math.min(1, x));
   aim.y = Math.max(0, Math.min(1, y));
   if (host) place({ id: me.id, ...aim });
+  if (state.compass) refreshBearing();
   // Coalesce high-refresh pointer streams. Fire always includes the final aim.
   if (!pendingMove && socket.connected) {
     const polling = socket.io.engine.transport.name === "polling";

@@ -1,3 +1,4 @@
+import { hitsTarget } from "./target.js";
 import { initial, onClue } from "./practice.js";
 import { randomInt, randomUUID } from "node:crypto";
 import { arrange } from "./scene-layout.js";
@@ -51,26 +52,11 @@ export const colors = [
 ];
 const clamp = (n) => Math.max(0, Math.min(1, n));
 
-// Use the visible silhouette, including extended arms and props. Allow a little
-// slack for thumb aiming, and always accept the center of a hollow silhouette.
-export function sceneHit(theme, { id, x, y, w, h, flip, angle = 0 }, player) {
-  const u = (player.x - x) * 2200,
-    v = (player.y - y) * 1000;
-  const rad = (angle * Math.PI) / 180;
-  const dx = (u * Math.cos(rad) + v * Math.sin(rad)) * (flip ? -1 : 1);
-  const dy = v * Math.cos(rad) - u * Math.sin(rad);
-  if (Math.hypot(dx, dy) <= 19) return true;
-  const rows = scenes[theme].masks[id];
-  for (let row = 0; row < 16; row++) {
-    const ry = dy - ((row + 0.5) / 16 - 0.5) * h;
-    if (Math.abs(ry) > 14) continue;
-    for (let col = 0; col < 16; col++) {
-      if (!(rows[row] & (1 << col))) continue;
-      const rx = dx - ((col + 0.5) / 16 - 0.5) * w;
-      if (rx * rx + ry * ry <= 14 * 14) return true;
-    }
-  }
-  return false;
+function sceneZone(theme, { id, x, y, w, h, flip, angle }) {
+  return { x, y, w, h, flip, angle, mask: scenes[theme].masks[id] };
+}
+export function sceneHit(theme, answer, player) {
+  return hitsTarget(sceneZone(theme, answer), player);
 }
 
 export function boardFor(
@@ -242,6 +228,23 @@ export class Room {
       miss: !!data.fire && !done,
     });
   }
+  setAspect(round, aspect) {
+    if (
+      !this.board ||
+      round !== this.round ||
+      !Number.isFinite(aspect) ||
+      aspect <= 0 ||
+      aspect > 20 ||
+      this.zone.aspect === aspect
+    )
+      return;
+    this.zone.aspect = aspect;
+    if (this.phase === "hunt" && this.winner && !this.paused) {
+      for (const p of this.active)
+        if (!p.local && !this.finished(p.id))
+          p.socket.emit("aspect", { round, aspect });
+    }
+  }
   send() {
     const state = {
       code: this.code,
@@ -290,8 +293,15 @@ export class Room {
       ),
     };
     this.notifyPicker?.(this.players.map((p) => p.avatar));
-    this.host.socket?.emit("state", { ...state, board: this.board });
-    for (const p of this.active) if (!p.local) p.socket.emit("state", state);
+    // Only agents still hunting after the first find receive guidance. Never
+    // give a phone the board, the suspect's identity or another agent's aim aid.
+    const guiding = this.phase === "hunt" && this.winner && !this.paused;
+    const view = (p) =>
+      guiding && p && !this.finished(p.id)
+        ? { ...state, compass: this.zone }
+        : state;
+    this.host.socket?.emit("state", { ...view(this.local), board: this.board });
+    for (const p of this.active) if (!p.local) p.socket.emit("state", view(p));
   }
   schedule(ms) {
     clearTimeout(this.timer);
@@ -395,6 +405,11 @@ export class Room {
       this.pictures,
       variant,
     );
+    const { answer, cols, rows } = this.board;
+    this.zone = scenes[theme]
+      ? sceneZone(theme, answer)
+      : { x: answer.x, y: answer.y, cols, rows, puff: !!answer.suspect };
+    this.zone.aspect = 2.2;
     this.used.push(this.board.target);
     this.phase = "ready";
     this.finishes = [];
@@ -463,17 +478,7 @@ export class Room {
     player.y = clamp(data.y);
     if (fire && player.locked <= now) {
       player.attempts++;
-      const { answer, cols, rows } = this.board;
-      const dx = (player.x - answer.x) * cols;
-      const dy = (player.y - answer.y) * rows;
-      // Accept either the suspect or the off-center gas cloud. The graphic
-      // scales with the shorter cell side, so allow for wider or taller cells.
-      const puff = answer.suspect && Math.hypot(dx - 0.28, dy - 0.24) <= 0.43;
-      if (
-        scenes[this.board.theme]
-          ? sceneHit(this.board.theme, answer, player)
-          : puff || Math.hypot(dx, dy) <= 0.54
-      )
+      if (hitsTarget(this.zone, player))
         return this.finish(player, this.deadline - now);
       player.locked = Date.now() + 1350;
       const miss = { id: player.id, until: player.locked };

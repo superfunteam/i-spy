@@ -21,6 +21,8 @@ npm start
 4. Find the picture shown in the countdown. Drag a thumb on the phone to move the matching numbered sight. Lift and drag again to keep traveling. Tap **Found it!** with the center on the target. A miss locks the button for 1.35 seconds. You can still aim.
 5. First earns 100 points plus up to 100 for time remaining. In multiplayer the other agents can keep playing through the fanfare and a five-second scramble. Second earns 80% of first’s points, third 70%, fourth 60%, down to 20% for eighth. The answer appears when everyone finishes or time runs out. Highest total wins, with shared wins for ties.
 
+During the scramble, follow the compass on your phone. The arrow points from your sight to the clue. The percentage shows the distance left as a fraction of the TV board’s diagonal. The ring fills as you get closer. When the green check appears, tap **Found it!** A player who joined on the TV gets a small compass in the score strip.
+
 **Join on TV** adds an optional player who uses a mouse or touchscreen directly on the TV board. Arrow keys aim, Shift makes smaller moves and Space fires. This also works for solo practice. A direct pointer can be faster than a thumb pad, so use only phones for a level playing field.
 
 ## Spy school

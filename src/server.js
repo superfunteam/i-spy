@@ -142,6 +142,10 @@ export function makeServer(handler, timing) {
       }
       room.send();
     });
+    socket.on("aspect", (data) => {
+      if (owns() && actor === room.host)
+        room.setAspect(data?.round, data?.aspect);
+    });
     socket.on("practice", (data) => {
       if (owns()) room.practice(actor === room.host ? room.local : actor, data);
     });

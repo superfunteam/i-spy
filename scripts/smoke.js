@@ -328,9 +328,31 @@ try {
     await cdp.detach();
     const pad = await second.waitForSelector("#pad");
     const board = await host.waitForSelector(".field");
+    assert.equal(await second.locator(".compass").count(), 0);
     await phone.tap("[data-do=fire]");
     await host.waitForSelector(".scrambling");
+    await second.waitForSelector("#pad .compass");
+    assert.equal(await host.locator(".compass").count(), 0);
+    const expected = await host.evaluate(() => {
+      const field = document.querySelector(".field").getBoundingClientRect();
+      const sight = document.querySelector(".sight");
+      const answer = document.querySelector(".answer");
+      const delta = (k) =>
+        (parseFloat(answer.style[k]) - parseFloat(sight.style[k])) / 100;
+      return Math.atan2(
+        delta("top") * field.height,
+        delta("left") * field.width,
+      );
+    });
+    const angle = await second
+      .locator(".compass")
+      .evaluate((el) => parseFloat(el.style.getPropertyValue("--bearing")));
+    assert.ok(
+      Math.cos(angle - expected) > 0.99999,
+      "The compass points at the clue on the TV",
+    );
     await phone.waitForSelector(".secured");
+    assert.equal(await phone.locator(".compass").count(), 0);
     assert.equal(await host.locator(".sight").count(), 7);
     assert.equal(await phone.locator("#pad").count(), 0);
     assert.match(
@@ -378,6 +400,7 @@ try {
       await screenshot(phone, "Busted");
     }
     await second.waitForSelector(".report");
+    assert.equal(await second.locator(".compass").count(), 0);
     assert.doesNotMatch(await second.locator(".report h2").textContent(), /\+/);
     if (round === 2) await screenshot(host, "Found");
   }
