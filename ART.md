@@ -33,3 +33,9 @@ ImageGen drew the eight transparent sheets and three empty park backgrounds. The
 OpenAI ImageGen produced nine transparent sheets of 24 cutouts using the Beach party sheet as the style reference. The [auditorium plan](src/school/plan.txt) lists the cast from A1 through I24 in reading order. Seated students include their theater chairs. Performers, teachers, props and the trophy-snatching goose all have independent silhouettes.
 
 The three painted stage sets are in public/school/{castle,cosmos,reef}.webp. The [plate builder](scripts/school-plates.js) adds the fixed stage apron, footlights and tiled auditorium floor. The [auditorium renderer](src/school/ground.js) draws the marquee, shadows, steps and aisles to match the server's seating chart.
+
+## Farts in the Mall
+
+Nine ImageGen sheets supply 204 original cutouts. The first eight sheets have six columns by four rows. The kiosk sheet has four columns by three rows. See the [mall plan](src/mall/plan.txt) for the individual characters and props. The same Beach party sheet used for the other scenes supplied the style reference.
+
+ImageGen also drew the central atrium and two sheets of six shop interiors. [Mall plates](scripts/mall-plates.js) combines these paintings with custom tiles, galleries and awnings. The [mall renderer](src/mall/ground.js) adds the handrails, treads, storefront lettering and comic sound effects. The artwork is served from public/mall/.

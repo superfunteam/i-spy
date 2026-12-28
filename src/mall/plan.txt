@@ -1,0 +1,221 @@
+# My Spies • Farts in the Mall
+# Two-story 2200 x 1000 cutaway. Each group is a separate sheet, numbered in reading order.
+# Upper gallery 0–465, department stores and the perfume counter. Lower arcade 508–1000, food court.
+# The skylit central atrium carries an escalator between floors. The route can reverse.
+# A1 crowned bean flees with A2 chef and D1 sprayer in pursuit, on either level.
+# A gas clouds, B crossed legs, C restroom dash, D air patrol, E food servers.
+# F staff and mascots, G pets and owners, H airborne and dropped props, I kiosks.
+# Each line gives dynamic position, size limits and a short description.
+[beans 6 4]
+- - 94 95 | Running bean mascot wearing a tiny gold crown with a trail of green gas
+- - 94 95 | Man in striped apron farting while chasing a rolling bean with a ladle
+- - 94 95 | Woman with big red shopping bags looking behind as she toots
+- - 94 95 | Man in blue suit checking watch while passing gas
+- - 94 95 | Redhead in yellow dress horrified at her toot
+- - 94 95 | Granny with pearl necklace and cane farting defiantly
+- - 94 95 | Burly man eating pretzel
+- - 94 95 | Lady in teal coat carrying poodle
+- - 94 95 | Young man in green hoodie carrying sneakers
+- - 94 95 | Tourist in floral shirt and camera
+- - 94 95 | Woman pushing full shopping cart
+- - 94 95 | Tall man in purple track suit
+- - 94 95 | Woman carrying tower of gift boxes
+- - 94 95 | Man in cowboy boots and huge hat
+- - 94 95 | Older lady in leopard print coat
+- - 94 95 | Woman on roller skates with orange helmet
+- - 94 95 | Man with big headphones dancing
+- - 94 95 | Lady in blue jumpsuit with pizza boxes
+- - 94 95 | Bald man balancing hat boxes
+- - 94 95 | Laughing woman with pink purse and sunglasses
+- - 94 95 | Weightlifter in tracksuit carrying weights
+- - 94 95 | Lady in striped sweater reading a magazine
+- - 94 95 | Man in brown suit carrying briefcase
+- - 94 95 | Lady with big green umbrella
+[pressure 6 4]
+- - 78 95 | Suit salesman with bright red bow tie
+- - 78 95 | Tall lady with pink cat-eye glasses
+- - 78 95 | Man in striped polo balancing milkshake
+- - 78 95 | Lady golfer with club
+- - 78 95 | Bald man with two shoeboxes
+- - 78 95 | Woman in yellow tracksuit
+- - 78 95 | Hipster with giant beard and knit hat
+- - 78 95 | Woman with purple braids and handbag
+- - 78 95 | Plump tourist with bucket hat
+- - 78 95 | Older man in waistcoat holding flowers
+- - 78 95 | Woman wearing floppy green hat
+- - 78 95 | Man with square glasses holding giant phone
+- - 78 95 | Man in trenchcoat with newspaper
+- - 78 95 | Hairdresser in purple with comb
+- - 78 95 | Courier carrying parcel
+- - 78 95 | Lady in flared pants with high heels
+- - 78 95 | Man in dungarees with toolbox
+- - 78 95 | Lady with orange updo and designer bags
+- - 78 95 | Nervous groom in tuxedo
+- - 78 95 | Bride holding bouquet
+- - 78 95 | Lady with book stack
+- - 78 95 | Man in vintage soccer uniform
+- - 78 95 | Redheaded woman in green sweater
+- - 78 95 | Man in white band uniform and plume
+[dash 6 4]
+- - 94 95 | Frantic businessman sprinting with a roll of toilet paper
+- - 94 95 | Running grandma in green with flying purse
+- - 94 95 | Man in neon rollerblades
+- - 94 95 | Lady dashing in red pantsuit
+- - 94 95 | Power walker with yellow sweatband
+- - 94 95 | Skater with green helmet fleeing on skateboard
+- - 94 95 | Man sprinting with laptop
+- - 94 95 | Woman in sneakers with pink shopping basket
+- - 94 95 | Woman sprinting with heels in hand
+- - 94 95 | Red haired guy riding a kick scooter
+- - 94 95 | Man with toilet plunger like a relay baton
+- - 94 95 | Woman running with giant sunglasses and hat
+- - 94 95 | Bearded man with two toilet rolls unwinding
+- - 94 95 | Woman in blue carrying giant pillow
+- - 94 95 | Young man running with shopping bags flying
+- - 94 95 | Tourist with camera flying off neck
+- - 94 95 | Woman rushing with box of shoes
+- - 94 95 | Man sprinting with flower pot
+- - 94 95 | Guy sprinting in dinosaur onesie
+- - 94 95 | Woman running with curlers in hair
+- - 94 95 | Man with a coat over his head
+- - 94 95 | Woman wheeling a suitcase at high speed
+- - 94 95 | Man in orange sprinting holding belly
+- - 94 95 | Lady running in a raincoat
+[fresh 6 4]
+- - 94 95 | Fierce perfume lady in purple coat with two cyan spray cans
+- - 94 95 | Mall cop in navy uniform with a spraying fire extinguisher
+- - 94 95 | Cleaner in turquoise with industrial backpack air freshener sprayer
+- - 94 95 | Lady with huge vintage pink perfume atomizer
+- - 94 95 | Man with yellow gloves and spray bottle
+- - 94 95 | Custodian in blue with lavender spray can
+- - 94 95 | Scientist with goggles and bubbling air purifier
+- - 94 95 | Woman in yellow hazmat suit spraying a hose
+- - 94 95 | Shop assistant with little blue spritzer
+- - 94 95 | Ballerina in pink tutu spraying a perfume cloud
+- - 94 95 | Man on roller skates with a leaf blower
+- - 94 95 | Hair stylist with blow dryer blasting air
+- - 94 95 | Bodybuilder using deodorant spray
+- - 94 95 | Man in red cape blasting a freshener spray
+- - 94 95 | Granny squeezing lemon shaped spritzer
+- - 94 95 | Woman with green hair carrying a desk fan blowing air
+- - 94 95 | Lady in red wearing gas mask spraying floral mist
+- - 94 95 | Clown pumping big blue sprayer
+- - 94 95 | Gardener with pump sprayer
+- - 94 95 | Woman with blue hair using two tiny spray bottles
+- - 94 95 | Man with a mustache blasting air from bellows
+- - 94 95 | Nurse spraying disinfectant
+- - 94 95 | Man in tuxedo spraying fancy cologne
+- - 94 95 | Lady janitor pushing a mop with foamy bubbles and spray bottle
+[food 6 4]
+- - 94 95 | Chef in tall toque proudly carrying a giant simmering pan of baked beans
+- - 94 95 | Taco vendor with tray of overloaded bean tacos
+- - 94 95 | Lady in apron ladling red chili
+- - 94 95 | Man in paper hat presenting footlong chili dog
+- - 94 95 | Woman vendor with giant broccoli
+- - 94 95 | Cheesemonger holding stinky wheel of cheese
+- - 94 95 | Waiter lifting silver cloche revealing smelly eggs
+- - 94 95 | Grandmother in apron with cabbage soup
+- - 94 95 | Cook with giant spicy burrito
+- - 94 95 | Sausage seller in striped apron
+- - 94 95 | Deli lady offering platter of pickled onions
+- - 94 95 | Bearded baker with tray of garlic bread
+- - 94 95 | Man carrying overflowing bowl of ramen
+- - 94 95 | Woman serving a giant cheesy pizza slice
+- - 94 95 | Young man offering onion rings
+- - 94 95 | Lady in red carrying tray of brussels sprouts
+- - 94 95 | Man with double bean burger
+- - 94 95 | Woman flipping an egg in skillet
+- - 94 95 | Lady with giant steaming dumpling basket
+- - 94 95 | Cook with bean stuffed peppers
+- - 94 95 | Vendor with red hot sauce bottle
+- - 94 95 | Barista with bean smoothie
+- - 94 95 | Cook holding tongs and giant bratwurst
+- - 94 95 | Woman in purple apron serving boiled cabbage
+[staff 6 4]
+- - 94 95 | Mall security guard on a tiny two-wheeled personal transporter
+- - 94 95 | Janitor with mop bucket
+- - 94 95 | Red cap pizza courier
+- - 94 95 | Tall clown with balloons
+- - 94 95 | Woman in green apron stacking apples
+- - 94 95 | Man handing out flyers with yellow visor
+- - 94 95 | Brass band man playing tuba
+- - 94 95 | Woman playing trumpet
+- - 94 95 | Punk rocker with red electric guitar
+- - 94 95 | Street mime trapped in a box pose
+- - 94 95 | Male magician with rabbit and top hat
+- - 94 95 | Lady acrobat juggling toilet rolls
+- - 94 95 | Man in hot dog costume
+- - 94 95 | Lady in giant pineapple costume
+- - 94 95 | Brown bear mascot with bowtie
+- - 94 95 | Man in yellow banana suit
+- - 94 95 | Pink bunny mascot laughing
+- - 94 95 | Giant broccoli mascot with sneakers
+- - 94 95 | Cheerleader with red pompoms
+- - 94 95 | Puffy striped popcorn mascot
+- - 94 95 | Dancing man in taco costume
+- - 94 95 | Green dragon mascot
+- - 94 95 | Duck mascot wearing sailor cap
+- - 94 95 | Mascot in giant cheese wedge costume
+[pets 6 4]
+- - 76 69 | Small pug looking guiltily behind
+- - 76 69 | Dachshund in sweater sprinting
+- - 76 69 | Persian cat with blue bow
+- - 76 69 | Pigeon flapping wings
+- - 76 69 | Raccoon holding can of beans
+- - 76 69 | Skunk with flower
+- - 76 69 | Poodle in sunglasses
+- - 76 69 | Bulldog on skateboard
+- - 76 69 | Hamster running in plastic ball
+- - 76 69 | Parrot perched on shopping bag
+- - 76 69 | Pink pig eating chili
+- - 76 69 | Plump white goose with ribbon
+- - 94 95 | Woman walking farting bulldog
+- - 94 95 | Old man carrying farting orange cat
+- - 94 95 | Woman in wheelchair farting and laughing
+- - 94 95 | Man pushing farting corgi in pet stroller
+- - 94 95 | Woman sprinting from her farting pet ferret
+- - 94 95 | Balloon vendor clutching stomach while farting
+- - 94 95 | Young man in red hoodie escaping on electric cart
+- - 94 95 | Lady with tiny hat and enormous shopping bag
+- - 94 95 | Strong man with giant pretzel
+- - 94 95 | Eccentric man with purple mohawk and boombox
+- - 94 95 | Lady with towering blue beehive hair
+- - 94 95 | Postman in blue with sack
+[debris 6 4]
+- - 57 52 | Airborne yellow banana peel trailing stink
+- - 57 52 | Airborne roll of toilet paper with long flowing paper tail
+- - 57 52 | Helium balloon shaped like a bean
+- - 57 52 | Flying red sneaker with odor fumes
+- - 57 52 | Drone carrying air freshener
+- - 57 52 | Floating star balloons tangled in toilet paper
+- - 57 52 | Flying green cabbage with leaves coming off
+- - 57 52 | Flying stink cheese wedge
+- - 57 52 | Floating perfume atomizer spraying blue mist
+- - 57 52 | Flying chili pepper with flames
+- - 57 52 | Flying hot dog launching beans
+- - 57 52 | Levitating blue whoopee cushion
+- - 57 52 | Overturned bean can spilling beans
+- - 57 52 | Collapsed bag of broccoli
+- - 57 52 | Red basket of toilet rolls
+- - 57 52 | Giant pink spray bottle
+- - 57 52 | Spilled chili bowl
+- - 57 52 | Box of stinky sneakers
+- - 57 52 | Shopping bag with baguette and cheese
+- - 57 52 | Purple whoopee cushion
+- - 57 52 | Spilled jar of pickles
+- - 57 52 | Small yellow caution cone with stink cloud icon
+- - 57 52 | Stack of garlic bulbs
+- - 57 52 | Fallen electric fan blowing paper strips
+[carts 4 3]
+- - 133 119 | Red bean tasting cart with chef offering beans
+- - 133 119 | Pretzel kiosk with vendor farting
+- - 133 119 | Chili dog pushcart with chef sneezing
+- - 133 119 | Lemon shaped air freshener kiosk with clerk spraying
+- - 133 119 | Smelly cheese counter with salesman
+- - 133 119 | Pizza cart with cook farting
+- - 133 119 | Taco truck shaped kiosk with chef serving
+- - 133 119 | Perfume counter with lady demonstrating spray bottles
+- - 133 119 | Cabbage soup cart with chef stirring
+- - 133 119 | Boiled egg stand with vendor
+- - 133 119 | Burrito stall with lady chef
+- - 133 119 | Giant bean burger cart with cook

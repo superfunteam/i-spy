@@ -1,3 +1,4 @@
+import { mallGround } from "./mall/ground.js";
 import { schoolGround } from "./school/ground.js";
 // All scenery lives in the same 2200 × 1000 coordinate system as the cast.
 function beachGround(items) {
@@ -132,6 +133,7 @@ function parkGround(items) {
 // One texture request for the TV. Phones only fetch the current cutout.
 export function scenePieces({
   theme,
+  plate,
   aisles,
   items,
   target,
@@ -139,13 +141,15 @@ export function scenePieces({
   atlasHeight: ah,
 }) {
   return (
-    (theme === "School"
-      ? schoolGround(items, aisles)
-      : theme === "Park"
-        ? parkGround(items)
-        : theme === "Airport"
-          ? terminalGround(items)
-          : beachGround(items)) +
+    (theme === "Mall"
+      ? mallGround(items, plate)
+      : theme === "School"
+        ? schoolGround(items, aisles)
+        : theme === "Park"
+          ? parkGround(items)
+          : theme === "Airport"
+            ? terminalGround(items)
+            : beachGround(items)) +
     items
       .map(
         ({ id, x, y, w, h, ax, ay, flip, angle }) =>

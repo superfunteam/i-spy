@@ -52,6 +52,13 @@ export const illustrations = {
     title: "The Great Goose Chase",
     prompt: "Find this at the talent show!",
   },
+  Mall: {
+    folder: "mall",
+    plates: ["galleria", "plaza", "palms"],
+    icon: "A1",
+    title: "Farts in the Mall",
+    prompt: "Find this at the mall!",
+  },
 };
 export const waldoThemes = Object.keys(illustrations);
 export const whodunit = "Who farted?";

@@ -1,4 +1,5 @@
 import { illustrations } from "./themes.js";
+import { stageMall } from "./mall/layout.js";
 import { stageSchool } from "./school/layout.js";
 import { stagePark, parkDestination } from "./park/layout.js";
 // Stage coordinates are in design pixels. Only the finished board is normalized
@@ -111,6 +112,26 @@ function layout(theme, scene, random, variant) {
       add(id, x + dx * scale, y + dy + between(-10, 10), reverse);
   }
 
+  if (theme === "Mall") {
+    // Compare real silhouette intersections when filling the concourses.
+    function overlap(id, x, y, flip) {
+      const offsets = shape(pool.get(id), flip);
+      const origin = center(x, y);
+      let hits = 0;
+      for (const offset of offsets) hits += occupied[origin + offset];
+      return hits / offsets.length;
+    }
+    stageMall({
+      variant,
+      pool,
+      add,
+      coin,
+      between,
+      overlap,
+      draw: (list) => shuffle(list, random),
+    });
+    return { ...finish(), plate: variant };
+  }
   if (theme === "School") {
     const aisles = stageSchool({
       pool,

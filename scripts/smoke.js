@@ -204,6 +204,7 @@ try {
       airport: 172,
       park: 156,
       school: 168,
+      mall: 156,
       emoji: 378,
     }[folder];
     if (count) assert.equal(await host.locator(".piece").count(), count);
@@ -231,7 +232,7 @@ try {
           );
       const snapshot = await layout();
       assert.ok(snapshot.some((p) => p[3]) && snapshot.some((p) => !p[3]));
-      if (["beach", "park", "school"].includes(scene)) {
+      if (["beach", "park", "school", "mall"].includes(scene)) {
         await second.reload();
         await second.waitForSelector("#pad .clue");
         assert.deepEqual(await layout(), snapshot);

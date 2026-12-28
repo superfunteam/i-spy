@@ -2,6 +2,8 @@ import { hitsTarget } from "./target.js";
 import { initial, onClue } from "./practice.js";
 import { randomInt, randomUUID } from "node:crypto";
 import { arrange } from "./scene-layout.js";
+import mall from "./mall/scene.json" with { type: "json" };
+import mallMasks from "./mall/masks.json" with { type: "json" };
 import school from "./school/scene.json" with { type: "json" };
 import schoolMasks from "./school/masks.json" with { type: "json" };
 import park from "./park/scene.json" with { type: "json" };
@@ -25,6 +27,7 @@ import {
   illustrations,
 } from "./themes.js";
 const scenes = {
+  Mall: { ...mall, masks: mallMasks },
   School: { ...school, masks: schoolMasks },
   Park: { ...park, masks: parkMasks },
   Beach: { ...beach, masks: beachMasks },
@@ -78,7 +81,7 @@ export function boardFor(
     const eligible = items.filter(({ id, w, h }) => {
       if (used.includes(id) || obscured.has(id)) return false;
       if (config.density === "Chill")
-        return w * h >= (theme === "School" ? 6800 : ride ? 5800 : 12000);
+        return w * h >= (plate ? 6800 : ride ? 5800 : 12000);
       if (config.density === "Chaos") return w * h <= 7200;
       return true;
     });
